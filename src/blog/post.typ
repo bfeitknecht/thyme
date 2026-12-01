@@ -164,7 +164,7 @@
       context {
         if numbered-headings {
           let n = _paged-sec-counter.get().first()
-          let pad = if n < 10 { "0" + str(n) } else { str(n) }
+          let pad = numbering(theme-config.section-numbering, n)
           text(
             font: theme-config.mono-fonts,
             size: 0.78em,

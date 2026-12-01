@@ -1,6 +1,6 @@
 // Every option that the template and the examples leave at its default. `just check`
 // builds this site and asserts what each option did.
-#import "@preview/thyme:0.2.2": *
+#import "@preview/thyme:0.3.0": *
 #import blog: *
 
 #show: site.with(
@@ -23,9 +23,14 @@
   date-format: (de: "[day].[month].[year]"),
   wpm: 2,
   footer: [Fuss],
+  base-stylesheet: ("fonts", "tokens", "base", "components"),
   theme: (
     serif-fonts: ("Probe Serif", "Libertinus Serif"),
     serif-tail: ("ui-serif", "serif"),
+    mode: "light",
+    breakpoint: "60rem",
+    section-numbering: "I",
+    print-margin: "1in",
     font-base: "/f/",
     font-display: ("Probe Serif": "optional", default: "fallback"),
     font-preload: ("CommitMono-400-Regular.woff2",),
