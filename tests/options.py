@@ -74,11 +74,32 @@ has(
 )
 has(
     "posts/eins/index.html",
-    "<style>@layer thyme {",
+    "<style>@layer thyme.tokens {",
     "--bg: light-dark(oklch(90% 0 0), ",
 )
 has("posts/eins/index.html", "--measure: 70%;")
 lacks("posts/eins/index.html", "--fg:", "--serif:")
+# a measure in percent moves the sidenotes too
+has("posts/eins/index.html", "--measure-ratio: 0.7;")
+
+# stylesheet modules, mode, breakpoint, section numbers
+has(
+    "css/style.css",
+    "@layer thyme.tokens, thyme.base, thyme.components, thyme.print;",
+    "color-scheme: light;",
+    ':root:where([data-theme="dark"])',
+    "(width <= 60rem)",
+    "--section-counter: upper-roman;",
+)
+lacks(
+    "css/style.css",
+    "@layer thyme.print {",
+    "@media print",
+    "__",
+    "prefers-color-scheme",
+)
+has("index.html", '<meta name="theme-color" content="#f2f2f2">')
+lacks("index.html", "prefers-color-scheme")
 
 # labels, symbols, dates, wpm
 has(

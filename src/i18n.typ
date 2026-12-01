@@ -372,20 +372,23 @@
         ":root:has(#thyme-lang-" + l + ":focus-visible) .thyme-lang-switch label[for=\"thyme-lang-" + l + "\"]"
       ))
       .join(",\n")
-      + " { outline: 1.5px solid var(--fg, currentColor); outline-offset: 3px; border-radius: 2px; }"
+      + " { outline: var(--focus-ring, 1.5px solid currentColor); outline-offset: var(--focus-offset, 3px); border-radius: var(--radius-small, 2px); }"
   )
 
-  (
+  let css = (
     ".thyme-lang-state { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }",
     hide-rules,
     ".thyme-lang-switch { display: inline-flex; align-items: baseline; gap: 0.35em; }",
-    ".thyme-lang-switch label { cursor: pointer; color: var(--muted, inherit); transition: color 0.15s ease; }",
+    ".thyme-lang-switch label { cursor: pointer; color: var(--muted, inherit); transition: color var(--transition, 0.15s ease); }",
     ".thyme-lang-switch label:hover { color: var(--fg, inherit); }",
     ".thyme-lang-switch .sep { color: var(--muted, inherit); user-select: none; }",
     active-rules,
     focus-rules,
-    "@media print { .thyme-lang-state, .thyme-lang-switch { display: none !important; } }",
+    "@media print { .thyme-lang-state, .thyme-lang-switch { display: none; } }",
   ).join("\n")
+  // Layered like the rest. The one `!important` hides the languages that are not chosen:
+  // that is behaviour, and a site rule on `span` must not undo it.
+  "@layer thyme.i18n {\n" + css + "\n}"
 }
 
 /// Emit visually-hidden, keyboard-accessible top-of-`<body>` radio `<input>` controls

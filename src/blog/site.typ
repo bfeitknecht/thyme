@@ -277,9 +277,14 @@
   /// -> array
   stylesheets: (),
   /// Emit and link thyme's stylesheet (`css/style.css`). `false`: only `stylesheets`
-  /// style the site, for a site that brings its whole design.
-  /// -> bool
+  /// style the site, for a site that brings its whole design. An array takes parts of it:
+  /// `("fonts", "tokens", "base", "components", "print")`.
+  /// -> bool | array
   base-stylesheet: true,
+  /// CSS of the language switcher, on pages in several languages. Without it the site has to
+  /// hide the languages that are not chosen.
+  /// -> bool
+  i18n-css: true,
   /// Optional site favicon (`path("favicon.svg")` or `(path: "favicon.svg", data: ...)`).
   /// -> path | dictionary | none
   favicon: none,
@@ -375,7 +380,7 @@
   body,
 ) = {
   let theme-config = resolve-theme(theme)
-  let built-css = stylesheet-css(theme: theme-config)
+  let built-css = stylesheet-css(theme: theme-config, modules: base-stylesheet)
   let built-css-href = stylesheet-href(css: built-css, theme: theme-config)
   let site-typ-path = if type(src) == path { unwrap-typ-path(src) } else {
     none
@@ -434,7 +439,7 @@
   )
 
   // `base-stylesheet: false` drops thyme's CSS: the site brings all of it.
-  let merged-stylesheets = if base-stylesheet {
+  let merged-stylesheets = if base-stylesheet not in (false, none, ()) {
     (
       (
         path: stylesheet-asset-path,
@@ -478,6 +483,7 @@
     date-format: date-format,
     wpm: wpm,
     cache-hash: cache-hash,
+    i18n-css: i18n-css,
     _default-title: [Blog],
     _feed-collection: "posts",
     _preset-config: blog-config,

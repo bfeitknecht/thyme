@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
+The defaults look the same: every element of five sites has the same computed style and
+position as in 0.2.2, on wide and narrow screens, in light, dark and print.
+
+### Changed (breaking)
+
+- **jsDelivr is opt-in.** Without `theme.font-base`, a site loads no web font unless it sets
+  `theme: (font-cdn: true)`, as the template does. Before, every reader's browser asked a CDN.
+- **Sub-layers.** The stylesheet is `@layer thyme.tokens`, `thyme.base`, `thyme.components`,
+  `thyme.print`. Its print rules have no `!important` any more, so a plain site rule beats
+  them too; put a rule that is for the screen only in `@media screen`.
+- An unknown `theme` key is an error.
+- The language switcher's CSS is in `@layer thyme.i18n`.
+
+### Added
+
+- **Tokens** for what was fixed (`docs/styling.md`): one unit `--space` for all spacing and
+  named tokens for the main gaps; leading, tracking and margins per heading level; sidenote
+  width, gap and size; rules, focus ring, quote bar and table rules; code blocks; semantic
+  colours (`--accent`, `--link`, `--selection`, one per callout); dark-mode filters; motion;
+  print.
+- **`--measure-ratio`.** Sidenotes and wide blocks follow the width of the column.
+- `theme.mode` (`auto`, `"light"`, `"dark"`) and `<html data-theme="...">`.
+- `theme.breakpoint`, `theme.section-numbering`, `theme.mermaid`, `theme.print-margin`.
+- `base-stylesheet` takes parts: `("fonts", "tokens", "base", "components", "print")`.
+- `i18n-css: false`, and `topbar-css: false` for a core site. The core's doc comment said it
+  had no CSS.
+
 ## [0.2.2] - 2026-12-01
 
 ### Added

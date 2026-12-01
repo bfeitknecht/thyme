@@ -161,9 +161,26 @@
   // jsDelivr (`font-cdn: true`).
   font-base: none,
   font-version: none,
-  font-cdn: true,
+  font-cdn: false,
   // `auto`: rules from `fonts`. A `str` replaces them all, `none` emits none.
   font-faces: auto,
+  // `auto` follows the system; `"light"` and `"dark"` are fixed. `<html data-theme="dark">`
+  // (or `"light"`) wins over all three, for a switch of your own.
+  mode: auto,
+  // Below this width the sidenotes fold into the text. A media query cannot read a CSS
+  // variable, so this is a theme key. A `str` is CSS as it is (`"60rem"`).
+  breakpoint: "1100px",
+  // Numbers of top-level sections: `"01"`, `"1"`, `"I"`, `"i"`, `"A"` or `"a"`.
+  section-numbering: "01",
+  // Arguments for `@preview/merman`.
+  mermaid: (
+    theme-name: "neutral",
+    // The default paper: the theme's white label boxes show on it.
+    theme-variables: (edgeLabelBackground: "#f1f1f1"),
+    background: "transparent",
+  ),
+  // Page margin on paper (CSS `@page`).
+  print-margin: "1.6cm 1.4cm",
   // Any CSS custom property: `vars: (measure: "70%", accent: (light: red, dark: blue))`.
   vars: (:),
   page-width: 22cm,
@@ -186,7 +203,13 @@
   if overrides == none or overrides == (:) {
     theme-default
   } else {
-    theme-default + overrides
+    let merged = theme-default + overrides
+    for k in merged.keys() {
+      if k not in theme-default {
+        panic("unknown theme key `" + k + "`; the keys are " + theme-default.keys().join(", "))
+      }
+    }
+    merged
   }
 }
 
@@ -272,43 +295,168 @@
   surface-2: "--surface-2",
 )
 
-/// Render `src/blog/style.css` substituting all `oklch(...)` palette tokens,
-/// `--serif` / `--math` / `--sans` / `--mono` font stacks, and `@font-face` declarations from `theme`.
+// Colours of one theme as declarations: `(light, dark, both)`, for all keys or `only` some.
+#let _palette-decls(t, only: auto) = {
+  let light = ()
+  let dark = ()
+  let both = ()
+  for (key, prop) in _palette {
+    if only == auto or key + "-light" in only or key + "-dark" in only {
+      let l = css-value(t.at(key + "-light"))
+      let d = css-value(t.at(key + "-dark"))
+      light.push("  " + prop + ": " + l + ";")
+      dark.push("  " + prop + ": " + d + ";")
+      both.push("  " + prop + ": light-dark(" + l + ", " + d + ");")
+    }
+  }
+  (light: light, dark: dark, both: both)
+}
+
+// Light and dark for one mode. `decls` goes to a browser without `light-dark()` as two
+// plain sets. `data-theme` on the root element always decides. `:where()` keeps every
+// selector at the specificity of `:root`.
+#let _scheme-css(mode, decls) = {
+  let rule(sel, lines) = if lines.len() == 0 { "" } else { sel + " {\n" + lines.join("\n") + "\n}" }
+  let on(name) = ":root:where([data-theme=\"" + name + "\"])"
+  let off(name) = ":root:where(:not([data-theme=\"" + name + "\"]))"
+  let blocks = if mode == "light" {
+    (rule(":root", decls.light), rule(on("dark"), decls.dark))
+  } else {
+    (
+      rule(":root", decls.dark),
+      if mode == auto {
+        let r = rule(off("dark"), decls.light)
+        if r != "" { "@media (prefers-color-scheme: light) {\n" + r + "\n}" } else { "" }
+      } else { "" },
+      rule(on("light"), decls.light),
+    )
+  }
+  let both = rule(":root", decls.both)
+  if both != "" {
+    blocks.push("@supports (color: light-dark(oklch(0% 0 0), oklch(100% 0 0))) {\n" + both + "\n}")
+  }
+  blocks.filter(b => b != "").join("\n\n", default: "")
+}
+
+#let _mode(t) = {
+  if t.mode not in (auto, "light", "dark") { panic("`theme.mode` is auto, \"light\" or \"dark\"") }
+  t.mode
+}
+
+// `color-scheme`, the palette, and the filters that only dark mode needs.
+#let _scheme(t) = {
+  let mode = _mode(t)
+  let filters = ("code", "diagram")
+  let none-of = filters.map(f => "  --" + f + "-filter: none;")
+  let dark-of = filters.map(f => "  --" + f + "-filter: var(--" + f + "-filter-dark);")
+  let scheme = if mode == auto { "dark light" } else { mode }
+  let root = (
+    ":root {\n  color-scheme: " + scheme + ";\n}",
+    ":root:where([data-theme=\"light\"]) {\n  color-scheme: light;\n}",
+    ":root:where([data-theme=\"dark\"]) {\n  color-scheme: dark;\n}",
+  ).join("\n\n")
+  (
+    root
+      + "\n\n"
+      + _scheme-css(mode, _palette-decls(t))
+      + "\n\n"
+      + _scheme-css(mode, (light: none-of, dark: dark-of, both: ()))
+  )
+}
+
+// `--measure: 70%` alone would leave the sidenotes behind, so a percentage also sets the
+// ratio they follow.
+#let _vars-css(vars) = {
+  if vars.len() == 0 { return "" }
+  let extra = (:)
+  for k in ("measure", "--measure") {
+    let v = vars.at(k, default: none)
+    let ratio = if type(v) == std.ratio { v / 100% } else if type(v) == str and v.match(regex("^[0-9.]+%$")) != none {
+      float(v.trim("%")) / 100
+    }
+    if ratio != none and "measure-ratio" not in vars and "--measure-ratio" not in vars {
+      extra.insert("measure-ratio", ratio)
+    }
+  }
+  ":root {\n" + css-vars(extra + vars) + "\n}"
+}
+
+#let _counter-styles = (
+  "01": "decimal-leading-zero",
+  "1": "decimal",
+  "I": "upper-roman",
+  "i": "lower-roman",
+  "A": "upper-alpha",
+  "a": "lower-alpha",
+)
+
+/// Parts of the stylesheet, each its own sub-layer (`@layer thyme.tokens`, ...) except `fonts`.
+/// -> array
+#let stylesheet-modules = ("fonts", "tokens", "base", "components", "print")
+
+#let _modules(which) = {
+  if which == true or which == auto {
+    stylesheet-modules
+  } else if which == false or which == none {
+    ()
+  } else {
+    for m in which {
+      if m not in stylesheet-modules {
+        panic("unknown stylesheet module `" + m + "`; the modules are " + stylesheet-modules.join(", "))
+      }
+    }
+    which
+  }
+}
+
+/// Build the stylesheet of a theme. Every rule sits in a sub-layer of `@layer thyme`, in the
+/// order `tokens`, `base`, `components`, `print`, so a site stylesheet outside it wins over
+/// every thyme rule, whatever the specificity (`docs/styling.md`).
 /// -> str
 #let stylesheet-css(
   /// Theme dictionary (`theme-default` or user overrides).
   /// -> dictionary
   theme: theme-default,
+  /// `true` for all of `stylesheet-modules`, or an array of names.
+  /// -> bool | array
+  modules: true,
+  /// Where the stylesheet goes in the bundle; font URLs are relative to it.
+  /// -> str
+  sheet: stylesheet-asset-path,
 ) = {
   let t = resolve-theme(theme)
+  let which = _modules(modules)
+  let counter = _counter-styles.at(t.section-numbering, default: none)
+  if counter == none {
+    panic("`theme.section-numbering` is one of " + _counter-styles.keys().join(", "))
+  }
   let token-map = (
-    "__FONT_FACES__": _resolve-font-faces(t),
     "__FONT_SERIF__": _stack(t, "serif"),
     "__FONT_MATH__": _stack(t, "math"),
     "__FONT_SANS__": _stack(t, "sans"),
     "__FONT_MONO__": _stack(t, "mono"),
-    "__VARS__": if t.vars.len() > 0 { ":root {
-" + css-vars(t.vars) + "
-}" } else { "" },
-    "__BG_LIGHT__": css-oklch(t.paper-light),
-    "__FG_LIGHT__": css-oklch(t.text-light),
-    "__MUTED_LIGHT__": css-oklch(t.muted-light),
-    "__LINE_LIGHT__": css-oklch(t.border-light),
-    "__FRAME_LIGHT__": css-oklch(t.frame-light),
-    "__SURF1_LIGHT__": css-oklch(t.surface-1-light),
-    "__SURF2_LIGHT__": css-oklch(t.surface-2-light),
-    "__BG_DARK__": css-oklch(t.paper-dark),
-    "__FG_DARK__": css-oklch(t.text-dark),
-    "__MUTED_DARK__": css-oklch(t.muted-dark),
-    "__LINE_DARK__": css-oklch(t.border-dark),
-    "__FRAME_DARK__": css-oklch(t.frame-dark),
-    "__SURF1_DARK__": css-oklch(t.surface-1-dark),
-    "__SURF2_DARK__": css-oklch(t.surface-2-dark),
+    "__SECTION_COUNTER__": counter,
+    "__SCHEME__": _scheme(t),
+    "__VARS__": _vars-css(t.vars),
+    "__BREAKPOINT__": css-value(t.breakpoint),
+    "__PRINT_MARGIN__": css-value(t.print-margin),
   )
-  let css = token-map.pairs().fold(read("style.css"), (css, pair) => css.replace(pair.at(0), pair.at(1)))
-  // One cascade layer: a site stylesheet outside it wins over every thyme rule,
-  // whatever the specificity (docs/styling.md).
-  "@layer thyme {\n" + css + "\n}\n"
+  let parts = ()
+  if "fonts" in which {
+    let faces = _resolve-font-faces(t, sheet: sheet)
+    if faces != "" { parts.push(faces) }
+  }
+  let layers = which.filter(m => m != "fonts")
+  if layers.len() > 0 {
+    parts.push("@layer " + stylesheet-modules.slice(1).map(m => "thyme." + m).join(", ") + ";")
+  }
+  for m in stylesheet-modules.slice(1) {
+    if m in which {
+      let css = token-map.pairs().fold(read("css/" + m + ".css"), (css, pair) => css.replace(pair.at(0), pair.at(1)))
+      parts.push("@layer thyme." + m + " {\n" + css.trim() + "\n}")
+    }
+  }
+  parts.join("\n\n", default: "") + "\n"
 }
 
 // The CSS of a post whose `theme` differs from the site's: only the keys it changes, in
@@ -318,39 +466,24 @@
   let t = base + o
   let css = ()
 
-  if ("fonts", "font-fallbacks", "font-faces").any(k => k in o) {
-    let faces = _resolve-font-faces(t)
-    if faces != "" { css.push(faces) }
-  }
-
   let root = ()
   for kind in ("serif", "math", "sans", "mono") {
     if (kind + "-fonts", kind + "-tail", "font-fallbacks").any(k => k in o) {
       root.push("--" + kind + ": " + _stack(t, kind) + ";")
     }
   }
-  // Same three steps as the stylesheet: dark first, light for old browsers, `light-dark()`.
-  let dark = ()
-  let light = ()
-  let both = ()
-  for (key, prop) in _palette {
-    if key + "-light" in o or key + "-dark" in o {
-      let l = css-oklch(t.at(key + "-light"))
-      let d = css-oklch(t.at(key + "-dark"))
-      dark.push(prop + ": " + d + ";")
-      light.push(prop + ": " + l + ";")
-      both.push(prop + ": light-dark(" + l + ", " + d + ");")
-    }
+  if "section-numbering" in o {
+    root.push("--section-counter: " + _counter-styles.at(t.section-numbering) + ";")
   }
-  if root.len() + dark.len() > 0 { css.push(":root { " + (root + dark).join(" ") + " }") }
-  if both.len() > 0 {
-    css.push("@media (prefers-color-scheme: light) { :root { " + light.join(" ") + " } }")
-    css.push(
-      "@supports (color: light-dark(oklch(0% 0 0), oklch(100% 0 0))) { :root { " + both.join(" ") + " } }",
-    )
-  }
-  if o.at("vars", default: (:)).len() > 0 { css.push(":root {\n" + css-vars(o.vars) + "\n}") }
-  if css.len() == 0 { none } else { "@layer thyme {\n" + css.join("\n") + "\n}" }
+  if root.len() > 0 { css.push(":root { " + root.join(" ") + " }") }
+  let scheme = if "mode" in o { _scheme(t) } else { _scheme-css(_mode(t), _palette-decls(t, only: o)) }
+  if scheme != "" { css.push(scheme) }
+  let vars = _vars-css(o.at("vars", default: (:)))
+  if vars != "" { css.push(vars) }
+  let faces = if ("fonts", "font-fallbacks", "font-faces").any(k => k in o) { _resolve-font-faces(t) } else { "" }
+  let layered = if css.len() > 0 { "@layer thyme.tokens {\n" + css.join("\n") + "\n}" } else { "" }
+  let out = (faces, layered).filter(s => s != "")
+  if out.len() == 0 { none } else { out.join("\n") }
 }
 
 // Compute a deterministic content-addressed `style.css?v=<hash>` href from the rendered CSS.

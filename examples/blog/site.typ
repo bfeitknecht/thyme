@@ -1,11 +1,13 @@
-#import "@preview/thyme:0.2.2": *
-#import "@preview/thyme:0.2.2": blog
+#import "@preview/thyme:0.3.0": *
+#import "@preview/thyme:0.3.0": blog
 
 #show: blog.site.with(
   description: "Algebraic invariants, automata, and bilingual static notes.",
   url: "https://notes.example.org",
   author: "Emmy Noether",
   src: path("site.typ"),
+  // Load STIX Two and Commit Mono from jsDelivr. Serve them yourself with `font-base: "/fonts/"`.
+  theme: (font-cdn: true),
   feed-content: "full",
   heading-permalinks: true,
   backlinks: true,
