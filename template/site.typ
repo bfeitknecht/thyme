@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.2.2": *
+#import "@preview/thyme:0.3.0": *
 #import blog: *
 
 #show: site.with(
@@ -6,6 +6,8 @@
   url: "https://blog.example.org",
   author: "Ada Lovelace",
   src: path("site.typ"),
+  // Load STIX Two and Commit Mono from jsDelivr. Serve them yourself with `font-base: "/fonts/"`.
+  theme: (font-cdn: true),
 )
 
 = `folio`

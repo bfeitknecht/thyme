@@ -1,6 +1,6 @@
 // Unit & regression tests for `@preview/thyme` and `@preview/syndicate`.
-#import "@preview/thyme:0.2.2": *
-#import "@preview/thyme:0.2.2" as thyme
+#import "@preview/thyme:0.3.0": *
+#import "@preview/thyme:0.3.0" as thyme
 #import blog: *
 // The internal helpers below are not part of the public surface, so the tests import
 // them from their modules. That also means a test cannot pass just because a name
@@ -218,7 +218,7 @@
 #let override-css = theme-override-css((paper-light: oklch(97%, 0, 0deg)))
 #assert(override-css.contains(":root {") and override-css.contains("oklch(97%"))
 // Only what the post changes, in thyme's layer.
-#assert(override-css.starts-with("@layer thyme {"))
+#assert(override-css.starts-with("@layer thyme.tokens {"))
 #assert(not override-css.contains("--fg") and not override-css.contains("--serif"))
 #assert.eq(theme-override-css((:)), none)
 
@@ -286,7 +286,8 @@
 // 8. Deterministic `@font-face` rules (zero `local(...)` shadowing, `font-base` + `font-version`
 //    self-hosting), `with-html-math` AST normalizer, and OpenType small caps (`smcp` / `c2sc`)
 #assert.eq(default-woff2-files.len(), 11)
-#let cdn-css = stylesheet-css()
+#assert(not stylesheet-css().contains("jsdelivr"))
+#let cdn-css = stylesheet-css(theme: (font-cdn: true))
 // `local(...)` stands alone in a fallback face; it never comes before a downloaded file.
 #assert(not cdn-css.contains(regex("local\\([^;]*url\\(")))
 #assert(cdn-css.contains("font-family: \"STIX Two Text Fallback\";"))

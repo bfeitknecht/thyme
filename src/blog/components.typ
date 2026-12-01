@@ -640,7 +640,7 @@
 }
 
 /// Show rule for `mermaid` code blocks (`@preview/merman:0.6.0`): the diagram is
-/// rendered at compile time in Mermaid's grayscale `neutral` theme and placed like
+/// rendered at compile time (`theme.mermaid`; Mermaid's grayscale `neutral` theme) and placed like
 /// `#diagram` (inline `<svg>` in HTML, inverted in dark mode). A broken diagram shows a
 /// placeholder instead of failing the build. The `blog` preset applies it to every page.
 /// -> content
@@ -648,14 +648,10 @@
   /// The `raw` element with `lang: "mermaid"`.
   /// -> raw
   it,
-) = diagram(_mermaid(
-  it.text,
-  theme-name: "neutral",
-  // The default paper: the theme's white label boxes show on it.
-  theme-variables: (edgeLabelBackground: "#f1f1f1"),
-  background: "transparent",
-  error-mode: "placeholder",
-))
+) = context {
+  let args = (theme-name: "neutral", background: "transparent") + active-theme().mermaid
+  diagram(_mermaid(it.text, error-mode: "placeholder", ..args))
+}
 
 /// Monochrome keyboard shortcut badge (`#kbd("Ctrl+P")`).
 ///
@@ -747,7 +743,7 @@
   /// Maximum heading depth to include (`1` = top-level `=` sections, `2` = `=` + `==`, etc.).
   /// -> int
   depth: 2,
-  /// Prefix top-level `=` entries with `01`, `02`, ... in `Commit Mono`.
+  /// Prefix top-level `=` entries with their number (`theme.section-numbering`).
   /// -> bool
   numbered: true,
 ) = context {
@@ -799,7 +795,7 @@
               sec-idx += 1
             }
             let num-str = if numbered and h.level == 1 {
-              if sec-idx < 10 { "0" + str(sec-idx) } else { str(sec-idx) }
+              numbering(t.section-numbering, sec-idx)
             } else {
               none
             }
@@ -845,7 +841,7 @@
           }
           let pad = (h.level - 1) * 1em
           let num-str = if numbered and h.level == 1 {
-            if sec-idx < 10 { "0" + str(sec-idx) } else { str(sec-idx) }
+            numbering(t.section-numbering, sec-idx)
           } else {
             none
           }
