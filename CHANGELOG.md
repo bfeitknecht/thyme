@@ -7,11 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-01
+
 ### Added
 
 - **Mermaid diagrams.** The `blog` preset renders every `mermaid` code block at compile time with
   `@preview/merman:0.6.0`: Mermaid's grayscale `neutral` theme, placed like `#diagram` (inline
-  `<svg>` in HTML, inverted in dark mode, centred in PDF). A broken diagram shows a placeholder.
+  `<svg>` in HTML, inverted in dark mode, centred in PDF). Edge labels sit on the default paper
+  colour. A broken diagram shows a placeholder.
   No client-side JavaScript.
 
 ## [0.2.0] - 2026-11-24

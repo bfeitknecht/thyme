@@ -126,7 +126,7 @@ jobs:
         run: |
           set -eu
           mkdir -p "$HOME/.local/bin"
-          curl -fsSL "https://just.systems/install.sh" | bash -s -- --to "$HOME/.local/bin"
+          curl -fsSL "https://just.systems/install.sh" | bash -s -- --tag 1.43.0 --to "$HOME/.local/bin"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Require UNIVERSE_TOKEN
