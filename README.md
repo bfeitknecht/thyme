@@ -1,6 +1,6 @@
 # `thyme`
 
-**Build static sites and blogs from Typst documents: typed HTML, `.typ` source transparency, zero-JS CSS i18n, XML sitemaps & feeds, and a monochrome scholarly `blog` preset.**
+Static sites and blogs from Typst documents.
 
 [![Manual PDF](https://img.shields.io/badge/docs-manual.pdf-black)](docs/manual.pdf)
 [![Typst >= 0.15.0](https://img.shields.io/badge/typst-%3E%3D%200.15.0-239dad)](https://typst.app)
@@ -10,25 +10,30 @@
 | :----------------------------------------: | :--------------------------------------: |
 | ![Light preview](assets/preview-light.png) | ![Dark preview](assets/preview-dark.png) |
 
-`thyme` builds static sites from Typst's native `bundle` and typed `html` targets. The standard `typst` CLI does the work: `typst compile` and `typst watch` need no wrapper CLI and no client-side JavaScript.
+The standard `typst` CLI does all the work. There is no wrapper CLI and no
+client-side JavaScript.
 
-The core is zero-CSS and unopinionated. Import it (`#import "@preview/thyme:0.2.1": *`) to build a site with your own stylesheet. The `blog` preset adds a monochrome scholarly theme: native MathML, right-margin sidenotes and citations, static `/tags/` archives, backlinks, Obsidian frontmatter, theorem and proof environments, and two-column print output.
+```mermaid
+flowchart LR
+  src[.typ documents] --> core[thyme core]
+  blog[blog preset] -.-> core
+  core -->|typst compile, bundle| out[HTML, .typ sources, feeds, sitemap, 404]
+```
 
-The public surface is eight names in core and thirty-nine in `blog`. Everything else in `src/` is a module-level function that `site` and the presets call; the module paths are stable, the names inside them are not. See [`docs/api.md`](docs/api.md).
+- **Core**: no CSS, no opinions. Bring your own stylesheet.
+- **`blog` preset**: a monochrome scholarly theme.
 
----
+## Features
 
-## Highlights
-
-- **Pure `typst` CLI workflow**: `typst watch --features html,bundle -f bundle site.typ dist` runs Typst's built-in live-reloading dev server; `typst compile` emits the complete production web root in one pass.
-- **No HTML builder of its own.** Markup that plain Typst content cannot express goes through Typst's built-in [typed `html.*` constructors](https://typst.app/docs/reference/html/typed/) — `html.elem("div", attrs: (class: "note"), body)`. Nothing to learn, nothing to keep correct, and `math`, `@label` links and components interpolate as usual.
-- **Tadi Web `.typ` Source Transparency**: Mounting pages via capability `path(...)` (`src: path("site.typ")`, `#mount(path("contact.typ"))`, `#post(path("posts/foo.typ"))`) co-emits verbatim `.typ` source files (`/site.typ`, `/contact.typ`, `/posts/foo.typ`) and adds a monospace `.typ` link in the top bar.
-- **Single-URL Zero-JS CSS i18n & `hreflang` Alternates**: Write `#tr(en: [...], de: [...])` inline or look up keys from a `@preview/linguify`-compatible `lang.toml` dictionary (`#tr("key", from: toml("lang.toml"))`); `thyme` emits a CSS `:root:has(#thyme-lang-de:checked)` switcher (`en · de`) in the top bar **only on pages with two or more languages**, honors `set text(lang: ...)` in paged PDFs, and supports multi-URL `alternates` across `<head>` and `sitemap.xml`.
-- **SEO, Full-HTML Syndication & Academic Metadata**: Emits valid `sitemap.xml`, `404.html`, and summary or **full semantic HTML** RSS 2.0 (`rss.xml`) & Atom 1.0 (`atom.xml`) feeds (`feed-content: "summary" | "full"`) via `@preview/syndicate`, plus opt-in OpenGraph (`og:*`) and Google Scholar Highwire (`citation_*`) `<meta>` tags.
-- **Styled your way, not locked in**: every thyme rule sits in `@layer thyme`, so your own stylesheet (`stylesheets: (path("site.css"),)`) wins without specificity fights; design tokens (`--body-font`, `--measure`, `--heading-weight`, …) cover the type scale, layout, links and code; `base-stylesheet: false` drops thyme's CSS entirely. See [`docs/styling.md`](docs/styling.md).
-- **Scholarly `blog` Preset**: Perceptual `oklch` / `light-dark()` monochrome palette, unified _STIX Two Text_ (`smcp` / `c2sc` small caps) + _STIX Two Math_ + _Helvetica Neue_ + _Commit Mono_ stacks (`font-faces: auto | none | str`, deterministic zero-`local()` `@font-face` rules, and one-line self-hosting via `font-base: "/fonts/"` + `font-version`), AST-normalized native MathML (applied automatically — crisp inline `$F(e)$` & `$F(d^*)` without `measure()` or SVG hacks), content-hashed `css/style.css?v=<hash>`, conditional copy-button JS (`copy-button: auto` — zero `<script>` on codeless pages), `@preview/marge` sidenotes + `#mcite` margin bibliography citations, static `/tags/<tag>/` archive pages, `#toc()`, compile-time `#backlinks()`, post navigation, `spicky`-style math/proof environments, `zebraw`, `tablem`, `cheq`, and Mermaid diagrams from `mermaid` code blocks, rendered at compile time (`@preview/merman`, grayscale, inverted in dark mode).
-
----
+| Area | What you get |
+| --- | --- |
+| Source | each page is published with its `.typ` file |
+| Markup | Typst's own typed `html.*`; no second HTML builder |
+| Languages | `#tr(en: [...], de: [...])`, CSS switcher, `hreflang` |
+| Syndication | `sitemap.xml`, RSS, Atom, summary or full HTML |
+| Metadata | OpenGraph and Google Scholar, opt-in |
+| Styling | all rules in `@layer thyme`; design tokens; or no CSS at all |
+| `blog` | MathML, sidenotes, margin citations, tags, backlinks, proofs, Mermaid, print |
 
 ## Quick Start
 
@@ -99,12 +104,9 @@ Bring your own `styles.css` with zero preset styles injected (see [`examples/por
 })
 ```
 
----
-
 ## `robots.txt` and `llms.txt`
 
-Both files have formats this package would only guess at, so it does not write them. You
-provide the file and point at it; the bytes are copied into the bundle root unchanged.
+You write these files. thyme copies them into the bundle root without changes.
 
 ```typ
 #show: site.with(
@@ -114,14 +116,7 @@ provide the file and point at it; the bytes are copied into the bundle root unch
 )
 ```
 
-Leave either unset and no file is emitted. There is no third state: a site either carries the
-file you wrote or it carries nothing.
-
-`robots-txt(...)` is exported if you want a starting point for a `robots.txt`. Run it, look at
-the output, then keep the file it produces. [`llms.txt`](https://llmstxt.org) is a short
-Markdown file, so it is easier to write directly than to generate.
-
----
+Without a path, no file is written. `robots-txt(...)` prints a starting point.
 
 ## Serving `.typ` Sources Inline (`Content-Type: text/plain`)
 
@@ -132,8 +127,6 @@ To ensure browsers display co-emitted `.typ` sources inline in a tab rather than
 source = "**/*.typ"
 headers = { Content-Type = "text/plain; charset=utf-8", Content-Disposition = "inline" }
 ```
-
----
 
 ## Stability & Versioning
 
@@ -155,15 +148,7 @@ What the version number promises:
 | CSS class names (`blog-*`, `thyme-*`)                                                                                                                                    | Treat as **semi-public**. They are used for theming and styling, so a change ships with a CHANGELOG note.                            |
 | Anything prefixed `_` in `src/`                                                                                                                                          | **Private**. No guarantee; may change in any release.                                                                                |
 
-### Deliberately no deprecation aliases
-
-Renames in `thyme` are **hard renames**: the old name is removed in the same release that adds the
-new one. Accumulating aliases would make the public surface grow without bound and make it
-impossible to tell which spelling is canonical. The CHANGELOG records every rename, and a frozen
-downstream can simply stay pinned to its existing version — the compile-time package model makes a
-rename a non-event for anyone who is not actively upgrading.
-
----
+A rename removes the old name in the same release. `CHANGELOG.md` records it. There are no aliases.
 
 ## Documentation & Examples
 
@@ -174,16 +159,12 @@ rename a non-event for anyone who is not actively upgrading.
 - **[`examples/portfolio/`](examples/portfolio)**: zero-CSS core `thyme` site using a custom `styles.css`, plus native `html.elem`, `#tr(en: ..., de: ...)`, `file` and `webpage`.
 - **[`examples/blog/`](examples/blog)**: a `blog.site` showcase with bilingual `en`/`de` switching (`#tr(...)` and `lang.toml`), co-located folder assets (`posts/state-machine/{site.typ,dfa.svg}`), mounted `webpage` subpages (`about.typ`), full-HTML Atom and RSS feeds, static `/tags/` archives, `#toc()`, `#mcite(...)` margin citations, compile-time backlinks, post navigation, and OpenGraph and Google Scholar `<meta>` tags.
 
----
-
 ## License
 
 Dual-licensed under **`MIT AND MIT-0`** ([`LICENSE`](LICENSE)):
 
 - Library source (`src/`): **MIT**
 - Starter template & examples (`template/`, `examples/`): **MIT-0** (No Attribution)
-
----
 
 ## Contributing
 
