@@ -65,7 +65,7 @@ check:
     tmp_pkg=".tmp-pkg"
     tmp_check=".tmp-check"
     rm -rf "$tmp_check" "$tmp_check.options" "$tmp_check.preset" "$tmp_check.bad"
-    trap 'rm -rf "$tmp_pkg" "$tmp_check" "$tmp_check.options" "$tmp_check.preset" "$tmp_check.bad"' EXIT
+    trap 'rm -rf "$tmp_pkg" "$tmp_check" "$tmp_check.options" "$tmp_check.preset" "$tmp_check.bad" "$tmp_check.log"' EXIT
     trap 'exit 130' INT TERM
 
     just _link-pkg "$tmp_pkg"
@@ -102,7 +102,17 @@ check:
     # in paged mode builds locally and still fails in the Universe checker, which enables
     # no in-development features. The `universe` job in ci.yaml covers that gap.
     typst compile --root . --package-path "$tmp_pkg" tests/unit.typ "$tmp_check/unit.pdf"
-    typst compile --package-path "$tmp_pkg" template/site.typ "$tmp_check/template.pdf"
+    typst compile --package-path "$tmp_pkg" template/site.typ "$tmp_check/template.pdf" 2>"$tmp_check.log" || { cat "$tmp_check.log"; exit 1; }
+    # A site with a theme of its own needs the most layout passes, and Typst has five. The
+    # Universe checker counts the warning as a failure.
+    for paged in template tests/options tests/preset; do
+        typst compile --package-path "$tmp_pkg" "$paged/site.typ" "$tmp_check/paged.pdf" 2>"$tmp_check.log" || { cat "$tmp_check.log"; exit 1; }
+        if grep -q "did not converge" "$tmp_check.log"; then
+            cat "$tmp_check.log"
+            echo "::error::$paged/site.typ does not converge in paged output"
+            exit 1
+        fi
+    done
     typst compile --root . --package-path "$tmp_pkg" --features html --format html tests/unit.typ "$tmp_check/unit.html"
     typst compile --package-path "$tmp_pkg" --features html --format html template/posts/fixed-points.typ "$tmp_check/fixed-points.html"
     typst compile --package-path "$tmp_pkg" template/posts/fixed-points.typ "$tmp_check/fixed-points.pdf"
