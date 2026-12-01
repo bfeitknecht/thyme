@@ -59,6 +59,8 @@
 #let big-b = chunk + "1" + chunk
 #assert.eq(big-a.len(), 26001)
 #assert.ne(short-hash(big-a), short-hash(big-b))
+// A font or a large stylesheet: more than 10,000 words, where a `while` loop gives up.
+#assert.eq(short-hash("a" * 60001).len(), 8)
 
 // 3. Slugify, heading anchor collision deduplication, source paths, canonical URLs, and hreflang normalization
 #assert.eq(slugify([`*glob?` — Notes & Proofs!]), "glob-notes-proofs")

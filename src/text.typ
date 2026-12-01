@@ -238,19 +238,17 @@
   let h = 2166136261
   let n = bs.len()
   let full-end = n - calc.rem(n, 4)
-  let i = 0
-  while i < full-end {
+  // `for`, not `while`: Typst stops a `while` after 10,000 rounds, which is 40 KB here.
+  for i in range(0, full-end, step: 4) {
     let word = int.from-bytes(
       bs.slice(i, i + 4),
       endian: "little",
       signed: false,
     )
     h = calc.rem(h.bit-xor(word) * prime, mod)
-    i += 4
   }
-  while i < n {
+  for i in range(full-end, n) {
     h = calc.rem(h.bit-xor(bs.at(i)) * prime, mod)
-    i += 1
   }
   h = calc.rem(h.bit-xor(n) * prime, mod)
   let out = ""
