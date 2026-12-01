@@ -93,6 +93,9 @@ That is the whole core surface.
 - `footer` — `blog.site(footer: links(...))` puts the same footer at the end of every page; use absolute or `<label>` links.
 - `nav` — `blog.site(nav: ("/", "/posts/", "/tags/"))` puts path-style section links in the top bar in place of `/..`; the current section is marked `aria-current="page"`.
 - `show-reading` — `blog.site(show-reading: true)` puts `<n> min` beside the title on every entry card; the date stays alone on the right edge.
+- `head` — `site(head: ...)` reaches every page; a function gets the page (`kind`, `title`, `url`, …).
+- `labels`, `symbols`, `date-format`, `wpm` — every word and sign thyme writes itself, per language (English, German and French are built in: `src/labels.typ`).
+- `cache-hash` — `stylesheets` and `path(...)` fonts are linked with `?v=<hash>`.
 - `tag-cloud` — `blog.site` builds the `/tags/` index and the per-tag archives.
 - `post-asset` — a post's `assets: ((name, bytes),)` parameter does the same job.
 - `with-html-math` — applied by the page shell.

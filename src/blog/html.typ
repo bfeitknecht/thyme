@@ -1,13 +1,12 @@
-// Shared HTML5 document shell, 404 error page renderer, and conditional code-block
+// Shared HTML5 document shell and conditional code-block
 // copy handler for the `blog` preset, built directly atop `core.typ`'s `render-core-shell`.
 
 #import "@preview/cheq:0.4.0": checklist
 #import "@preview/zebraw:0.6.3": zebraw-init
 #import "components.typ": mermaid-block
-#import "../core.typ": render-core-shell, render-site-nav
+#import "../core.typ": render-core-shell
 #import "../paths.typ": with-smart-refs
-#import "../text.typ": to-plain-text
-#import "theme.typ": css-hex, stylesheet-css, stylesheet-href, theme-default
+#import "theme.typ": stylesheet-css, stylesheet-href, theme-default
 
 /// Minimal event-delegated copy-button handler for `zebraw` code listings.
 #let clipboard-script = "document.addEventListener('click', (ev) => {
@@ -66,6 +65,9 @@
   open-graph: false,
   scholar-meta: false,
   extra-head: none,
+  kind: "page",
+  base-href: none,
+  noindex: false,
   body,
 ) = {
   let in-bundle = doc-path != none
@@ -137,67 +139,9 @@
       inner
     },
     wrap-main: true,
+    kind: kind,
+    base-href: base-href,
+    noindex: noindex,
     body,
   )
-}
-
-/// Render a root-relative `404.html` error page styled with the active monochrome theme.
-#let render-not-found-page(
-  site-title: [Blog],
-  home-text: "/..",
-  /// Site navigation (`blog.site(nav: ...)`), absolute hrefs; replaces `home-text`.
-  /// -> array | none
-  nav: none,
-  lang: "en",
-  stylesheet-paths: auto,
-  theme-config: theme-default,
-) = {
-  let sheets = if stylesheet-paths == auto {
-    (stylesheet-href(theme: theme-config),)
-  } else {
-    stylesheet-paths
-  }
-  html.html(lang: lang, {
-    html.head({
-      html.meta(charset: "utf-8")
-      html.meta(
-        name: "viewport",
-        content: "width=device-width, initial-scale=1",
-      )
-      html.meta(name: "robots", content: "noindex")
-      html.title("404 - " + to-plain-text(site-title, lang: lang))
-      html.meta(
-        name: "theme-color",
-        content: css-hex(theme-config.paper-light),
-        media: "(prefers-color-scheme: light)",
-      )
-      html.meta(
-        name: "theme-color",
-        content: css-hex(theme-config.paper-dark),
-        media: "(prefers-color-scheme: dark)",
-      )
-      for css-p in sheets {
-        let p-str = str(css-p)
-        let href = if (
-          p-str.starts-with("http://") or p-str.starts-with("https://") or p-str.starts-with("/")
-        ) {
-          p-str
-        } else {
-          "/" + p-str.trim("/")
-        }
-        html.link(rel: "stylesheet", href: href)
-      }
-    })
-    html.body({
-      html.main({
-        html.elem(
-          "nav",
-          attrs: (class: "back-home", "aria-label": "Site navigation"),
-          if nav != none and nav.len() > 0 { render-site-nav(nav) } else { html.a(href: "/", home-text) },
-        )
-        html.h1("404")
-        html.p(class: "lede", "No such page.")
-      })
-    })
-  })
 }

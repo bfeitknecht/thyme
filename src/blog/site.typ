@@ -10,20 +10,25 @@
   backlinks as render-backlinks, extract-first-h1, query-pages, render-top-bar, resolve-core-mount, site as core-site,
   site-config,
 )
+#import "../labels.typ": ui-date, ui-label, ui-label-all, ui-symbol, ui-wpm
 #import "../i18n.typ": resolve-page-langs
 #import "../paths.typ": (
   date-sort-key, emit-doc-marker, format-date, join-path, post-html-path, rel-href, resolve-bundle-label,
   route-html-path, slugify, unwrap-typ-path, with-html-headings,
 )
-#import "../text.typ": count-words, estimate-reading-minutes
-#import "html.typ": render-html-shell, render-not-found-page
+#import "../text.typ": count-words, estimate-reading-minutes, to-plain-text
+#import "html.typ": render-html-shell
 #import "post.typ": post
-#import "theme.typ": active-theme, resolve-theme, stylesheet-asset-path, stylesheet-css, stylesheet-href
+#import "theme.typ": (
+  active-theme, resolve-theme, stylesheet-asset-path, stylesheet-css, stylesheet-href, theme-font-assets,
+  theme-font-preloads,
+)
 
 // Shared entry card renderer for both inline `#post(...)` mounts and `#posts()`.
 #let _render-entry-card(
   title: none,
   dest: none,
+  created: none,
   created-str: none,
   summary: none,
   subtitle: none,
@@ -34,6 +39,8 @@
   theme-config: none,
 ) = {
   let desc = if summary != none { summary } else { subtitle }
+  let minutes = if reading != none { str(reading) + " " + ui-label("minutes") }
+  let date = if created-str != none { ui-date(created, created-str) }
   if target() == "html" {
     html.elem(wrapper-tag, attrs: (class: "entry"), {
       html.div(class: "entry-head", {
@@ -42,11 +49,11 @@
         html.div(class: "entry-title", {
           html.h3(if dest != none { link(dest, title) } else { title })
           if reading != none {
-            html.span(class: "reading", str(reading) + " min")
+            html.span(class: "reading", minutes)
           }
         })
         if created-str != none {
-          html.elem("time", attrs: (class: "when", datetime: created-str), created-str)
+          html.elem("time", attrs: (class: "when", datetime: created-str), date)
         }
       })
       if show-summary and desc != none {
@@ -57,15 +64,8 @@
     block(below: 0.65em, {
       strong(title)
       if created-str != none or reading != none {
-        let meta-str = if created-str != none and reading != none {
-          str(reading) + " min · " + created-str
-        } else if created-str != none {
-          created-str
-        } else {
-          str(reading) + " min"
-        }
         h(1fr)
-        text(font: theme-config.mono-fonts, size: 0.8em, meta-str)
+        text(font: theme-config.mono-fonts, size: 0.8em, (minutes, date).filter(x => x != none).join(" · "))
       }
     })
   }
@@ -94,6 +94,7 @@
         _render-entry-card(
           title: p.title,
           dest: p.doc-loc,
+          created: p.created,
           created-str: p.created-str,
           summary: p.summary,
           subtitle: p.subtitle,
@@ -108,6 +109,7 @@
     for p in entries {
       _render-entry-card(
         title: p.title,
+        created: p.created,
         created-str: p.created-str,
         show-summary: show-summary,
         reading: if show-reading { p.minutes } else { none },
@@ -150,11 +152,11 @@
         } else { () }
         html.li({
           if lbl-el != none {
-            link(lbl-el.location(), "#" + tg)
+            link(lbl-el.location(), ui-symbol("tag") + tg)
           } else if fallback-docs.len() > 0 {
-            link(fallback-docs.first().location(), "#" + tg)
+            link(fallback-docs.first().location(), ui-symbol("tag") + tg)
           } else {
-            html.span("#" + tg)
+            html.span(ui-symbol("tag") + tg)
           }
           html.span(class: "tag-count", "(" + str(cnt) + ")")
         })
@@ -163,7 +165,7 @@
   } else {
     block({
       set text(font: t.mono-fonts, size: 0.82em, fill: t.muted-light)
-      pairs.map(((tg, cnt)) => "#" + tg + " (" + str(cnt) + ")").join("  ·  ")
+      pairs.map(((tg, cnt)) => ui-symbol("tag") + tg + " (" + str(cnt) + ")").join("  ·  ")
     })
   }
 }
@@ -207,12 +209,13 @@
       }
       reading = estimate-reading-minutes(
         pm.at("base-words", default: 0) + hints,
-        wpm: pm.at("wpm", default: 200),
+        wpm: ui-wpm(pm),
       )
     }
     _render-entry-card(
       title: m.title,
       dest: if target-el != none { target-el.location() } else { none },
+      created: pm.at("created", default: none),
       created-str: pm.at("created-str", default: none),
       summary: pm.at("summary", default: none),
       subtitle: pm.at("subtitle", default: none),
@@ -342,9 +345,28 @@
   /// Emit Google Scholar Highwire `<meta name="citation_*">` tags on posts by default.
   /// -> bool
   scholar-meta: false,
-  /// Additional `<head>` elements injected on `index.html`.
-  /// -> content | none
+  /// Additional `<head>` elements for every page: content, or a function that gets the page
+  /// (`kind`, `title`, `path`, `url`, `lang`, `description`, `author`, `created`,
+  /// `modified`, `tags`) and returns content.
+  /// -> content | function | none
   head: none,
+  /// The words thyme writes itself, for every language (`(author: "By")`) or for one
+  /// (`(de: (author: "Von"))`). Keys: `default-labels` in `src/labels.typ`.
+  /// -> dictionary
+  labels: (:),
+  /// Symbols: `permalink`, `note`, `tag`, `title-separator`, `attribution`, `language-separator`.
+  /// -> dictionary
+  symbols: (:),
+  /// How dates read: `auto` (ISO), a `datetime.display` pattern, one per language
+  /// (`(de: "[day].[month].[year]")`) or a function `(date, lang) => content`.
+  /// -> auto | str | dictionary | function
+  date-format: auto,
+  /// Reading speed in words per minute; a post can set its own.
+  /// -> int
+  wpm: 200,
+  /// Add `?v=<hash>` to the links of `stylesheets`, so a changed file is never read from cache.
+  /// -> bool
+  cache-hash: true,
   /// Theme overrides merged onto `theme-default` across both HTML CSS and paged previews.
   /// -> dictionary
   theme: (:),
@@ -408,6 +430,7 @@
     copy-button: copy-button,
     open-graph: open-graph,
     scholar-meta: scholar-meta,
+    font-preloads: theme-font-preloads(theme-config),
   )
 
   // `base-stylesheet: false` drops thyme's CSS: the site brings all of it.
@@ -434,7 +457,7 @@
     alternates: alternates,
     stylesheets: merged-stylesheets,
     favicon: favicon,
-    assets: assets,
+    assets: assets + theme-font-assets(theme-config),
     src: src,
     expose-source: expose-source,
     not-found-page: not-found-page,
@@ -450,6 +473,11 @@
     open-graph: open-graph,
     scholar-meta: scholar-meta,
     head: head,
+    labels: labels,
+    symbols: symbols,
+    date-format: date-format,
+    wpm: wpm,
+    cache-hash: cache-hash,
     _default-title: [Blog],
     _feed-collection: "posts",
     _preset-config: blog-config,
@@ -478,7 +506,7 @@
       rss-path: none,
       atom-path: none,
       open-graph: false,
-      extra-head: none,
+      kind: "home",
       inner-body,
     ) => {
       let site-docs = query(<site>)
@@ -505,20 +533,15 @@
         rss-path: rss-path,
         atom-path: atom-path,
         open-graph: open-graph,
-        extra-head: extra-head,
+        kind: kind,
         inner-body,
       )
     },
-    _not-found-fn: (
-      res-title,
-      primary-lang,
-      sheet-hrefs,
-    ) => render-not-found-page(
-      site-title: res-title,
-      lang: primary-lang,
-      stylesheet-paths: sheet-hrefs,
+    _not-found-fn: (..args) => render-html-shell(
+      ..args,
+      render-topbar: true,
       theme-config: theme-config,
-      nav: nav,
+      copy-button: false,
     ),
     _extra-docs-fn: (
       all-mounts: (),
@@ -563,7 +586,7 @@
           assets: (),
           slug: slug,
           base-words: count-words(pg.body),
-          wpm: 200,
+          wpm: auto,
           raw-body: pg.body,
           draft: pg.at("draft", default: false),
           unlisted: pg.at("unlisted", default: false),
@@ -578,9 +601,10 @@
               context {
                 let pg-el = resolve-bundle-label(pg-lbl)
                 let home-docs = query(<site>)
+                let home = ui-label("home", lang: pg-langs.first())
                 let back-node = if home-docs.len() > 0 {
-                  link(home-docs.first().location(), "/..")
-                } else { html.a(href: "/", "/..") }
+                  link(home-docs.first().location(), home)
+                } else { html.a(href: "/", home) }
                 render-html-shell(
                   title: pg-title,
                   site-title: resolved-title,
@@ -642,18 +666,21 @@
         let sorted-tags = unique-tags.sorted()
         if sorted-tags.len() > 0 {
           let idx-path = join-path(tags-dir, "index.html")
+          let tags-title = ui-label("tags-title", lang: default-lang)
           [#document(
             idx-path,
-            title: [Tags],
+            title: [#tags-title],
             {
               emit-doc-marker(idx-path, <tags>)
               context {
                 let home-docs = query(<site>)
+                let home = ui-label("home", lang: default-lang)
                 let back-node = if home-docs.len() > 0 {
-                  link(home-docs.first().location(), "/..")
-                } else { html.a(href: "/", "/..") }
+                  link(home-docs.first().location(), home)
+                } else { html.a(href: "/", home) }
                 render-html-shell(
-                  title: [Tags],
+                  kind: "tags",
+                  title: tags-title,
                   site-title: resolved-title,
                   author: author,
                   site-url: site-url,
@@ -668,7 +695,7 @@
                   copy-button: false,
                   include-feeds: false,
                   {
-                    html.h1("Tags")
+                    html.h1(tags-title)
                     tag-cloud(tags-dir: tags-dir)
                   },
                 )
@@ -680,7 +707,7 @@
             let tg-slug = slugify(tg)
             let tg-lbl = label("thyme-tag-" + tg-slug)
             let tg-path = join-path(tags-dir, join-path(tg-slug, "index.html"))
-            let tg-title = "#" + tg
+            let tg-title = to-plain-text(ui-symbol("tag")) + tg
             [#document(
                 tg-path,
                 title: tg-title,
@@ -689,11 +716,12 @@
                   context {
                     let tag-idx-docs = query(<tags>)
                     let back-node = if tag-idx-docs.len() > 0 {
-                      link(tag-idx-docs.first().location(), "/tags")
+                      link(tag-idx-docs.first().location(), "/" + tags-dir.trim("/"))
                     } else {
-                      html.a(href: "/", "/..")
+                      html.a(href: "/", ui-label("home", lang: default-lang))
                     }
                     render-html-shell(
+                      kind: "tag",
                       title: raw(tg-title),
                       site-title: resolved-title,
                       author: author,

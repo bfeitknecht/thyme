@@ -4,6 +4,7 @@
 
 #import "@preview/syndicate:0.1.0": atom, rss, sitemap
 #import "i18n.typ": normalize-alternates
+#import "labels.typ": resolve-labels
 #import "paths.typ": canonical-page-url, date-sort-key, format-date, url-authority
 #import "text.typ": to-plain-text
 
@@ -159,6 +160,9 @@
   /// Optional map of bundle `<label>` names (`"about"`, `"rss"`, `"fixed-points"`) to canonical URLs.
   /// -> dictionary
   label-urls: (:),
+  /// `site(labels: ..)`, for the names of the environments.
+  /// -> dictionary
+  labels: (:),
 ) = {
   let recurse(sub) = content-to-feed-html(
     sub,
@@ -166,6 +170,7 @@
     doc-path: doc-path,
     lang: lang,
     label-urls: label-urls,
+    labels: labels,
   )
   let go-inline(n) = {
     if n == none {
@@ -449,7 +454,10 @@
             "<blockquote>" + recurse(ch.value.body) + src + "</blockquote>",
           )
         } else if k in ("sbox", "proof", "callout") {
-          let label = ch.value.at("label", default: none)
+          let key = ch.value.at("label-key", default: none)
+          let label = if key != none {
+            to-plain-text(resolve-labels(if lang != none { lang } else { "en" }, overrides: labels).at(key))
+          } else { ch.value.at("label", default: none) }
           let title = ch.value.at("title", default: none)
           let head-parts = ()
           if label != none {
@@ -747,6 +755,9 @@
   /// Optional map of bundle `<label>` names to canonical URLs for cross-bundle links.
   /// -> dictionary
   label-urls: (:),
+  /// `site(labels: ..)`, for the names of the environments in full content.
+  /// -> dictionary
+  labels: (:),
   /// Page/post records returned by `query-pages()`.
   /// -> array
   posts: (),
@@ -796,6 +807,7 @@
         doc-path: p.html-path,
         lang: p-lang,
         label-urls: merged-label-urls,
+        labels: labels,
       )
     } else {
       none
@@ -853,6 +865,9 @@
   /// Optional map of bundle `<label>` names to canonical URLs for cross-bundle links.
   /// -> dictionary
   label-urls: (:),
+  /// `site(labels: ..)`, for the names of the environments in full content.
+  /// -> dictionary
+  labels: (:),
   /// Page/post records returned by `query-pages()`.
   /// -> array
   posts: (),
@@ -877,6 +892,7 @@
         doc-path: p.html-path,
         lang: p-lang,
         label-urls: merged-label-urls,
+        labels: labels,
       )
     } else {
       none

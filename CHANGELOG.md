@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-01
+
+### Added
+
+- **Fonts as data.** `theme.fonts` is a list of faces (`family`, `files`, `weight`, `style`,
+  `display`, `unicode-range`, `preload`, …); STIX Two and Commit Mono are its default. A face
+  can load from a URL, from `font-base`, or from a `path(...)` that thyme copies into the
+  bundle. `theme.font-display` takes one value or one per family. Preloaded faces
+  (`preload: true`, or `theme.font-preload`) are linked on every page.
+- **Metric-matched fallbacks.** Until STIX Two and Commit Mono load, the text is set in Times
+  New Roman (Liberation Serif) and Menlo (DejaVu Sans Mono), scaled with `size-adjust` and
+  `ascent-override` to the same metrics (`theme.font-fallbacks`).
+- `theme.serif-tail`, `sans-tail`, `mono-tail`, `math-tail`: the whole CSS font stack.
+  `theme.font-cdn: false` never loads from jsDelivr.
+- **`theme.vars`** sets any CSS token from Typst, for the site or for one post.
+- **Site-wide `head`.** `site(head: ...)` now reaches every page, and takes a function of
+  the page.
+- **Labels.** `site(labels: ..., symbols: ..., date-format: ..., wpm: ...)` cover every word,
+  sign, date and reading time that thyme writes. German and French are built in; a page in
+  several languages switches its labels too. A post can set `date-format`.
+- `cache-hash`: links to `stylesheets` carry `?v=<hash>`.
+
+### Changed
+
+- `head` was only on `index.html`.
+- A post's `theme` emits only the keys it changes, in `@layer thyme`. It was unlayered and
+  repeated every colour and font, so it beat the site's own stylesheet.
+
+### Fixed
+
+- Callouts follow `--radius`.
+- The back link of a tag archive shows `tags-dir`.
+- `404.html` has the footer and the favicon, and its links work at any URL (`<base>`).
+
 ## [0.2.1] - 2026-12-01
 
 ### Added

@@ -2,6 +2,7 @@
 // and margin-routed bibliography citations (`mcite`).
 
 #import "@preview/marge:0.1.0": container as marge-container, sidenote as marge-sidenote
+#import "../labels.typ": ui-string, ui-symbol
 #import "../text.typ": word-hint
 #import "theme.typ": active-theme
 
@@ -112,20 +113,20 @@
             type: "checkbox",
             id: id,
             class: "margin-toggle",
-            "aria-label": "Toggle sidenote " + str(id-num),
+            "aria-label": ui-string("aria-sidenote") + " " + str(id-num),
           ),
         )
         html.span(class: "sidenote", clean-body)
       } else {
         let id = "mn-" + str(id-num)
-        html.label(..("for": id), class: "margin-toggle", "[+]")
+        html.label(..("for": id), class: "margin-toggle", ui-symbol("note"))
         html.elem(
           "input",
           attrs: (
             type: "checkbox",
             id: id,
             class: "margin-toggle",
-            "aria-label": "Toggle margin note " + str(id-num),
+            "aria-label": ui-string("aria-marginnote") + " " + str(id-num),
           ),
         )
         html.span(class: "marginnote", clean-body)
