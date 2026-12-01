@@ -517,12 +517,12 @@
 }
 
 // Minimal built-in layout CSS ONLY for the top utility bar on zero-stylesheet `thyme` core sites.
-#let _core-topbar-css = "@layer thyme { nav.back-home { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+#let _core-topbar-css = "@layer thyme.topbar { nav.back-home { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; font-family: ui-monospace, monospace; font-size: 0.82rem; }
 nav.back-home.only-end { justify-content: flex-end; }
 nav.back-home .top-actions { display: inline-flex; align-items: baseline; gap: 0.85rem; }
 a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-weight: 400; }
 :is(h2, h3, h4, h5, h6):hover > a.heading-anchor, a.heading-anchor:focus { opacity: 0.65; }
-@media print { nav.back-home, a.heading-anchor { display: none !important; } } }"
+@media print { nav.back-home, a.heading-anchor { display: none; } } }"
 
 // Big operator glyphs whose presence inside `math.lr` requires vertical delimiter stretching.
 #let _math-big-ops = (
@@ -755,9 +755,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     none
   }
   let norm-alts = normalize-alternates(alternates, site-url: site-url)
-  let i18n-rules = i18n-css(langs)
+  let i18n-rules = if cfg.at("i18n-css", default: true) { i18n-css(langs) } else { "" }
   let style-blocks = (
-    ..if include-core-topbar-css { (_core-topbar-css,) } else { () },
+    ..if include-core-topbar-css and cfg.at("topbar-css", default: true) { (_core-topbar-css,) } else { () },
     ..inline-styles.filter(s => s != none and s != ""),
     ..if i18n-rules != "" { (i18n-rules,) } else { () },
   )
@@ -819,16 +819,16 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
       // `theme-color` follows the active theme rather than a pinned hex value. This is
       // the one place a literal is unavoidable: browsers ignore non-sRGB colour
       // syntax here, so the oklch tokens are converted at compile time.
-      html.meta(
-        name: "theme-color",
-        content: css-hex(theme-config.paper-light),
-        media: "(prefers-color-scheme: light)",
-      )
-      html.meta(
-        name: "theme-color",
-        content: css-hex(theme-config.paper-dark),
-        media: "(prefers-color-scheme: dark)",
-      )
+      let mode = theme-config.at("mode", default: auto)
+      for scheme in ("light", "dark") {
+        if mode in (auto, scheme) {
+          html.meta(
+            name: "theme-color",
+            content: css-hex(theme-config.at("paper-" + scheme)),
+            ..if mode == auto { (media: "(prefers-color-scheme: " + scheme + ")") } else { (:) },
+          )
+        }
+      }
       if in-bundle {
         for f in cfg.at("font-preloads", default: ()) {
           let external = f.href.starts-with("/") or f.href.contains("://")
@@ -1257,8 +1257,8 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
 /// optional RSS/Atom feeds, and Tadi Web `.typ` source files. `robots.txt` and
 /// `llms.txt` are copied from your files only when you pass `robots`/`llms`.
 ///
-/// Ships no CSS or JavaScript of its own, so the site looks exactly like what you
-/// pass in `stylesheets`. For the batteries-included monochrome blog instead, use
+/// Ships no JavaScript, and no CSS beyond the top bar (`topbar-css`) and the language
+/// switcher (`i18n-css`), so the site looks like what you pass in `stylesheets`. For the batteries-included monochrome blog instead, use
 /// `blog.site` from the `blog` module.
 /// -> content
 #let site(
@@ -1357,6 +1357,14 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   /// Add `?v=<hash>` to the links of `stylesheets`, so a changed file is never read from cache.
   /// -> bool
   cache-hash: true,
+  /// The few rules for the top bar and the heading permalinks, the only CSS the core has.
+  /// They sit in `@layer thyme`, so any rule of yours wins; `false` drops them.
+  /// -> bool
+  topbar-css: true,
+  /// CSS of the language switcher, on pages in several languages. Without it the site has to
+  /// hide the languages that are not chosen.
+  /// -> bool
+  i18n-css: true,
   /// Extra preset-specific options forwarded when `preset != none` (and internal preset hooks).
   /// -> any
   ..extra,
@@ -1494,6 +1502,8 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     symbols: symbols,
     date-format: date-format,
     wpm: wpm,
+    topbar-css: topbar-css,
+    i18n-css: i18n-css,
     // A preset (e.g. `blog`) contributes extra keys and its own top-bar styling.
     is-preset: ext.at("_preset-config", default: none) != none,
     ..ext.at("_preset-config", default: (:)),
