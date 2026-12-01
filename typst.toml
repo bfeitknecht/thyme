@@ -1,6 +1,6 @@
 [package]
 name = "thyme"
-version = "0.2.1"
+version = "0.2.2"
 entrypoint = "src/lib.typ"
 authors = ["Basil Feitknecht <https://0xbf.ch>"]
 license = "MIT AND MIT-0"
@@ -24,3 +24,8 @@ exclude = [
 path = "template"
 entrypoint = "site.typ"
 thumbnail = "thumbnail.png"
+
+# Read by `.github/workflows/release.yaml`: `false` publishes the GitHub release of this
+# version but does not submit it to Typst Universe.
+[tool.release]
+universe = false
