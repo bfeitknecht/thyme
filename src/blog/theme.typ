@@ -260,17 +260,17 @@
 
 /// Fonts the pages of a theme preload, as `(href:, type:)` records.
 /// -> array
-#let theme-font-preloads(theme) = {
+#let theme-font-preloads(theme, sheet: stylesheet-asset-path) = {
   let t = theme
   if t.font-faces != auto { return () }
-  font-preloads(_used-faces(t).faces, opts: _font-opts(t))
+  font-preloads(_used-faces(t).faces, opts: _font-opts(t, sheet: sheet))
 }
 
 /// Font files a theme adds to the bundle (faces given as `path(...)`).
 /// -> array
-#let theme-font-assets(theme) = {
+#let theme-font-assets(theme, sheet: stylesheet-asset-path) = {
   if theme.font-faces != auto { return () }
-  font-assets(_used-faces(theme).faces, opts: _font-opts(theme))
+  font-assets(_used-faces(theme).faces, opts: _font-opts(theme, sheet: sheet))
 }
 
 #let _stack(t, kind) = css-font-stack(
@@ -289,6 +289,14 @@
   surface-1: "--surface-1",
   surface-2: "--surface-2",
 )
+
+/// `theme-color` of a theme, as `site(theme-color: ...)` takes it.
+/// -> color | dictionary
+#let theme-color-of(theme) = if theme.mode == auto {
+  (light: theme.paper-light, dark: theme.paper-dark)
+} else {
+  theme.at("paper-" + theme.mode)
+}
 
 // Colours of one theme as declarations: `(light, dark, both)`, for all keys or `only` some.
 #let _palette-decls(t, only: auto) = {

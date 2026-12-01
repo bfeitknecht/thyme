@@ -130,7 +130,7 @@ Set any of these on `:root` in your stylesheet. The defaults are thyme's look.
 | `--h2-size`, `--h3-size`, `--h4-size` | `--step-2`, `--step-1`, `--step-0` | one level |
 | `--title-size`, `--title-leading`, `--title-tracking` | `--step-3`, `1`, `-0.03em` | the homepage title (`main.home > h1`) |
 | `--page-title-size` | `--step-3` | every other `h1` (posts, pages, tags) |
-| `--entry-title-size`, `--entry-summary-size` | `--step-0`, `0.96rem` | entry cards |
+| `--entry-title-size`, `--entry-summary-size`, `--entry-image-ratio` | `--step-0`, `0.96rem`, `16 / 9` | entry cards |
 | `--section-rule` | `1px solid var(--line)` | the rule under `h2` (`none` removes it) |
 | `--section-counter` | from `theme.section-numbering` | the CSS counter style of section numbers |
 
@@ -203,10 +203,11 @@ CHANGELOG entry.
 
 | Selector | What it is |
 | --- | --- |
+| `body[data-page]` | the kind of the page: `home`, `post`, `page`, `collection`, `tags`, `tag`, `not-found`; `class:` on `site`, `post` and `webpage` adds a class |
 | `main.home` | the homepage `main` (its first `h1` is the site title) |
 | `nav.back-home`, `.site-nav`, `.top-actions`, `.source-link` | the top bar: backlink or `nav:` links, language switch, `.typ` link |
 | `footer.site-footer`, `ul.links` | `blog.site(footer: ...)`, `links(...)` |
-| `ul.entries`, `.entry`, `.entry-head`, `.entry-title`, `.reading`, `time.when`, `.entry-summary` | entry cards (`#post(...)`, `#posts()`, tag pages) |
+| `ul.entries`, `.entry`, `.entry-head`, `.entry-title`, `.reading`, `time.when`, `.entry-summary`, `.entry-tags`, `.entry-image` | entry cards (`#post(...)`, `#posts()`, tag pages) |
 | `header.article-header`, `.article-subtitle`, `dl.post-props`, `.prop-tag` | the head of a post |
 | `article.numbered-sections` | a post with numbered `h2` |
 | `.sidenote`, `.sidenote-number`, `.margin-toggle` | sidenotes |
@@ -224,7 +225,8 @@ The stylesheet has five parts: `"fonts"`, `"tokens"`, `"base"`, `"components"` a
 that keeps the tokens and writes its own rules.
 
 `base-stylesheet: false` emits no `css/style.css` and links only your `stylesheets`. The
-HTML stays the same, so the class names above are your hooks. Paged output (PDF) is not
+HTML stays the same, so the class names above are your hooks. (To change the HTML, use
+`slots`: [`api.md`](api.md).) Paged output (PDF) is not
 affected; it never used the stylesheet.
 
 The language switcher has its own CSS, only on pages in several languages. `i18n-css: false`
