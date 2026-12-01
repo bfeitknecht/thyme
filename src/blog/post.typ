@@ -5,10 +5,12 @@
 #import "@preview/cheq:0.4.0": checklist
 #import "@preview/zebraw:0.6.3": zebraw-init
 #import "components.typ": mermaid-block
-#import "../core.typ": (
+#import "../pages.typ": (
   backlinks, extract-page-assets, extract-page-meta, lookup-source-href, mount, normalize-assets, page-asset,
-  query-doc-tr-codes, query-pages, render-top-bar, site-config,
+  query-doc-tr-codes, query-pages,
 )
+#import "../config.typ": site-config
+#import "../shell.typ": render-top-bar
 #import "../i18n.typ": assert-complete-translations, resolve-page-langs
 #import "../labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-symbol, ui-wpm
 #import "../paths.typ": (

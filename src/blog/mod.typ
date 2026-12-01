@@ -7,7 +7,7 @@
 // Every `blog` module imports its real dependencies from `../core.typ`, `theme.typ` and
 // so on, so this file is a list of exports and nothing else.
 
-#import "../core.typ": backlinks, file, mount, webpage
+#import "../pages.typ": backlinks, file, mount, webpage
 
 #import "theme.typ": theme-default
 
