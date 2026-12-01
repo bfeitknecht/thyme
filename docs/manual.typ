@@ -1,7 +1,7 @@
-// thyme v0.3.0 — Package Reference Manual (generated from source doc-comments via @preview/tidy)
+// thyme v0.4.0 — Package Reference Manual (generated from source doc-comments via @preview/tidy)
 #import "@preview/tidy:0.4.3"
-#import "@preview/thyme:0.3.0" as thyme
-#import "@preview/thyme:0.3.0": *
+#import "@preview/thyme:0.4.0" as thyme
+#import "@preview/thyme:0.4.0": *
 #import blog: kbd, sidenote, theme-default, wide, zebraw
 
 // `checklist` and `zebraw-init` are upstream packages that `blog` wraps. The manual
@@ -24,7 +24,7 @@
   header: context {
     if here().page() > 1 {
       set text(font: t.mono-fonts, size: 7.5pt, fill: t.muted-light)
-      [thyme v0.3.0 #h(1fr) Package Reference Manual]
+      [thyme v0.4.0 #h(1fr) Package Reference Manual]
       v(-0.45em)
       line(length: 100%, stroke: 0.45pt + t.border-light)
     }
@@ -465,7 +465,7 @@
     font: t.mono-fonts,
     size: 0.9em,
     fill: t.muted-light,
-  )[v0.3.0 · Typst >= 0.15.0]
+  )[v0.4.0 · Typst >= 0.15.0]
   v(0.35em)
   text(size: 1.14em, fill: t.muted-light, emph[
     Build static sites and blogs from Typst documents, with typed HTML, Tadi Web .typ source transparency, zero-JS CSS i18n, XML sitemaps & feeds, and a monochrome blog preset.
@@ -481,11 +481,11 @@
         columns: (6.8em, 1fr),
         row-gutter: 0.34em,
         column-gutter: 0.9em,
-        text(fill: t.muted-light)[core ssg], [`#import "@preview/thyme:0.3.0": *`],
+        text(fill: t.muted-light)[core ssg], [`#import "@preview/thyme:0.4.0": *`],
 
         text(fill: t.muted-light)[blog preset], [`#import blog: *` or `blog.site.with(...)`],
 
-        text(fill: t.muted-light)[scaffold], [`typst init @preview/thyme:0.3.0 my-site`],
+        text(fill: t.muted-light)[scaffold], [`typst init @preview/thyme:0.4.0 my-site`],
 
         text(fill: t.muted-light)[dev / build], [`typst watch --features html,bundle -f bundle site.typ dist`],
 
@@ -522,8 +522,8 @@
       text(font: t.sans-fonts, size: 7.8pt, weight: "bold")[RESPONSIBILITIES],
     ),
     [Core SSG],
-    [`#import "@preview/thyme:0.3.0": *`],
-    [Seven names: `site`, `webpage`, `mount(path(...))`, `file`, `backlinks`, `#tr(...)` zero-JS CSS i18n + `hreflang` alternates, and `robots-txt`. Markup beyond content uses Typst's own `html.elem`. `sitemap.xml`, OpenGraph/Scholar `<meta>`, and summary or full-HTML `rss.xml` / `atom.xml` are emitted for you.],
+    [`#import "@preview/thyme:0.4.0": *`],
+    [Eleven names: `site`, `webpage`, `mount(path(...))`, `file`, `backlinks`, `posts`, `tag-cloud`, `post-nav`, `preset`, `#tr(...)` zero-JS CSS i18n + `hreflang` alternates, and `robots-txt`; and the module `kit` for presets. Markup beyond content uses Typst's own `html.elem`. `sitemap.xml`, OpenGraph/Scholar `<meta>`, and summary or full-HTML `rss.xml` / `atom.xml` are emitted for you.],
 
     [`blog` Preset],
     [`#import blog: *` / `blog.site`],
@@ -549,7 +549,7 @@ Two small re-export lists are the public API. Everything a site file writes by h
 in one of them; everything else in `src/` is a module-level function that the engine and
 the presets call.
 
-== Core — `#import "@preview/thyme:0.3.0": *`
+== Core — `#import "@preview/thyme:0.4.0": *`
 
 #let core-surface = (
   (
@@ -569,6 +569,10 @@ the presets call.
   ),
   ("file", [Co-emit a static file at a bundle route.], [Build]),
   ("backlinks", [Compile-time backlinks to the pages that link here.], [Build]),
+  ("posts", [List of the entries of a collection.], [Lists]),
+  ("tag-cloud", [The tags with their number of entries.], [Lists]),
+  ("post-nav", [Links to the older and newer entry.], [Lists]),
+  ("preset", [Describe a design for `site(preset: ...)`.], [Build]),
   ("tr", [Declare text once per language: `tr(en: [...], de: [...])`.], [i18n]),
   (
     "robots-txt",
@@ -579,7 +583,7 @@ the presets call.
 
 #surface-table(core-surface)
 
-Seven names. Everything a `site` or `webpage` applies for you is absent on purpose:
+Eleven names, and the module `kit` for presets and slots. Everything a `site` or `webpage` applies for you is absent on purpose:
 
 - Inline MathML is normalised for HTML export.
 - Markup beyond plain content uses Typst's own `html.elem`.
@@ -587,16 +591,19 @@ Seven names. Everything a `site` or `webpage` applies for you is absent on purpo
   `llms.txt` is copied byte for byte when you pass `path(...)`.
 - Per-page assets go in the page's `assets:` parameter.
 
-== `blog` — `#import "@preview/thyme:0.3.0": blog` then `#import blog: *`
+== `blog` — `#import "@preview/thyme:0.4.0": blog` then `#import blog: *`
 
 #let blog-surface = (
-  ("site", [The blog bundler: `#show: blog.site.with(...)`.], [Engine]),
+  ("site", [The core's `site` with the blog preset.], [Engine]),
+  ("blog-preset", [That preset, as data.], [Engine]),
   ("webpage", [A mounted sub-page document.], [Engine]),
   ("mount", [Mount a `.typ` file, a directory, or a literal body.], [Engine]),
   ("file", [Co-emit a static file at a bundle route.], [Engine]),
   ("backlinks", [Compile-time backlinks.], [Engine]),
   ("post", [One post, with its route, feed entry and metadata.], [Posts]),
-  ("posts", [Posts with dates, descriptions and reading times.], [Posts]),
+  ("posts", [List of the entries of a collection.], [Posts]),
+  ("tag-cloud", [The tags with their number of entries.], [Posts]),
+  ("post-nav", [Links to the older and newer entry.], [Posts]),
   (
     "theme-default",
     [The palette dictionary, for reading a colour or font in your markup.],
@@ -648,11 +655,21 @@ Applied for you by `blog.site`, and absent on purpose:
 `checklist`, `showybox`, `zebraw-init` and `zebraw-themes` are `@preview` packages that
 `blog` wraps; import them from their own package when you need them directly.
 
-#surface-table(blog-surface)
+The preset applies `with-html-math` itself, so a post does not need to.
 
-The preset applies `with-html-math` itself, so a post does not need to. `checklist`,
-`showybox`, `zebraw-init` and `zebraw-themes` are `@preview` packages that `blog` wraps;
-import them from their own package when you need them directly.
+= Reference: Site, Presets and Lists
+
+== The Core Site (`src/core.typ`)
+#render-src-module("../src/core.typ", "core")
+
+== Presets (`src/preset.typ`)
+#render-src-module("../src/preset.typ", "preset")
+
+== The Blog Site (`src/blog/site.typ`)
+#render-src-module("../src/blog/site.typ", "blog-site")
+
+== Lists (`src/listing.typ`)
+#render-src-module("../src/listing.typ", "listing")
 
 = Internal Modules (`src/**/*.typ`)
 
@@ -660,6 +677,12 @@ These modules build a site. They are documented for anyone extending `thyme` or 
 `site`'s behaviour, and their import paths stay stable. The names inside them do not:
 they carry no compatibility promise and change whenever the engine or a preset needs
 them to.
+
+== Slots and Collections (`src/config.typ`)
+#render-src-module("../src/config.typ", "config")
+
+== Fonts (`src/fonts.typ`)
+#render-src-module("../src/fonts.typ", "fonts")
 
 == Monochrome Theme & Fonts (`src/blog/theme.typ`)
 #render-src-module("../src/blog/theme.typ", "blog-theme")

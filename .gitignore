@@ -1,7 +1,7 @@
 dist/
 .tmp-pkg/
 .tmp-check/
-.tmp-check.options/
+.tmp-check.*/
 .tmp-stage/
 .DS_Store
 preview/

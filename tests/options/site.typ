@@ -1,6 +1,6 @@
 // Every option that the template and the examples leave at its default. `just check`
 // builds this site and asserts what each option did.
-#import "@preview/thyme:0.3.0": *
+#import "@preview/thyme:0.4.0": *
 #import blog: *
 
 #show: site.with(
@@ -23,6 +23,10 @@
   date-format: (de: "[day].[month].[year]"),
   wpm: 2,
   footer: [Fuss],
+  stylesheet-path: "assets/look.css",
+  copy-button: "console.log('my copy script')",
+  props: ("tags", (key: "created", label: "am"), (label: "DOI", value: [10.1/x])),
+  collections: (notizen: (title: [Notizen], dir: "n", index: true, feed: false)),
   base-stylesheet: ("fonts", "tokens", "base", "components"),
   theme: (
     serif-fonts: ("Probe Serif", "Libertinus Serif"),
@@ -46,3 +50,4 @@
 
 #post(path("posts/eins.typ")) <eins>
 #post(path("posts/two.typ")) <two>
+#post(path("posts/notiz.typ")) <notiz>

@@ -1,13 +1,13 @@
 // The HTML document every page goes through: `<head>`, top bar, `<main>`, footer.
 
-#import "config.typ": site-config
+#import "config.typ": site-config, use-slot
 #import "css.typ": css-hex
+#import "seo.typ": json-ld-data, resolve-image-url
 #import "i18n.typ": i18n-css, lang-switcher, normalize-alternates, render-lang-inputs
 #import "labels.typ": ui-string, ui-symbol
 #import "paths.typ": canonical-page-url, rel-root, with-smart-refs
 #import "seo.typ": render-seo-meta
 #import "text.typ": to-plain-text
-#import "blog/theme.typ": theme-default
 
 // Site navigation for the top bar: `nav` is an array of site-root paths
 // (`("/", "/posts/", "/tags/")`), each shown as its own label, or
@@ -50,18 +50,13 @@
   })
 }
 
-// Render the top utility bar (`backlink` on the left, `en · de` + `.typ` source link on the right).
-// With `blog.site(nav: ...)` the site navigation takes the place of the backlink.
-#let render-top-bar(
-  back-content: none,
-  langs: ("en",),
-  source-href: none,
-  source-label: ".typ",
-  nav: none,
-  doc-path: none,
-) = {
+// The default of the `top-bar` slot: back link or navigation on the left, languages and source
+// link on the right.
+#let _top-bar(data) = {
+  let (back, langs, source-href, source-label, nav, ..) = data
+  let back-content = back
   if nav != none and nav.len() > 0 {
-    back-content = render-site-nav(nav, doc-path: doc-path)
+    back-content = render-site-nav(nav, doc-path: data.path)
   }
   let has-lang = langs.len() >= 2
   let has-src = (
@@ -100,6 +95,30 @@
       }
     },
   )
+}
+
+
+// Render the top utility bar (`backlink` on the left, `en · de` + `.typ` source link on the right).
+// With `site(nav: ...)` the site navigation takes the place of the backlink.
+#let render-top-bar(
+  back-content: none,
+  langs: ("en",),
+  source-href: none,
+  source-label: ".typ",
+  nav: none,
+  doc-path: none,
+  kind: "page",
+) = {
+  let data = (
+    back: back-content,
+    langs: langs,
+    source-href: source-href,
+    source-label: source-label,
+    nav: nav,
+    path: doc-path,
+    kind: kind,
+  )
+  use-slot("top-bar", data, _top-bar)
 }
 
 // Minimal built-in layout CSS ONLY for the top utility bar on zero-stylesheet `thyme` core sites.
@@ -299,15 +318,27 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   extra-head: none,
   body-wrapper: none,
   wrap-main: true,
-  /// Theme dictionary used to derive `<meta name="theme-color">`. Browsers only
-  /// honour sRGB there, so the `oklch` tokens are converted to hex for this one tag.
-  /// -> dictionary
-  theme-config: theme-default,
+  /// `<meta name="theme-color">`: a colour, `(light:, dark:)`, or `auto` for the site's.
+  /// Browsers only honour sRGB there, so a colour is printed as hex.
+  /// -> auto | color | str | dictionary | none
+  theme-color: auto,
+  /// Image of the page, as `page-meta-record` has it; `none` uses the site's.
+  /// -> dictionary | none
+  image: none,
+  /// Structured data (`auto`: the site's setting).
+  /// -> auto | bool | function
+  json-ld: auto,
+  /// Class of `<body>`, next to `site(class: ...)`.
+  /// -> str | none
+  page-class: none,
+  /// Title of the feeds linked here (`auto`: the site's).
+  /// -> auto | content | str
+  feed-title: auto,
   /// Site navigation for the top bar (`blog.site(nav: ...)`); `none` keeps the backlink.
   /// -> array | none
   nav: none,
-  /// What the page is: `"home"`, `"post"`, `"page"`, `"tags"`, `"tag"` or `"not-found"`.
-  /// Passed to a `head` function.
+  /// What the page is: `"home"`, `"post"`, `"page"`, `"collection"`, `"tags"`, `"tag"` or
+  /// `"not-found"`. The value of `<body data-page>`.
   /// -> str
   kind: "page",
   /// Class of `<main>` (`auto`: `home` on the homepage).
@@ -346,6 +377,28 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     ..if include-core-topbar-css and cfg.at("topbar-css", default: true) { (_core-topbar-css,) } else { () },
     ..inline-styles.filter(s => s != none and s != ""),
     ..if i18n-rules != "" { (i18n-rules,) } else { () },
+  )
+
+  // The page's own image sits next to it, the site's at the root.
+  let site-image = cfg.at("image", default: none)
+  let page-image = if image != none { resolve-image-url(image, site-url, doc-path) } else if (
+    site-image != none
+  ) { resolve-image-url(site-image, site-url, "index.html") }
+  let page = (
+    kind: kind,
+    title: title-str,
+    site-title: site-str,
+    site-url: site-url,
+    description: if description != none { to-plain-text(description, lang: primary-lang) },
+    author: if author != none { to-plain-text(author, lang: primary-lang) },
+    path: doc-path,
+    url: canon-url,
+    lang: primary-lang,
+    created: created,
+    modified: modified,
+    tags: tags.map(str),
+    image: page-image,
+    image-alt: if image != none { image.alt } else if site-image != none { site-image.alt },
   )
 
   html.html(lang: primary-lang, {
@@ -394,7 +447,17 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         lang: primary-lang,
         open-graph: open-graph,
         scholar-meta: scholar-meta,
+        image: page.image,
+        image-alt: page.image-alt,
+        twitter: if noindex { none } else { cfg.at("twitter", default: none) },
       )
+      let ld = if noindex { none } else {
+        json-ld-data(page, if json-ld == auto { cfg.at("json-ld", default: false) } else { json-ld })
+      }
+      if ld != none {
+        // `</` would end the script element early.
+        html.script(type: "application/ld+json", json.encode(ld, pretty: false).replace("</", "<\\/"))
+      }
       if favicon-href != none {
         html.link(
           rel: "icon",
@@ -402,18 +465,14 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
           ..if favicon-type != none { (type: favicon-type) } else { (:) },
         )
       }
-      // `theme-color` follows the active theme rather than a pinned hex value. This is
-      // the one place a literal is unavoidable: browsers ignore non-sRGB colour
-      // syntax here, so the oklch tokens are converted at compile time.
-      let mode = theme-config.at("mode", default: auto)
-      for scheme in ("light", "dark") {
-        if mode in (auto, scheme) {
-          html.meta(
-            name: "theme-color",
-            content: css-hex(theme-config.at("paper-" + scheme)),
-            ..if mode == auto { (media: "(prefers-color-scheme: " + scheme + ")") } else { (:) },
-          )
+      let hex(c) = if type(c) == color { css-hex(c) } else { str(c) }
+      let tc = if theme-color == auto { cfg.at("theme-color", default: none) } else { theme-color }
+      if type(tc) == dictionary {
+        for (scheme, c) in tc {
+          html.meta(name: "theme-color", content: hex(c), media: "(prefers-color-scheme: " + scheme + ")")
         }
+      } else if tc != none {
+        html.meta(name: "theme-color", content: hex(tc))
       }
       if in-bundle {
         for f in cfg.at("font-preloads", default: ()) {
@@ -448,7 +507,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         )
       }
       if in-bundle and include-feeds {
-        let label-base = if site-str != none { site-str } else { title-str }
+        let label-base = if feed-title != auto {
+          to-plain-text(feed-title, lang: primary-lang)
+        } else if site-str != none { site-str } else { title-str }
         if rss-path != none {
           html.link(
             rel: "alternate",
@@ -472,80 +533,92 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
       // `site(head: ..)` on every page, then the page's own.
       let site-head = cfg.at("head", default: none)
       if type(site-head) == function {
-        site-head((
-          kind: kind,
-          title: title-str,
-          site-title: site-str,
-          description: if description != none { to-plain-text(description, lang: primary-lang) },
-          author: if author != none { to-plain-text(author, lang: primary-lang) },
-          path: doc-path,
-          url: canon-url,
-          lang: primary-lang,
-          created: created,
-          modified: modified,
-          tags: tags.map(str),
-        ))
+        site-head(page)
       } else if site-head != none {
         site-head
       }
       if extra-head != none {
         extra-head
       }
+      for s in cfg.at("scripts", default: ()) {
+        let external = s.src.contains("://") or s.src.starts-with("/")
+        html.elem("script", attrs: (
+          src: if external { s.src } else { root-prefix + s.src },
+          ..if s.type != none { (type: s.type) } else { (:) },
+          ..if s.defer { (defer: "") } else { (:) },
+          ..if s.async { (async: "") } else { (:) },
+        ))
+      }
     })
 
-    html.body({
-      let inner = {
-        render-lang-inputs(langs)
-        let top-bar = if render-topbar {
-          context {
-            render-top-bar(
-              back-content: back-content,
-              langs: langs,
-              source-href: source-href,
-              source-label: source-label,
-              nav: if nav != none { nav } else { cfg.at("nav", default: none) },
-              doc-path: doc-path,
+    let site-class = cfg.at("class", default: none)
+    let site-class = if type(site-class) == function { site-class(page) } else { site-class }
+    let classes = (site-class, page-class).filter(c => c != none)
+    html.elem(
+      "body",
+      attrs: (
+        "data-page": kind,
+        ..if classes.len() > 0 { (class: classes.join(" ")) } else { (:) },
+      ),
+      {
+        let inner = {
+          render-lang-inputs(langs)
+          let top-bar = if render-topbar {
+            context {
+              render-top-bar(
+                back-content: back-content,
+                langs: langs,
+                source-href: source-href,
+                source-label: source-label,
+                nav: if nav != none { nav } else { cfg.at("nav", default: none) },
+                doc-path: doc-path,
+                kind: kind,
+              )
+            }
+          } else {
+            []
+          }
+          // `blog.site(footer: ...)`: the same footer at the end of every page.
+          let site-footer = if in-bundle {
+            context {
+              let f = cfg.at("footer", default: none)
+              use-slot(
+                "footer",
+                (content: f, kind: kind, path: doc-path, lang: primary-lang),
+                data => if data.content != none { html.footer(class: "site-footer", data.content) },
+              )
+            }
+          } else {
+            []
+          }
+          if wrap-main {
+            // The homepage gets `main.home`, so a stylesheet can size its title.
+            let cls = if main-class != auto { main-class } else if (
+              doc-path != none and str(doc-path).trim("/") == "index.html"
+            ) { "home" }
+            html.main(
+              ..if cls != none { (class: cls) } else { (:) },
+              {
+                top-bar
+                body
+                site-footer
+              },
             )
+          } else {
+            top-bar
+            body
+            site-footer
           }
-        } else {
-          []
         }
-        // `blog.site(footer: ...)`: the same footer at the end of every page.
-        let site-footer = if in-bundle {
-          context {
-            let f = cfg.at("footer", default: none)
-            if f != none { html.footer(class: "site-footer", f) }
-          }
+        show: with-html-math
+        if body-wrapper != none {
+          body-wrapper(inner)
         } else {
-          []
+          show: with-smart-refs
+          inner
         }
-        if wrap-main {
-          // The homepage gets `main.home`, so a stylesheet can size its title.
-          let cls = if main-class != auto { main-class } else if (
-            doc-path != none and str(doc-path).trim("/") == "index.html"
-          ) { "home" }
-          html.main(
-            ..if cls != none { (class: cls) } else { (:) },
-            {
-              top-bar
-              body
-              site-footer
-            },
-          )
-        } else {
-          top-bar
-          body
-          site-footer
-        }
-      }
-      show: with-html-math
-      if body-wrapper != none {
-        body-wrapper(inner)
-      } else {
-        show: with-smart-refs
-        inner
-      }
-    })
+      },
+    )
   })
 }
 

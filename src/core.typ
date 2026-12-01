@@ -1,21 +1,39 @@
 // The site bundler (`site`): every page, feed, sitemap, stylesheet and asset of a bundle.
 // It brings no design; a preset (`preset.typ`) does.
 
-#import "config.typ": site-config
+#import "config.typ": (
+  check-keys, collections-with, entry-defaults, normalize-collections, site-config, slot-names, use-slot,
+)
 #import "i18n.typ": assert-complete-translations, resolve-page-langs
 #import "labels.typ": check-labels, check-symbols, ui-label
+#import "listing.typ": emit-collection-indexes, emit-pages, emit-tag-archives, mounted-card
 #import "pages.typ": (
-  backlinks, emit-bundle-asset, extract-first-h1, extract-mounts, extract-raw-files, file, mount, page-asset,
-  query-doc-tr-codes, query-pages, resolve-core-mount, transform-mounts, webpage,
+  backlinks, emit-bundle-asset, extract-first-h1, extract-mounts, extract-raw-files, file, mount, normalize-image,
+  page-asset, query-doc-tr-codes, query-pages, resolve-core-mount, transform-mounts, webpage,
 )
 #import "paths.typ": (
-  canonical-page-url, emit-doc-marker, join-path, rel-href, rel-root, relative-typ-path, source-path-for,
-  unwrap-typ-path, with-html-headings, with-smart-refs,
+  canonical-page-url, emit-doc-marker, join-path, rel-href, rel-root, relative-typ-path, route-html-path,
+  source-path-for, unwrap-typ-path, with-html-headings, with-smart-refs,
 )
+#import "preset.typ": preset as make-preset
 #import "seo.typ": atom-xml, rss-xml, sitemap-xml
 #import "shell.typ": render-core-shell, render-site-nav, render-top-bar, with-html-math
 #import "text.typ": short-hash
-#import "blog/theme.typ": theme-default
+
+// Run `f` on a file option: `path(...)`, `(path:, data:, ..)` or, where allowed, a URL.
+#let _file-of(spec, fallback, site-typ-path) = {
+  if type(spec) == path {
+    let rel = relative-typ-path(unwrap-typ-path(spec), site-path: site-typ-path)
+    (path: if rel != none { rel } else { fallback }, data: read(spec, encoding: none))
+  } else if type(spec) == dictionary and "path" in spec and "data" in spec {
+    (
+      path: str(spec.path).trim("/"),
+      data: if type(spec.data) == path { read(spec.data, encoding: none) } else { spec.data },
+    )
+  } else {
+    panic("expected `path(...)` or `(path: ..., data: ...)`, got " + repr(spec))
+  }
+}
 
 /// Generic, unopinionated static site bundler (`#show: site.with(...)`).
 ///
@@ -25,8 +43,8 @@
 /// `llms.txt` are copied from your files only when you pass `robots`/`llms`.
 ///
 /// Ships no JavaScript, and no CSS beyond the top bar (`topbar-css`) and the language
-/// switcher (`i18n-css`), so the site looks like what you pass in `stylesheets`. For the batteries-included monochrome blog instead, use
-/// `blog.site` from the `blog` module.
+/// switcher (`i18n-css`), so the site looks like what you pass in `stylesheets`. A design is
+/// a `preset`; for the monochrome blog, use `blog.site` from the `blog` module.
 /// -> content
 #let site(
   /// Site title (`auto` infers from the first `= ...` heading in `body`, or pass any `str` / rich `content`).
@@ -132,26 +150,102 @@
   /// hide the languages that are not chosen.
   /// -> bool
   i18n-css: true,
-  /// Extra preset-specific options forwarded when `preset != none` (and internal preset hooks).
-  /// -> any
-  ..extra,
+  /// A design, as `preset(...)` describes it.
+  /// -> dictionary | none
+  preset: none,
+  /// Groups of pages. Each has a name and `title`, `dir` (or `route`), `list`, `feed`, `tags`,
+  /// `nav` and `index`:
+  /// `(notes: (dir: "notes", index: true, feed: (atom: "notes/atom.xml")))`. A page names its
+  /// collection, or `mount(collection: ...)` does.
+  ///
+  /// - `list`: a mounted page shows as an entry card on the homepage.
+  /// - `feed`: `true` is the main feed, `false` none, `(rss:, atom:)` its own.
+  /// - `tags`: its tags are in the tag archives. `nav`: older and newer links. `index`: an
+  ///   index page at `<dir>/`, labelled with the name.
+  /// -> dictionary
+  collections: (:),
+  /// Site navigation in the top bar, in place of the back link: site-root paths shown as
+  /// their own labels (`("/", "/posts/", "/tags/")`) or `(href: ..., label: ...)`
+  /// dictionaries. The current section is marked `aria-current="page"`.
+  /// -> array | none
+  nav: none,
+  /// A footer at the end of every page, in `<footer class="site-footer">`. Use absolute or
+  /// `<label>` links: the pages sit at different depths.
+  /// -> content | none
+  footer: none,
+  /// Additional HTML pages `(slug: "about", title: [About], body: [...])`.
+  /// -> array
+  pages: (),
+  /// Emit an archive page per tag and link the tags.
+  /// -> bool
+  tag-pages: false,
+  /// Output directory of the tag archives.
+  /// -> str
+  tags-dir: "tags",
+  /// Older and newer links at the end of the entries of a collection.
+  /// -> bool
+  post-nav: false,
+  /// Entry cards: `level` (heading level, `none` for no heading), `date`, `date-format`,
+  /// `reading`, `summary`, `tags`, `image`.
+  /// -> dictionary
+  entries: (:),
+  /// Replacements for parts of a page: `top-bar`, `article-header`, `entry-card`, `footer`,
+  /// `not-found`. Each is `(data, default) => content`; `default(data)` renders what it replaces.
+  /// -> dictionary
+  slots: (:),
+  /// Scripts for every page: `path("x.js")`, a URL, or `(path:, data:, type:, defer:, async:)`.
+  /// -> array
+  scripts: (),
+  /// Class of `<body>` on every page, or a function of the page. `<body data-page>` always
+  /// has the kind of the page.
+  /// -> str | function | none
+  class: none,
+  /// Image for pages without their own (`og:image`): `path(...)`, a URL, or `(src:, alt:)`.
+  /// -> path | str | dictionary | none
+  image: none,
+  /// Twitter card: `(card:, site:, creator:)`; `(:)` is enough.
+  /// -> dictionary | none
+  twitter: none,
+  /// Structured data (schema.org) on every page: `true`, or `(page, default) => dictionary`.
+  /// -> bool | function
+  json-ld: false,
+  /// `<meta name="theme-color">`: a colour, or `(light:, dark:)` (`auto`: the preset's).
+  /// -> auto | color | str | dictionary | none
+  theme-color: auto,
   /// Root homepage markup and `#mount(path(...))` / `#file(...)` declarations.
   /// -> content
   body,
 ) = {
-  let ext = extra.named()
   check-labels(labels)
   check-symbols(symbols)
-
-  // Internal preset composition hooks (used by `blog.site` so bundle assembly lives in one place)
-  let shell-hook = ext.at("_shell-fn", default: none)
-  let not-found-hook = ext.at("_not-found-fn", default: none)
-  let mount-card-hook = ext.at("_mount-card-fn", default: none)
-  let default-route-hook = ext.at("_default-route-fn", default: none)
-  let extra-docs-hook = ext.at("_extra-docs-fn", default: none)
-  let feed-collection = ext.at("_feed-collection", default: none)
-  let paged-fallback-hook = ext.at("_paged-fallback-fn", default: none)
-  let default-title = ext.at("_default-title", default: [Site])
+  check-keys("slot", slots, slot-names)
+  check-keys("entries option", entries, entry-defaults.keys())
+  let design = if preset == none { make-preset(topbar-css: true) } else { preset }
+  if type(design) != dictionary or "thyme-preset" not in design {
+    panic("`preset` takes what `preset(...)` returns")
+  }
+  let shell = if design.shell == auto { render-core-shell } else { design.shell }
+  let collections = {
+    let merged = design.collections
+    for (name, c) in collections {
+      let base = merged.at(name, default: (:))
+      merged.insert(name, if c == none { none } else { base + c })
+    }
+    normalize-collections(merged)
+  }
+  let default-route = (slug, rel-typ, meta) => {
+    let name = meta.at("collection", default: none)
+    let c = if name == none { none } else { collections.at(name, default: none) }
+    if c != none and c.route != none {
+      route-html-path((c.route)(slug, meta))
+    } else if c != none {
+      join-path(c.dir, slug, "index.html")
+    } else if rel-typ != none {
+      route-html-path(rel-typ)
+    } else {
+      join-path(slug, "index.html")
+    }
+  }
 
   let h1 = extract-first-h1(body)
   let resolved-title = if title != auto {
@@ -159,10 +253,10 @@
   } else if h1 != none {
     h1
   } else {
-    default-title
+    design.title
   }
   let emit-auto-h1 = (
-    h1 == none and wrap-main and resolved-title != none and (title != auto or shell-hook != none)
+    h1 == none and wrap-main and resolved-title != none and (title != auto or preset != none)
   )
   let home-langs = resolve-page-langs(lang, default-lang: lang, scan-nodes: (
     resolved-title,
@@ -185,30 +279,47 @@
     none
   }
 
-  // Normalize stylesheets (`path("styles.css")` or `(path: ..., data: ..., href?: ..., label?: ...)`)
+  // Stylesheets and scripts as `(path, data, href, label)`.
   let versioned(out-p, data) = if cache-hash { out-p + "?v=" + short-hash(data) } else { out-p }
-  let norm-sheets = stylesheets.map(s => {
-    if type(s) == path {
-      let rel = relative-typ-path(unwrap-typ-path(s), site-path: site-typ-path)
-      let out-p = if rel != none { rel } else { "styles.css" }
-      let data = read(s, encoding: none)
-      (path: out-p, href: versioned(out-p, data), data: data, label: none)
-    } else if type(s) == dictionary {
-      let out-p = str(s.path).trim("/")
-      let data = if type(s.data) == path { read(s.data, encoding: none) } else { s.data }
-      (
-        path: out-p,
-        href: if "href" in s { str(s.href).trim("/") } else { versioned(out-p, data) },
-        data: data,
-        label: s.at("label", default: none),
-      )
-    } else {
-      panic(
-        "`stylesheets` entries must be `path(...)` or `(path: ..., data: ...)` dictionaries.",
-      )
-    }
+  let norm-sheets = (design.stylesheets + stylesheets).map(s => {
+    let f = _file-of(s, "styles.css", site-typ-path)
+    let own = if type(s) == dictionary { s } else { (:) }
+    (
+      ..f,
+      href: if "href" in own { str(own.href).trim("/") } else { versioned(f.path, f.data) },
+      label: own.at("label", default: none),
+    )
   })
   let sheet-hrefs = norm-sheets.map(s => s.href)
+  let norm-scripts = scripts.map(s => {
+    let own = if type(s) == dictionary { s } else { (:) }
+    check-keys("script option", own, ("path", "data", "src", "type", "defer", "async"))
+    let external = if type(s) == str { s } else { own.at("src", default: none) }
+    let f = if external == none { _file-of(s, "script.js", site-typ-path) }
+    let is-async = own.at("async", default: false)
+    (
+      file: f,
+      src: if f == none { external } else { versioned(f.path, f.data) },
+      type: own.at("type", default: none),
+      // A module is deferred anyway.
+      defer: own.at("defer", default: not is-async and own.at("type", default: none) != "module"),
+      async: is-async,
+    )
+  })
+  let site-image = {
+    let n = normalize-image(image)
+    if type(image) == path {
+      // Keep the path below the site root, like `favicon`.
+      let f = _file-of(image, n.image.src, site-typ-path)
+      n.image.src = f.path
+      n.assets = (f,)
+    } else if type(image) == dictionary and type(image.src) == path {
+      let f = _file-of(image.src, n.image.src, site-typ-path)
+      n.image.src = f.path
+      n.assets = (f,)
+    }
+    n
+  }
 
   // Normalize optional favicon
   let norm-fav = if favicon == none {
@@ -239,14 +350,6 @@
     none
   }
 
-  // `site()` emits the mounted pages and the built-in 404 itself, so it needs the same
-  // resolved theme `webpage()` derives: a preset (e.g. `blog`) supplies it through
-  // `_preset-config`, a plain core site keeps `theme-default`.
-  let shell-theme = if ext.at("_preset-config", default: none) != none {
-    ext.at("_preset-config").at("theme", default: theme-default)
-  } else {
-    theme-default
-  }
   let site-config = (
     title: resolved-title,
     description: description,
@@ -269,19 +372,39 @@
     symbols: symbols,
     date-format: date-format,
     wpm: wpm,
-    topbar-css: topbar-css,
+    topbar-css: topbar-css and design.topbar-css,
     i18n-css: i18n-css,
-    // A preset (e.g. `blog`) contributes extra keys and its own top-bar styling.
-    is-preset: ext.at("_preset-config", default: none) != none,
-    ..ext.at("_preset-config", default: (:)),
+    shell: shell,
+    collections: collections,
+    nav: nav,
+    footer: footer,
+    tag-pages: tag-pages,
+    tags-dir: tags-dir,
+    post-nav: post-nav,
+    entries: entries,
+    slots: slots,
+    preset-slots: design.slots,
+    scripts: norm-scripts.map(s => (src: s.src, type: s.type, defer: s.defer, async: s.async)),
+    class: class,
+    image: site-image.image,
+    twitter: twitter,
+    json-ld: json-ld,
+    theme-color: if theme-color == auto { design.theme-color } else { theme-color },
+    font-preloads: design.font-preloads,
+    paged-style: design.paged-style,
+    // A preset's own keys, for its own functions.
+    ..design.config,
   )
   [#metadata(site-config)<site-config>]
 
   let body-mounts = extract-mounts(body)
   let body-raw-files = extract-raw-files(body)
-  let clean-home-body = transform-mounts(body, if mount-card-hook != none {
-    mount-card-hook
-  } else { _ => [] })
+  let clean-home-body = transform-mounts(body, rec => mounted-card(
+    rec,
+    collections: collections,
+    site-typ-path: site-typ-path,
+    default-route-fn: default-route,
+  ))
 
   context {
     let pre-mount-els = query(selector(metadata).before(here())).filter(el => (
@@ -300,7 +423,7 @@
     ).map(rec => resolve-core-mount(
       rec,
       site-typ-path: site-typ-path,
-      default-route-fn: default-route-hook,
+      default-route-fn: default-route,
     ))
     let all-raw-files = (
       pre-raw-els.map(el => (val: el.value, lbl: el.at("label", default: none))) + body-raw-files
@@ -332,6 +455,17 @@
     let single-page = target() == "html"
     let home-src-href = if root-raw-source != none { "site.typ" } else { none }
 
+    // What every page passes to the shell.
+    let page-args = (
+      site-title: resolved-title,
+      author: author,
+      site-url: url,
+      langs: (home-langs.first(),),
+      stylesheet-paths: sheet-hrefs,
+      favicon-href: if norm-fav != none { norm-fav.path } else { none },
+      favicon-type: if norm-fav != none { norm-fav.mime } else { none },
+    )
+
     let home-doc-content = {
       emit-doc-marker("index.html", <site>)
       context {
@@ -360,55 +494,23 @@
           }
           clean-home-body
         }
-        if shell-hook != none {
-          shell-hook(
-            title: resolved-title,
-            site-title: resolved-title,
-            description: description,
-            author: author,
-            site-url: url,
-            doc-path: "index.html",
-            langs: eff-home-langs,
-            alternates: alternates,
-            stylesheet-paths: sheet-hrefs,
-            favicon-href: if norm-fav != none { norm-fav.path } else { none },
-            favicon-type: if norm-fav != none { norm-fav.mime } else { none },
-            source-href: home-src-href,
-            source-label: source-label,
-            include-feeds: true,
-            rss-path: rss-path,
-            atom-path: atom-path,
-            open-graph: open-graph,
-            kind: "home",
-            home-inner,
-          )
-        } else {
-          render-core-shell(
-            title: resolved-title,
-            site-title: resolved-title,
-            description: description,
-            author: author,
-            site-url: url,
-            doc-path: "index.html",
-            langs: eff-home-langs,
-            alternates: alternates,
-            stylesheet-paths: sheet-hrefs,
-            favicon-href: if norm-fav != none { norm-fav.path } else { none },
-            favicon-type: if norm-fav != none { norm-fav.mime } else { none },
-            source-href: home-src-href,
-            source-label: source-label,
-            include-feeds: true,
-            rss-path: rss-path,
-            atom-path: atom-path,
-            open-graph: open-graph,
-            kind: "home",
-            wrap-main: wrap-main,
-            theme-config: if site-config != none {
-              site-config.at("theme", default: theme-default)
-            } else { theme-default },
-            home-inner,
-          )
-        }
+        shell(
+          ..page-args,
+          title: resolved-title,
+          description: description,
+          doc-path: "index.html",
+          langs: eff-home-langs,
+          alternates: alternates,
+          source-href: home-src-href,
+          source-label: source-label,
+          include-feeds: true,
+          rss-path: rss-path,
+          atom-path: atom-path,
+          open-graph: open-graph,
+          kind: "home",
+          wrap-main: wrap-main,
+          home-inner,
+        )
       }
     }
 
@@ -428,40 +530,35 @@
               if rest == "" { "/" } else { "/" + rest + "/" }
             }
             let lang = home-langs.first()
-            let args = (
+            let data = (
               title: ui-label("not-found-title", lang: lang),
-              site-title: resolved-title,
+              message: ui-label("not-found", lang: lang),
+              lang: lang,
+            )
+            shell(
+              ..page-args,
+              title: data.title,
               doc-path: "404.html",
               langs: resolve-page-langs(auto, default-lang: lang, scan-nodes: (not-found-page,)),
-              stylesheet-paths: sheet-hrefs,
-              favicon-href: if norm-fav != none { norm-fav.path } else { none },
-              favicon-type: if norm-fav != none { norm-fav.mime } else { none },
               back-content: html.a(href: "index.html", ui-label("home", lang: lang)),
               base-href: base-href,
               noindex: true,
               kind: "not-found",
+              main-class: if preset == none { "notfound" } else { none },
+              if type(not-found-page) == content { not-found-page } else {
+                use-slot("not-found", data, data => {
+                  html.h1(data.title)
+                  html.p(class: "lede", data.message)
+                })
+              },
             )
-            let inner = if type(not-found-page) == content { not-found-page } else {
-              html.h1(ui-label("not-found-title", lang: lang))
-              html.p(class: "lede", ui-label("not-found", lang: lang))
-            }
-            if not-found-hook != none {
-              not-found-hook(..args, inner)
-            } else {
-              render-core-shell(
-                ..args,
-                main-class: "notfound",
-                theme-config: shell-theme,
-                inner,
-              )
-            }
           }
         },
       )<thyme-not-found>]
     }
 
     // Mounted pages become extra bundle documents. In single-page (`html`) mode they
-    // are already inlined into the home body by `mount-card-hook` / the paged
+    // are already inlined into the home body by `mounted-card` / the paged
     // fallback, and the html target can only carry one `<html>` root anyway.
     for m in (if target() == "bundle" { all-mounts } else { () }) {
       let doc-body = {
@@ -475,19 +572,13 @@
             } else {
               none
             }
-            render-core-shell(
+            shell(
+              ..page-args,
               title: m.title,
-              site-title: resolved-title,
-              author: author,
-              site-url: url,
               doc-path: m.path,
               langs: resolve-page-langs(auto, default-lang: lang, scan-nodes: (
                 m.body,
               )),
-              stylesheet-paths: sheet-hrefs,
-              include-core-topbar-css: shell-hook == none,
-              favicon-href: if norm-fav != none { norm-fav.path } else { none },
-              favicon-type: if norm-fav != none { norm-fav.mime } else { none },
               source-href: src-href,
               source-label: source-label,
               back-content: html.a(
@@ -495,7 +586,6 @@
                 ui-label("home"),
               ),
               open-graph: open-graph,
-              theme-config: shell-theme,
               {
                 show: with-html-headings.with(
                   shift: 0,
@@ -516,18 +606,14 @@
       }
     }
 
-    // Preset-generated extra documents (tag archives, `pages:`) are bundle-only.
-    if target() == "bundle" and extra-docs-hook != none {
-      extra-docs-hook(
-        all-mounts: all-mounts,
-        resolved-title: resolved-title,
-        site-url: url,
-        author: author,
-        default-lang: home-langs.first(),
-        sheet-hrefs: sheet-hrefs,
-        favicon-href: if norm-fav != none { norm-fav.path } else { none },
-        favicon-type: if norm-fav != none { norm-fav.mime } else { none },
-      )
+    if target() == "bundle" {
+      emit-pages(pages, shell, page-args, (
+        open-graph: open-graph,
+        heading-permalinks: heading-permalinks,
+        backlinks: backlinks,
+      ))
+      emit-collection-indexes(collections, shell, page-args)
+      if tag-pages { emit-tag-archives(all-mounts, collections, tags-dir, shell, page-args) }
     }
 
     if target() == "bundle" {
@@ -538,10 +624,11 @@
         emit-bundle-asset(norm-fav.path, norm-fav.data)
       }
 
-      let explicit-paths = (
-        assets.map(a => str(a.path).trim("/")) + all-raw-files.map(r => r.val.path)
-      )
-      for a in assets {
+      for s in norm-scripts {
+        if s.file != none { emit-bundle-asset(s.file.path, s.file.data) }
+      }
+      for a in site-image.assets { emit-bundle-asset(a.path, a.data) }
+      for a in design.assets + assets {
         emit-bundle-asset(str(a.path).trim("/"), a.data, lbl: a.at(
           "label",
           default: none,
@@ -567,16 +654,16 @@
     } else if single-page {
       [#metadata(none)<site>]
       home-doc-content
-    } else if paged-fallback-hook != none {
+    } else if design.paged != none {
       // `png` / `svg` / `pdf` targets: render the paged preview of the site body.
-      paged-fallback-hook(
-        all-mounts,
-        pre-mount-els,
-        home-langs.first(),
-        emit-auto-h1,
-        resolved-title,
-        clean-home-body,
-      )
+      (design.paged)((
+        mounts: all-mounts,
+        declared: pre-mount-els,
+        lang: home-langs.first(),
+        title: resolved-title,
+        auto-title: emit-auto-h1,
+        body: clean-home-body,
+      ))
     } else {
       set text(lang: home-langs.first())
       show: with-smart-refs
@@ -591,11 +678,7 @@
   context {
     if target() == "bundle" {
       let public-pages = query-pages()
-      let feed-entries = if feed-collection != none {
-        query-pages(collection: feed-collection)
-      } else {
-        public-pages
-      }
+      let feed-entries = query-pages(collection: collections-with(collections, "feed"))
       let bundle-label-urls = {
         let m = (:)
         for d in query(document) {
@@ -627,34 +710,51 @@
       if type(llms) == path {
         [#asset("llms.txt", read(llms, encoding: none))<llms>]
       }
-      if rss-path != none {
-        let rss-xml = rss-xml(
-          site-title: resolved-title,
-          site-subtitle: description,
-          site-url: url,
-          language: home-langs.first(),
-          rss-path: rss-path,
-          feed-content: feed-content,
-          label-urls: bundle-label-urls,
-          labels: labels,
-          posts: feed-entries,
-        )
-        [#asset(rss-path, bytes(rss-xml))<rss>]
+      let emit-feeds(rss, atom, title, entries, rss-label, atom-label, dir: none) = {
+        if rss != none {
+          let xml = rss-xml(
+            site-title: title,
+            site-subtitle: description,
+            site-url: url,
+            language: home-langs.first(),
+            rss-path: rss,
+            feed-content: feed-content,
+            label-urls: bundle-label-urls,
+            labels: labels,
+            posts: entries,
+          )
+          [#asset(rss, bytes(xml))#rss-label]
+        }
+        if atom != none {
+          let xml = atom-xml(
+            site-title: title,
+            site-subtitle: description,
+            site-url: url,
+            author: author,
+            atom-path: atom,
+            feed-content: feed-content,
+            feed-epoch: feed-epoch,
+            label-urls: bundle-label-urls,
+            labels: labels,
+            id: if dir == none { "feed" } else { dir },
+            posts: entries,
+          )
+          [#asset(atom, bytes(xml))#atom-label]
+        }
       }
-      if atom-path != none {
-        let atom-xml = atom-xml(
-          site-title: resolved-title,
-          site-subtitle: description,
-          site-url: url,
-          author: author,
-          atom-path: atom-path,
-          feed-content: feed-content,
-          feed-epoch: feed-epoch,
-          label-urls: bundle-label-urls,
-          labels: labels,
-          posts: feed-entries,
-        )
-        [#asset(atom-path, bytes(atom-xml))<atom>]
+      emit-feeds(rss-path, atom-path, resolved-title, feed-entries, <rss>, <atom>)
+      for (name, c) in collections {
+        if type(c.feed) == dictionary {
+          emit-feeds(
+            c.feed.at("rss", default: none),
+            c.feed.at("atom", default: none),
+            [#resolved-title: #c.title],
+            query-pages(collection: name),
+            label(name + "-rss"),
+            label(name + "-atom"),
+            dir: name,
+          )
+        }
       }
     }
   }

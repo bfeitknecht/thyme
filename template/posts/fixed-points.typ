@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.3.0": *
+#import "@preview/thyme:0.4.0": *
 #import blog: *
 
 #show: post.with(

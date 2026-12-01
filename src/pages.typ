@@ -1,17 +1,16 @@
 // Pages of a bundle: `mount`, `file`, `webpage`, their metadata, the queries over them and
 // the backlinks between them.
 
-#import "config.typ": site-config
+#import "config.typ": collections-with, config, paged-style, site-config
 #import "i18n.typ": assert-complete-translations, resolve-page-langs
-#import "labels.typ": ui-date, ui-label, ui-label-all, ui-wpm
+#import "labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-wpm
 #import "paths.typ": (
-  date-sort-key, emit-doc-marker, find-doc-containing, format-date, join-path, parent-dir, query-backlinks, rel-href,
-  relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path, slugify, unwrap-typ-path, with-html-headings,
-  with-smart-refs,
+  date-sort-key, doc-page-meta, emit-doc-marker, find-doc-containing, format-date, join-path, parent-dir,
+  query-backlinks, rel-href, relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path, slugify,
+  unwrap-typ-path, with-html-headings, with-smart-refs,
 )
 #import "shell.typ": render-core-shell
 #import "text.typ": count-words, estimate-reading-minutes
-#import "blog/theme.typ": theme-default
 #import "tree.typ": collect-content, find-content, map-containers
 
 // Normalize co-located page assets (`dictionary` or `array`, accepting `path(...)`, `bytes`, or `str`).
@@ -47,6 +46,33 @@
     )
   }
 }
+
+/// Normalize the `image` of a page to `(image:, assets:)`: a `path(...)` becomes a file next
+/// to the page, a `str` is a URL, a path from the site root (`/x.png`) or a file next to the
+/// page.
+/// -> dictionary
+#let normalize-image(image) = {
+  if image == none { return (image: none, assets: ()) }
+  let spec = if type(image) == dictionary { image } else { (src: image) }
+  for k in spec.keys() {
+    if k not in ("src", "alt", "width", "height") { panic("unknown image key `" + k + "`") }
+  }
+  let is-path = type(spec.src) == path
+  let src = if is-path { unwrap-typ-path(spec.src).split("/").last() } else { str(spec.src) }
+  (
+    image: (
+      src: src,
+      alt: spec.at("alt", default: ""),
+      width: spec.at("width", default: none),
+      height: spec.at("height", default: none),
+    ),
+    assets: if is-path { ((path: src, data: read(spec.src, encoding: none), label: none),) } else { () },
+  )
+}
+
+/// The record of the page in a `document`. Needs `context`.
+/// -> dictionary | none
+#let page-meta(doc) = if doc == none { none } else { doc-page-meta(doc) }
 
 /// Declare a co-located asset emitted next to the page that contains it
 /// (`#page-asset("diagram.svg", path("diagram.svg")) <diagram>`).
@@ -153,6 +179,60 @@
   auto
 })
 
+/// The record that a page publishes as `<thyme-page-meta>`.
+/// -> dictionary
+#let page-meta-record(
+  title: none,
+  subtitle: none,
+  description: none,
+  summary: auto,
+  created: none,
+  modified: none,
+  author: none,
+  monograph: none,
+  tags: (),
+  alternates: none,
+  collection: "pages",
+  langs: ("en",),
+  image: none,
+  assets: (),
+  slug: none,
+  wpm: auto,
+  draft: false,
+  unlisted: false,
+  wrapped: true,
+  body: none,
+) = {
+  let img = normalize-image(image)
+  (
+    title: title,
+    subtitle: subtitle,
+    description: description,
+    summary: if summary == auto { description } else { summary },
+    created: created,
+    created-str: format-date(created),
+    modified: modified,
+    modified-str: format-date(modified),
+    sort-key: date-sort-key(created),
+    author: author,
+    monograph: monograph,
+    tags: tags,
+    alternates: alternates,
+    collection: collection,
+    langs: langs,
+    primary-lang: langs.first(),
+    image: img.image,
+    assets: normalize-assets(assets) + img.assets + if wrapped { extract-page-assets(body) } else { () },
+    slug: slug,
+    base-words: count-words(body),
+    wpm: wpm,
+    raw-body: body,
+    draft: draft,
+    unlisted: unlisted,
+    is-wrapped-page: wrapped,
+  )
+}
+
 /// Mount a standalone `.typ` page into a `site` bundle
 /// (`#mount(path("contact.typ")) <contact>`).
 ///
@@ -170,8 +250,9 @@
   /// Explicit bundle HTML path override (e.g. `"contact/index.html"`).
   /// -> str | none
   route: none,
-  /// Collection name for `query-pages(collection: ...)` filtering (e.g. `"posts"`, `"pages"`).
-  /// -> str | none
+  /// Collection of the page. `none` keeps the one the page names itself; a function gets that
+  /// one and returns another.
+  /// -> str | function | none
   collection: none,
   /// Co-located files (`("card.svg": path("card.svg"))`) emitted alongside the page's `index.html`.
   /// -> dictionary | array
@@ -198,36 +279,18 @@
   let meta = if detected != none {
     detected
   } else {
-    (
-      title: fallback-title,
-      subtitle: none,
-      description: none,
-      summary: none,
-      created: none,
-      created-str: none,
-      modified: none,
-      modified-str: none,
-      sort-key: "0000-00-00T00:00:00",
-      author: none,
-      monograph: none,
-      tags: (),
-      alternates: none,
-      collection: collection,
-      assets: (),
-      slug: none,
-      base-words: count-words(evaluated),
-      wpm: auto,
-      raw-body: evaluated,
-      draft: false,
-      unlisted: false,
-      is-wrapped-page: false,
-    )
+    let record = page-meta-record(title: fallback-title, body: evaluated, wrapped: false, collection: none)
+    // A bare file declares no language of its own.
+    let _ = record.remove("langs")
+    let _ = record.remove("primary-lang")
+    record
   }
   let extra-assets = normalize-assets(assets)
   let merged-meta = (
     ..meta,
-    collection: if collection != none { collection } else {
-      meta.at("collection", default: none)
+    collection: {
+      let own = meta.at("collection", default: none)
+      if collection == none { own } else if type(collection) == function { collection(own) } else { collection }
     },
     assets: meta.at("assets", default: ()) + extra-assets,
   )
@@ -250,8 +313,8 @@
 /// Call inside `context`.
 /// -> array
 #let query-pages(
-  /// Optional collection filter (e.g. `"posts"`).
-  /// -> str | none
+  /// Optional collection or collections (e.g. `"posts"`).
+  /// -> str | array | none
   collection: none,
   /// Optional tag filter.
   /// -> str | none
@@ -274,7 +337,9 @@
           not m.at("draft", default: false)
             and (include-unlisted or not m.at("unlisted", default: false))
             and (
-              collection == none or m.at("collection", default: none) == collection
+              collection == none
+                or m.at("collection", default: none) == collection
+                or (type(collection) == array and m.at("collection", default: none) in collection)
             )
             and (tag == none or tag in m.at("tags", default: ()))
             and (lang == none or m.at("primary-lang", default: "en") == lang)
@@ -407,6 +472,55 @@
   metas.fold((), (acc, m) => acc + m.value.entries.keys())
 }
 
+/// Links to the older and the newer entry of the same collection. Emits nothing outside a
+/// bundle or when there is neither.
+/// -> content
+#let post-nav(
+  /// Label above the older entry (`auto`: the `older` label).
+  /// -> auto | content | str
+  older-label: auto,
+  /// Label above the newer entry (`auto`: the `newer` label).
+  /// -> auto | content | str
+  newer-label: auto,
+) = context {
+  let doc = find-doc-containing(here())
+  if doc == none or doc.path == none { return [] }
+  let own = page-meta(doc)
+  if own == none { return [] }
+  let names = collections-with(config("collections", default: (:)), "nav")
+  if names != none and own.at("collection", default: none) not in names { return [] }
+  let all = query-pages(collection: own.at("collection", default: none))
+  let idx = all.position(p => p.html-path == doc.path)
+  if idx == none { return [] }
+  // `all` is sorted newest-first: `idx - 1` is newer, `idx + 1` is older
+  let newer = if idx > 0 { all.at(idx - 1) }
+  let older = all.at(idx + 1, default: none)
+  if older == none and newer == none { return [] }
+  let langs = own.at("langs", default: ())
+  let older-label = if older-label == auto { ui-label-all("older", langs) } else { older-label }
+  let newer-label = if newer-label == auto { ui-label-all("newer", langs) } else { newer-label }
+
+  if target() == "html" {
+    let item(cls, lbl, p) = html.div(class: ("post-nav-item", cls), {
+      html.span(class: "post-nav-label", lbl)
+      link(p.doc-loc, p.title)
+    })
+    html.elem("nav", attrs: (class: "blog-post-nav", "aria-label": ui-string("aria-post-nav")), {
+      if older != none { item("post-nav-prev", older-label, older) }
+      if newer != none { item("post-nav-next", newer-label, newer) }
+    })
+  } else {
+    v(1em)
+    line(length: 100%, stroke: 0.5pt + paged-style().rule)
+    grid(
+      columns: (1fr, 1fr),
+      align: (left, right),
+      if older != none { link(older.doc-loc, older-label + [ ] + older.title) },
+      if newer != none { link(newer.doc-loc, newer.title + [ ] + newer-label) },
+    )
+  }
+}
+
 /// Render one standalone HTML page (`#show: webpage.with(title: ..., ...)`).
 ///
 /// Records the page metadata (`title`, `description`, `created`, `modified`, `lang`,
@@ -441,6 +555,10 @@
   /// Optional collection group (e.g. `"pages"`, `"posts"`, `"projects"`).
   /// -> str | none
   collection: "pages",
+  /// Image of the page, for `og:image` and entry cards: `path(...)`, a URL, or
+  /// `(src:, alt:, width:, height:)`.
+  /// -> path | str | dictionary | none
+  image: none,
   /// Co-located files (`("diagram.svg": path("diagram.svg"))`) emitted alongside the page.
   /// -> dictionary | array
   assets: (),
@@ -453,12 +571,22 @@
   /// Wrap `body` inside `<main>` (`false` lets `body` emit top-level `<header>`/`<main>`/`<footer>` directly).
   /// -> bool
   wrap-main: true,
+  /// Class of `<body>` on this page.
+  /// -> str | none
+  class: none,
   /// Append `§` hover permalinks on section headings (`h2`–`h6`).
   /// -> auto | bool
   heading-permalinks: auto,
   /// Render compile-time backlinks footer at the bottom of the page (`auto` inherits from `site`).
   /// -> auto | bool
   show-backlinks: auto,
+  /// Links to the older and the newer entry of the page's collection (`auto` inherits from `site`).
+  /// -> auto | bool
+  show-post-nav: auto,
+  /// Structured data: `auto` inherits from `site`, `true`, `false` or a function
+  /// `(page, default) => dictionary`.
+  /// -> auto | bool | function
+  json-ld: auto,
   /// Emit OpenGraph `<meta property="og:*">` tags (`auto` inherits from `site`).
   /// -> auto | bool
   open-graph: auto,
@@ -483,8 +611,6 @@
   } else {
     [Untitled]
   }
-  let created-str = format-date(created)
-  let modified-str = format-date(modified)
   let page-langs = resolve-page-langs(lang, scan-nodes: (
     resolved-title,
     description,
@@ -495,31 +621,22 @@
   assert-complete-translations((resolved-title, description, body), page-langs)
   let primary-lang = page-langs.first()
 
-  let meta-payload = (
+  let meta-payload = page-meta-record(
     title: resolved-title,
-    subtitle: none,
     description: description,
-    summary: description,
     created: created,
-    created-str: created-str,
     modified: modified,
-    modified-str: modified-str,
-    sort-key: date-sort-key(created),
     author: author,
-    monograph: none,
     tags: tags,
     alternates: alternates,
     collection: collection,
     langs: page-langs,
-    primary-lang: primary-lang,
-    assets: normalize-assets(assets) + extract-page-assets(body),
+    image: image,
+    assets: assets,
     slug: if slug == auto { none } else { slug },
-    base-words: count-words(body),
-    wpm: auto,
-    raw-body: body,
     draft: draft,
     unlisted: unlisted,
-    is-wrapped-page: true,
+    body: body,
   )
 
   [#metadata(meta-payload)<thyme-page-meta>]
@@ -549,6 +666,7 @@
     } else {
       false
     }
+    let eff-nav = if show-post-nav != auto { show-post-nav } else { config("post-nav", default: false) }
     let eff-og = if open-graph != auto {
       open-graph == true
     } else if site-config != none {
@@ -578,19 +696,10 @@
       let sheet-paths = if site-config != none {
         site-config.at("stylesheet-paths", default: ())
       } else { () }
-      // A preset site (e.g. `blog`) styles its own top bar, so skip the built-in
-      // monochrome rules; plain core sites get them.
-      let is-preset-site = (
-        site-config != none and site-config.at("is-preset", default: false)
-      )
-      // A preset may supply its resolved theme so `theme-color` tracks user overrides.
-      let shell-theme = if site-config != none {
-        site-config.at("theme", default: theme-default)
-      } else {
-        theme-default
-      }
+      let shell = if site-config == none { auto } else { site-config.at("shell", default: auto) }
+      let shell = if shell == auto { render-core-shell } else { shell }
 
-      render-core-shell(
+      shell(
         title: resolved-title,
         site-title: if site-config != none { site-config.title } else { none },
         description: description,
@@ -602,7 +711,6 @@
         langs: eff-langs,
         alternates: alternates,
         stylesheet-paths: sheet-paths,
-        include-core-topbar-css: not is-preset-site,
         favicon-href: if site-config != none {
           site-config.at("favicon-href", default: none)
         } else { none },
@@ -618,7 +726,9 @@
         open-graph: eff-og,
         wrap-main: wrap-main,
         extra-head: head,
-        theme-config: shell-theme,
+        image: meta-payload.image,
+        json-ld: json-ld,
+        page-class: class,
         {
           show: with-html-headings.with(shift: 0, permalinks: eff-permalinks)
           set text(lang: eff-langs.first())
@@ -628,6 +738,7 @@
           if eff-backlinks {
             backlinks()
           }
+          if eff-nav { post-nav() }
         },
       )
     } else {
