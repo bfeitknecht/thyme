@@ -754,9 +754,11 @@ pre code span[style*="color"] {
   text-align: center;
 }
 
+/* Typst writes the width and the height of the svg inline. `max-width` narrows a wide one,
+   and without `!important` the inline height would stay: blank bands above and below. */
 .blog-diagram svg {
   max-width: 100%;
-  height: auto;
+  height: auto !important;
 }
 
 .blog-diagram:not([data-invert="false"]) svg {

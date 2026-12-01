@@ -146,3 +146,6 @@ has("index.html", 'href="n/notiz/index.html"')
 lacks("index.html", "my copy script")
 if (base / "css").exists():
     raise SystemExit("::error::tests/options: stylesheet-path was ignored")
+
+# a wide diagram keeps its proportions although Typst writes the height of the svg inline
+has("assets/look.css", "  max-width: 100%;\n  height: auto !important;")
