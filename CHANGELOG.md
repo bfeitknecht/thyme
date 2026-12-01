@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A diagram wider than the column keeps its proportions. Typst writes the height of the svg
+  inline, so `height: auto` did not apply and left blank bands above and below.
+
 ## [0.4.0] - 2026-12-01
 
 The core owns the mechanism; `blog` is a dictionary of defaults and a shell. The HTML of a
