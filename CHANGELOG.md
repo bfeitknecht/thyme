@@ -100,6 +100,8 @@ position as in 0.2.2, on wide and narrow screens, in light, dark and print.
 
 ### Fixed
 
+- Paged output of a site with its own `theme` converges. Sidenotes took one layout pass too
+  many, and Typst reported "document did not converge".
 - Callouts follow `--radius`.
 - The back link of a tag archive shows `tags-dir`.
 - `404.html` has the footer and the favicon, and its links work at any URL (`<base>`).
