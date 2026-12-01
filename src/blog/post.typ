@@ -10,6 +10,7 @@
   query-doc-tr-codes, query-pages, render-top-bar, site-config,
 )
 #import "../i18n.typ": assert-complete-translations, resolve-page-langs
+#import "../labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-symbol, ui-wpm
 #import "../paths.typ": (
   date-sort-key, find-doc-containing, format-date, join-path, rel-href, slug-from-path, slugify, with-html-headings,
   with-smart-refs,
@@ -33,12 +34,12 @@
 /// Emits nothing when outside a bundle or when only one public post exists.
 /// -> content
 #let post-nav(
-  /// Label shown above the chronologically older post.
-  /// -> content | str
-  older-label: "← older",
-  /// Label shown above the chronologically newer post.
-  /// -> content | str
-  newer-label: "newer →",
+  /// Label shown above the chronologically older post (`auto`: the `older` label).
+  /// -> auto | content | str
+  older-label: auto,
+  /// Label shown above the chronologically newer post (`auto`: the `newer` label).
+  /// -> auto | content | str
+  newer-label: auto,
 ) = context {
   let enc-doc = find-doc-containing(here())
   if enc-doc == none or enc-doc.path == none {
@@ -57,11 +58,14 @@
   if older == none and newer == none {
     return []
   }
+  let langs = all-posts.at(idx).at("langs", default: ())
+  let older-label = if older-label == auto { ui-label-all("older", langs) } else { older-label }
+  let newer-label = if newer-label == auto { ui-label-all("newer", langs) } else { newer-label }
 
   if target() == "html" {
     html.elem(
       "nav",
-      attrs: (class: "blog-post-nav", "aria-label": "Post navigation"),
+      attrs: (class: "blog-post-nav", "aria-label": ui-string("aria-post-nav")),
       {
         if older != none {
           html.div(class: ("post-nav-item", "post-nav-prev"), {
@@ -187,7 +191,7 @@
     stroke: (left: 1.5pt + theme-config.text-light),
     above: 1.1em,
     below: 1.1em,
-    {
+    context {
       emph(text(fill: theme-config.muted-light, it.body))
       if it.attribution != none {
         v(0.3em)
@@ -195,7 +199,7 @@
           font: theme-config.mono-fonts,
           size: 0.78em,
           fill: theme-config.muted-light,
-          "- " + it.attribution,
+          ui-symbol("attribution") + it.attribution,
         ))
       }
     },
@@ -271,12 +275,15 @@
   /// Optional `.typ` source override when mounting via `include` instead of `path(...)`.
   /// -> path | str | none
   src: none,
-  /// Backlink label at the top-left of HTML post pages (automatically omitted in PDF and `@media print`).
-  /// -> content | str | none
-  home-text: "/..",
-  /// Words-per-minute reading speed used to compute `reading` minutes.
-  /// -> int
-  wpm: 200,
+  /// Backlink label at the top-left of HTML post pages (`auto`: the `home` label; omitted in PDF and print).
+  /// -> auto | content | str | none
+  home-text: auto,
+  /// How dates read on this post's page (`auto`: `site(date-format: ..)`).
+  /// -> auto | str | dictionary | function
+  date-format: auto,
+  /// Words-per-minute reading speed used to compute `reading` minutes (`auto`: `site(wpm: ..)`).
+  /// -> auto | int
+  wpm: auto,
   /// Display `words` and `reading` rows in the post frontmatter block.
   /// -> bool
   show-wordcount: true,
@@ -350,7 +357,7 @@
     )
   }
 
-  let title = if title == auto { [Untitled Post] } else { title }
+  let title = if title == auto { [Untitled] } else { title }
   let explicit-slug = if slug == auto { none } else { slug }
   let eff-created = if created != none { created } else { date }
   let eff-modified = if modified != none { modified } else { updated }
@@ -435,6 +442,10 @@
     )
     assert-complete-translations((title, subtitle, summary, body), eff-langs)
     let primary-lang = eff-langs.first()
+    let lbl(key) = ui-label-all(key, eff-langs)
+    let date-of(d, iso) = ui-date(d, iso, fmt: date-format, lang: primary-lang)
+    let wpm = ui-wpm((wpm: wpm))
+    let tag-sym = ui-symbol("tag")
     let eff-author = if author != none {
       author
     } else if site-config != none {
@@ -502,6 +513,7 @@
 
     if target() == "html" {
       let home-docs = query(<site>)
+      let home-text = if home-text == auto { ui-label("home", lang: primary-lang) } else { home-text }
       let back-node = if home-text != none {
         if home-docs.len() > 0 {
           link(home-docs.first().location(), home-text)
@@ -523,7 +535,7 @@
         auto
       }
       let theme-override-css = if doc-path != none and has-post-theme {
-        theme-override-css(merged-theme)
+        theme-override-css(theme, base: base-theme)
       } else {
         none
       }
@@ -556,6 +568,7 @@
         monograph: monograph,
         tags: tags,
         is-article: true,
+        kind: "post",
         open-graph: eff-og,
         scholar-meta: eff-scholar,
         extra-head: head,
@@ -583,48 +596,49 @@
                 if has-props {
                   html.dl(class: "post-props", {
                     if eff-author != none {
-                      html.dt("author")
+                      html.dt(lbl("author"))
                       html.dd(eff-author)
                     }
                     if monograph != none {
-                      html.dt("monograph")
+                      html.dt(lbl("monograph"))
                       html.dd(monograph)
                     }
                     if created-str != none {
-                      html.dt("created")
+                      html.dt(lbl("created"))
                       html.dd(html.elem(
                         "time",
                         attrs: (datetime: created-str),
-                        created-str,
+                        date-of(eff-created, created-str),
                       ))
                     }
                     if modified-str != none {
-                      html.dt("modified")
+                      html.dt(lbl("modified"))
                       html.dd(html.elem(
                         "time",
                         attrs: (datetime: modified-str),
-                        modified-str,
+                        date-of(eff-modified, modified-str),
                       ))
                     }
                     if show-wordcount {
-                      html.dt("words")
+                      html.dt(lbl("words"))
                       html.dd(context str(query-body-words(
                         base-words,
                         doc-el: enc-doc,
                       )))
-                      html.dt("reading")
+                      html.dt(lbl("reading"))
                       html.dd(context {
                         (
                           str(estimate-reading-minutes(
                             query-body-words(base-words, doc-el: enc-doc),
                             wpm: wpm,
                           ))
-                            + " min"
+                            + " "
+                            + lbl("minutes")
                         )
                       })
                     }
                     if tags.len() > 0 {
-                      html.dt("tags")
+                      html.dt(lbl("tags"))
                       html.dd({
                         for t in tags {
                           let t-str = str(t)
@@ -636,10 +650,10 @@
                             html.a(
                               class: "prop-tag",
                               href: rel-href(doc-path, tag-target),
-                              "#" + t-str,
+                              tag-sym + t-str,
                             )
                           } else {
-                            html.span(class: "prop-tag", "#" + t-str)
+                            html.span(class: "prop-tag", tag-sym + t-str)
                           }
                         }
                       })
@@ -736,42 +750,43 @@
           v(0.75em)
           let prop-cells = ()
           if eff-author != none {
-            prop-cells.push(text(fill: merged-theme.muted-light)[author])
+            prop-cells.push(text(fill: merged-theme.muted-light, lbl("author")))
             prop-cells.push(text(fill: merged-theme.text-light, eff-author))
           }
           if monograph != none {
-            prop-cells.push(text(fill: merged-theme.muted-light)[monograph])
+            prop-cells.push(text(fill: merged-theme.muted-light, lbl("monograph")))
             prop-cells.push(text(fill: merged-theme.text-light, monograph))
           }
           if created-str != none {
-            prop-cells.push(text(fill: merged-theme.muted-light)[created])
-            prop-cells.push(text(fill: merged-theme.text-light, created-str))
+            prop-cells.push(text(fill: merged-theme.muted-light, lbl("created")))
+            prop-cells.push(text(fill: merged-theme.text-light, date-of(eff-created, created-str)))
           }
           if modified-str != none {
-            prop-cells.push(text(fill: merged-theme.muted-light)[modified])
-            prop-cells.push(text(fill: merged-theme.text-light, modified-str))
+            prop-cells.push(text(fill: merged-theme.muted-light, lbl("modified")))
+            prop-cells.push(text(fill: merged-theme.text-light, date-of(eff-modified, modified-str)))
           }
           if show-wordcount {
-            prop-cells.push(text(fill: merged-theme.muted-light)[words])
+            prop-cells.push(text(fill: merged-theme.muted-light, lbl("words")))
             prop-cells.push(text(fill: merged-theme.text-light, context str(
               query-body-words(base-words, doc-el: enc-doc),
             )))
-            prop-cells.push(text(fill: merged-theme.muted-light)[reading])
+            prop-cells.push(text(fill: merged-theme.muted-light, lbl("reading")))
             prop-cells.push(text(fill: merged-theme.text-light, context {
               (
                 str(estimate-reading-minutes(
                   query-body-words(base-words, doc-el: enc-doc),
                   wpm: wpm,
                 ))
-                  + " min"
+                  + " "
+                  + lbl("minutes")
               )
             }))
           }
           if tags.len() > 0 {
-            prop-cells.push(text(fill: merged-theme.muted-light)[tags])
+            prop-cells.push(text(fill: merged-theme.muted-light, lbl("tags")))
             prop-cells.push(text(
               fill: merged-theme.muted-light,
-              tags.map(t => "#" + str(t)).join("  "),
+              tags.map(t => tag-sym + str(t)).join("  "),
             ))
           }
 

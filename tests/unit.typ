@@ -1,6 +1,6 @@
 // Unit & regression tests for `@preview/thyme` and `@preview/syndicate`.
-#import "@preview/thyme:0.2.1": *
-#import "@preview/thyme:0.2.1" as thyme
+#import "@preview/thyme:0.2.2": *
+#import "@preview/thyme:0.2.2" as thyme
 #import blog: *
 // The internal helpers below are not part of the public surface, so the tests import
 // them from their modules. That also means a test cannot pass just because a name
@@ -14,6 +14,9 @@
 #import "../src/tree.typ": any-content, map-containers
 #import "../src/core.typ": with-html-math
 #import "../src/blog/theme.typ": css-hex, default-woff2-files, stylesheet-css, stylesheet-href, theme-override-css
+#import "../src/css.typ": css-value, css-vars
+#import "../src/fonts.typ": css-font-stack, font-face-css, font-preloads
+#import "../src/labels.typ": default-labels, resolve-labels
 #import "../src/blog/notes.typ": is-sidenote-link
 #import "@preview/syndicate:0.1.0": rfc3339, rss
 
@@ -212,6 +215,10 @@
 #assert.eq(untouched, orig)
 #let override-css = theme-override-css((paper-light: oklch(97%, 0, 0deg)))
 #assert(override-css.contains(":root {") and override-css.contains("oklch(97%"))
+// Only what the post changes, in thyme's layer.
+#assert(override-css.starts-with("@layer thyme {"))
+#assert(not override-css.contains("--fg") and not override-css.contains("--serif"))
+#assert.eq(theme-override-css((:)), none)
 
 // 7. Paged PDF `#tr(...)` honors `set text(lang: "de")`, secondary `#tr` skips `word-hint`,
 //    and native `html.*` constructors are left alone by the engine
@@ -278,13 +285,15 @@
 //    self-hosting), `with-html-math` AST normalizer, and OpenType small caps (`smcp` / `c2sc`)
 #assert.eq(default-woff2-files.len(), 11)
 #let cdn-css = stylesheet-css()
-#assert(not cdn-css.contains("local("))
+// `local(...)` stands alone in a fallback face; it never comes before a downloaded file.
+#assert(not cdn-css.contains(regex("local\\([^;]*url\\(")))
+#assert(cdn-css.contains("font-family: \"STIX Two Text Fallback\";"))
 #assert(cdn-css.contains("commit-mono-latin-700-italic.woff2"))
 #let self-css = stylesheet-css(theme: (
   font-base: "/fonts/",
   font-version: "2.13b171-1.143",
 ))
-#assert(not self-css.contains("local(") and not self-css.contains("jsdelivr"))
+#assert(not self-css.contains("jsdelivr"))
 #assert(self-css.contains("/fonts/STIXTwoText-Regular.woff2?v=2.13b171-1.143"))
 #assert(self-css.contains("/fonts/STIXTwoMath-Regular.woff2?v=2.13b171-1.143"))
 #assert(
@@ -403,3 +412,39 @@
     message: name + " is exported again; it belongs to a module, not the public surface",
   )
 }
+
+// 14. CSS values from Typst values.
+#assert.eq(css-value("1fr"), "1fr")
+#assert.eq(css-value(1.5), "1.5")
+#assert.eq(css-value(-2), "-2")
+#assert.eq(css-value(5pt), "5pt")
+#assert.eq(css-value(0.5em), "0.5em")
+#assert.eq(css-value(1em + 2pt), "calc(1em + 2pt)")
+#assert.eq(css-value(70%), "70%")
+#assert.eq(css-value(90deg), "90deg")
+#assert.eq(css-value((light: white, dark: black)), "light-dark(oklch(100% 0 0), oklch(0% 0 0))")
+#assert.eq(css-vars((a: 1, "--b": "x")), "  --a: 1;\n  --b: x;")
+
+// 15. Fonts as data.
+#assert.eq(css-font-stack("A", tail: ("serif",)), "\"A\", serif")
+#assert.eq(
+  css-font-stack(("A", "B"), tail: ("B", "ui-serif"), fallbacks: ((family: "A2", fallback-for: "A"),)),
+  "\"A\", \"A2\", \"B\", ui-serif",
+)
+#let _face = (family: "A", files: ("a.woff2", "https://x.org/a.ttf"), preload: true)
+#let _face-css = font-face-css((_face,), opts: (base: "f", display: "optional"))
+#assert(_face-css.contains("url(\"/f/a.woff2\") format(\"woff2\"), url(\"https://x.org/a.ttf\") format(\"truetype\")"))
+#assert(_face-css.contains("font-display: optional"))
+#assert.eq(font-preloads((_face,), opts: (base: "f")), ((href: "/f/a.woff2", type: "font/woff2"),))
+// A preset face has no source without a base or the CDN.
+#assert.eq(font-face-css((_face + (cdn: "https://cdn/a.woff2"),)), "")
+#assert(font-face-css((_face + (cdn: "https://cdn/a.woff2"),), opts: (cdn: true)).contains("https://cdn/a.woff2"))
+
+// 16. Labels: every language names only keys that exist, German falls back per key, and an
+// override reaches one language or all.
+#for (_, d) in default-labels { for k in d.keys() { assert(k in default-labels.en, message: k) } }
+#assert.eq(resolve-labels("de-CH").author, "Autor")
+#assert.eq(resolve-labels("xx").author, "author")
+#assert.eq(resolve-labels("de").home, "/..")
+#assert.eq(resolve-labels("de", overrides: (author: "X", de: (tags: "T"))).author, "X")
+#assert.eq(resolve-labels("en", overrides: (de: (tags: "T"))).tags, "tags")

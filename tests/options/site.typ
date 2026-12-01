@@ -1,0 +1,43 @@
+// Every option that the template and the examples leave at its default. `just check`
+// builds this site and asserts what each option did.
+#import "@preview/thyme:0.2.2": *
+#import blog: *
+
+#show: site.with(
+  title: [Probe],
+  url: "https://probe.example.org/sub",
+  lang: "de",
+  src: path("site.typ"),
+  stylesheets: (path("site.css"),),
+  tags-dir: "themen",
+  feed-content: "full",
+  heading-permalinks: true,
+  show-reading: true,
+  post-nav: true,
+  head: page => {
+    html.meta(name: "probe-kind", content: page.kind)
+    if page.url != none { html.meta(name: "probe-url", content: page.url) }
+  },
+  labels: (de: (author: "Von"), home: "/start"),
+  symbols: (permalink: "¶", tag: "@", title-separator: " | "),
+  date-format: (de: "[day].[month].[year]"),
+  wpm: 2,
+  footer: [Fuss],
+  theme: (
+    serif-fonts: ("Probe Serif", "Libertinus Serif"),
+    serif-tail: ("ui-serif", "serif"),
+    font-base: "/f/",
+    font-display: ("Probe Serif": "optional", default: "fallback"),
+    font-preload: ("CommitMono-400-Regular.woff2",),
+    fonts: theme-default.fonts
+      + (
+        (family: "Probe Serif", files: (path("probe.woff2"),), preload: true, unicode-range: "U+0000-00FF"),
+        (family: "Probe Serif", file: "probe-bold.woff2", weight: "600 900"),
+      ),
+    font-fallbacks: ((family: "Probe Fallback", fallback-for: "Probe Serif", local: "Georgia", size-adjust: 101.5%),),
+    vars: (radius: 5pt, "--accent": (light: oklch(50%, 0.1, 20deg), dark: "gold")),
+  ),
+)
+
+#post(path("posts/eins.typ")) <eins>
+#post(path("posts/two.typ")) <two>

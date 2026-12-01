@@ -7,6 +7,7 @@
 #import "@preview/tablem:0.3.0": tablem as _tablem, three-line-table as _three-line-table
 #import "@preview/zebraw:0.6.3": zebraw as _zebraw, zebraw-init, zebraw-themes
 #import "@preview/merman:0.6.0": mermaid as _mermaid
+#import "../labels.typ": ui-label, ui-string, ui-symbol
 #import "../paths.typ": find-doc-containing, heading-anchor-id, resolve-abs-length
 #import "../text.typ": to-plain-text, word-hint
 #import "theme.typ": active-theme
@@ -156,20 +157,25 @@
   /// -> str
   variant: "recipe",
   /// Uppercase sans-serif category label (e.g. `"Definition"`, `"Theorem"`).
-  /// -> str | none
+  /// -> str | content | none
   kind: none,
+  /// Key of a label to use as the `kind`, so it follows the language (`"theorem"`).
+  /// -> str | none
+  label-key: none,
 ) = {
   let clean-title = _normalize-box-title(title)
   let parts = sections.pos()
   [#metadata((
     thyme-feed-node: true,
     kind: "sbox",
-    label: kind,
+    label: if kind != none { to-plain-text(kind) },
+    label-key: label-key,
     title: clean-title,
     body: parts.join(parbreak()),
   ))<thyme-feed-meta>]
   context {
     let t = active-theme()
+    let kind = if label-key != none { ui-label(label-key) } else { kind }
     let has-title = (
       clean-title != none and to-plain-text(clean-title).trim().len() > 0
     )
@@ -277,7 +283,7 @@
   /// One or more body sections.
   /// -> content
   ..sections,
-) = sbox(title, ..sections.pos(), variant: "definition", kind: "Definition")
+) = sbox(title, ..sections.pos(), variant: "definition", label-key: "definition")
 
 /// Theorem environment (`THEOREM.`).
 ///
@@ -294,7 +300,7 @@
   /// One or more body sections.
   /// -> content
   ..sections,
-) = sbox(title, ..sections.pos(), variant: "theorem", kind: "Theorem")
+) = sbox(title, ..sections.pos(), variant: "theorem", label-key: "theorem")
 
 /// Lemma environment (`LEMMA.`).
 /// -> content
@@ -302,7 +308,7 @@
   title,
   ..sections.pos(),
   variant: "lemma",
-  kind: "Lemma",
+  label-key: "lemma",
 )
 
 /// Proposition environment (`PROPOSITION.`).
@@ -311,7 +317,7 @@
   title,
   ..sections.pos(),
   variant: "proposition",
-  kind: "Proposition",
+  label-key: "proposition",
 )
 
 /// Corollary environment (`COROLLARY.`).
@@ -320,7 +326,7 @@
   title,
   ..sections.pos(),
   variant: "theorem",
-  kind: "Corollary",
+  label-key: "corollary",
 )
 
 /// Example environment (`EXAMPLE.`).
@@ -329,7 +335,7 @@
   title,
   ..sections.pos(),
   variant: "example",
-  kind: "Example",
+  label-key: "example",
 )
 
 /// Recipe / procedure environment (`RECIPE.`).
@@ -338,7 +344,7 @@
   title,
   ..sections.pos(),
   variant: "recipe",
-  kind: "Recipe",
+  label-key: "recipe",
 )
 
 /// Remark environment (`REMARK.`).
@@ -347,7 +353,7 @@
   title,
   ..sections.pos(),
   variant: "recipe",
-  kind: "Remark",
+  label-key: "remark",
 )
 
 /// Proof block with subtle left rule and flush-right hollow Halmos square (`sym.square.stroked`).
@@ -359,9 +365,9 @@
 /// ```
 /// -> content
 #let proof(
-  /// Uppercase sans-serif lead-in label (e.g. `[Proof]` or `[Proof sketch]`).
-  /// -> content | str
-  title: [Proof],
+  /// Uppercase sans-serif lead-in label (`auto`: the `proof` label; e.g. `[Proof sketch]`).
+  /// -> auto | content | str
+  title: auto,
   /// Proof body.
   /// -> content
   body,
@@ -369,11 +375,13 @@
   [#metadata((
     thyme-feed-node: true,
     kind: "proof",
-    label: to-plain-text(title),
+    label: if title != auto { to-plain-text(title) },
+    label-key: if title == auto { "proof" },
     body: body,
   ))<thyme-feed-meta>]
   context {
     let t = active-theme()
+    let title = if title == auto { ui-label("proof") } else { title }
     word-hint(title, body)
     if target() == "html" {
       html.div(class: "blog-proof", {
@@ -408,13 +416,6 @@
   }
 }
 
-#let _callout-labels = (
-  note: "Note",
-  tip: "Tip",
-  warning: "Warning",
-  important: "Important",
-)
-
 /// Monochrome left-bordered callout (`note`, `tip`, `warning`, `important`).
 /// Rendered as `<div class="blog-callout" role="note">` in HTML so Reader Modes
 /// preserve important/warning callouts inline.
@@ -430,19 +431,18 @@
   /// -> content
   body,
 ) = {
-  let heading-text = if title == auto {
-    _callout-labels.at(kind, default: "Note")
-  } else { title }
+  // An unknown kind is labelled like a note.
+  let key = if kind in ("note", "tip", "warning", "important") { kind } else { "note" }
   [#metadata((
     thyme-feed-node: true,
     kind: "callout",
-    label: if heading-text != none { to-plain-text(heading-text) } else {
-      none
-    },
+    label: if title not in (auto, none) { to-plain-text(title) },
+    label-key: if title == auto { key },
     body: body,
   ))<thyme-feed-meta>]
   context {
     let t = active-theme()
+    let heading-text = if title == auto { ui-label(key) } else { title }
     word-hint(heading-text, body)
 
     if target() == "html" {
@@ -520,7 +520,7 @@
       html.div(class: "blog-epigraph", {
         html.blockquote(body)
         if source != none {
-          html.div(class: "blog-epigraph-source", "- " + source)
+          html.div(class: "blog-epigraph-source", ui-symbol("attribution") + source)
         }
       })
     } else {
@@ -538,7 +538,7 @@
               font: t.mono-fonts,
               size: 0.8em,
               fill: t.muted-light,
-              "- " + source,
+              ui-symbol("attribution") + source,
             ))
           }
         },
@@ -783,7 +783,7 @@
     let sec-idx = 0
     html.elem(
       "nav",
-      attrs: (class: "blog-toc", "aria-label": "Table of contents"),
+      attrs: (class: "blog-toc", "aria-label": ui-string("aria-toc")),
       {
         if title != none {
           html.div(class: "blog-toc-title", title)

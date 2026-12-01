@@ -1,6 +1,8 @@
 // Perceptual `oklch` monochrome theme tokens, configurable font stacks,
 // layout geometry, and content-addressed CSS stylesheet builder for the `blog` preset.
 
+#import "../css.typ": css-hex, css-oklch, css-value, css-vars
+#import "../fonts.typ": css-font-stack, font-assets, font-face-css, font-preloads
 #import "../text.typ": short-hash
 
 #let stylesheet-asset-path = "css/style.css"
@@ -8,196 +10,104 @@
 #let _stix-cdn = "https://cdn.jsdelivr.net/gh/stipub/stixfonts@v2.13b171/fonts/static_otf_woff2/"
 #let _commit-mono-cdn = "https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.2.5/files/commit-mono-"
 
-/// Canonical `.woff2` filenames expected under `theme.font-base` when self-hosting
-/// upstream _STIX Two_ (`v2.13b171`) and _Commit Mono_ (`v1.143`) web fonts.
+#let _stix-text(name, weight, style) = (
+  family: "STIX Two Text",
+  file: "STIXTwoText-" + name + ".woff2",
+  cdn: _stix-cdn + "STIXTwoText-" + name + ".woff2",
+  weight: weight,
+  style: style,
+)
+
+#let _commit-mono(name, weight, style) = (
+  family: "CommitMono",
+  file: "CommitMono-" + str(weight) + "-" + name + ".woff2",
+  cdn: _commit-mono-cdn + "latin-" + str(weight) + "-" + style + ".woff2",
+  weight: weight,
+  style: style,
+)
+
+/// The web fonts of the preset: upstream _STIX Two_ (`v2.13b171`) and _Commit Mono_
+/// (`v1.143`). The default of `theme.fonts`; a face is emitted when its family is in a stack.
 /// -> array
-#let default-woff2-files = (
-  "STIXTwoText-Regular.woff2",
-  "STIXTwoText-Italic.woff2",
-  "STIXTwoText-SemiBold.woff2",
-  "STIXTwoText-SemiBoldItalic.woff2",
-  "STIXTwoText-Bold.woff2",
-  "STIXTwoText-BoldItalic.woff2",
-  "STIXTwoMath-Regular.woff2",
-  "CommitMono-400-Regular.woff2",
-  "CommitMono-400-Italic.woff2",
-  "CommitMono-700-Regular.woff2",
-  "CommitMono-700-Italic.woff2",
-)
-
-#let _normalize-font-base(base) = {
-  let s = str(base).trim()
-  if s == "" {
-    none
-  } else if (
-    s.starts-with("http://") or s.starts-with("https://") or s.starts-with("/")
-  ) {
-    s.trim("/", at: end) + "/"
-  } else {
-    "/" + s.trim("/") + "/"
-  }
-}
-
-// `font-weight` and `font-style` are CSS keywords/numbers, not strings: quoting
-// them (`font-weight: "400"`) is an invalid declaration the browser discards, so
-// every face loses its weight and style descriptor and the family degrades to a
-// single face. Only `font-family` and `src` take quoted values.
-/// Format any Typst `color` as a lowercase `#rrggbb` hex string, for contexts that
-/// need a plain sRGB literal rather than `oklch(...)` (e.g. `<meta name="theme-color">`).
-/// -> str
-#let css-hex(col) = {
-  let (r, g, b, ..) = rgb(col).components()
-  let h(v) = {
-    // Channels are ratios in 0..1. Scale to an integer 0..255, then print it in
-    // base 16 and pad to two digits so low channels do not collapse to `#f22`.
-    let digits = str(int(calc.round(float(v) * 255)), base: 16)
-    if digits.len() == 1 { "0" + digits } else { digits }
-  }
-  "#" + h(r) + h(g) + h(b)
-}
-
-#let _font-face-rule(family, url, weight, style) = (
-  "@font-face {\n  font-family: \""
-    + family
-    + "\";\n  src: url(\""
-    + url
-    + "\") format(\"woff2\");\n  font-weight: "
-    + str(weight)
-    + ";\n  font-style: "
-    + style
-    + ";\n  font-display: swap;\n}"
-)
-
-// Build deterministic `@font-face` rules without `local(...)` so OS-installed stripped
-// subsets (e.g. Google Fonts' STIX Two Text without `smcp`/`c2sc`/`onum`) can never
-// shadow the pinned upstream or self-hosted `.woff2` binaries.
-#let _build-builtin-font-faces(font-base: none, font-version: none) = {
-  let base = if font-base != none { _normalize-font-base(font-base) } else {
-    none
-  }
-  let q = if font-version != none and str(font-version) != "" {
-    "?v=" + str(font-version)
-  } else {
-    ""
-  }
-  let stix-prefix = if base != none { base } else { _stix-cdn }
-  let cm-url = (self-file, cdn-suffix) => if base != none {
-    base + self-file + q
-  } else {
-    _commit-mono-cdn + cdn-suffix + q
-  }
+#let default-fonts = (
+  _stix-text("Regular", 400, "normal"),
+  _stix-text("Italic", 400, "italic"),
+  _stix-text("SemiBold", 600, "normal"),
+  _stix-text("SemiBoldItalic", 600, "italic"),
+  _stix-text("Bold", 700, "normal"),
+  _stix-text("BoldItalic", 700, "italic"),
   (
-    "STIX Two Text": (
-      _font-face-rule(
-        "STIX Two Text",
-        stix-prefix + "STIXTwoText-Regular.woff2" + q,
-        400,
-        "normal",
-      ),
-      _font-face-rule(
-        "STIX Two Text",
-        stix-prefix + "STIXTwoText-Italic.woff2" + q,
-        400,
-        "italic",
-      ),
-      _font-face-rule(
-        "STIX Two Text",
-        stix-prefix + "STIXTwoText-SemiBold.woff2" + q,
-        600,
-        "normal",
-      ),
-      _font-face-rule(
-        "STIX Two Text",
-        stix-prefix + "STIXTwoText-SemiBoldItalic.woff2" + q,
-        600,
-        "italic",
-      ),
-      _font-face-rule(
-        "STIX Two Text",
-        stix-prefix + "STIXTwoText-Bold.woff2" + q,
-        700,
-        "normal",
-      ),
-      _font-face-rule(
-        "STIX Two Text",
-        stix-prefix + "STIXTwoText-BoldItalic.woff2" + q,
-        700,
-        "italic",
-      ),
-    ).join("\n\n"),
-    "STIX Two Math": _font-face-rule(
-      "STIX Two Math",
-      stix-prefix + "STIXTwoMath-Regular.woff2" + q,
-      400,
-      "normal",
+    family: "STIX Two Math",
+    file: "STIXTwoMath-Regular.woff2",
+    cdn: _stix-cdn + "STIXTwoMath-Regular.woff2",
+    weight: 400,
+  ),
+  _commit-mono("Regular", 400, "normal"),
+  _commit-mono("Italic", 400, "italic"),
+  _commit-mono("Regular", 700, "normal"),
+  _commit-mono("Italic", 700, "italic"),
+)
+
+/// Canonical `.woff2` filenames expected under `theme.font-base` when self-hosting.
+/// -> array
+#let default-woff2-files = default-fonts.map(f => f.file)
+
+// A local font set to the metrics of the web font it stands in for, so that the text does
+// not move when the web font arrives. The numbers come from the font files: `size-adjust`
+// is the ratio of the mean advance widths over English letter frequencies, the overrides
+// are the web font's own ascent and descent divided by it.
+#let _fallback(family, locals, weight, style, size, ascent, descent, gap) = (
+  family: family + " Fallback",
+  fallback-for: family,
+  local: locals,
+  weight: weight,
+  style: style,
+  size-adjust: size,
+  ascent-override: ascent,
+  descent-override: descent,
+  line-gap-override: gap,
+)
+#let _times(weight, style, ..nums) = {
+  let face = if weight >= 600 { " Bold" } else { "" } + if style == "italic" { " Italic" } else { "" }
+  let ps = if face == "" { "TimesNewRomanPSMT" } else { "TimesNewRomanPS-" + face.replace(" ", "") + "MT" }
+  // Liberation Serif has the metrics of Times New Roman.
+  _fallback("STIX Two Text", ("Times New Roman" + face, ps, "Liberation Serif" + face), weight, style, ..nums)
+}
+#let _menlo(weight, style) = {
+  let face = if weight >= 700 { "Bold" } else { "" } + if style == "italic" { "Italic" } else { "" }
+  let menlo = if face == "" { "Regular" } else { face }
+  // DejaVu Sans Mono has the metrics of Menlo, and calls its italics oblique.
+  let dejavu = face.replace("Italic", "Oblique")
+  _fallback(
+    "CommitMono",
+    (
+      "Menlo " + menlo.replace("BoldItalic", "Bold Italic"),
+      "Menlo-" + menlo,
+      "DejaVu Sans Mono" + if dejavu != "" { " " + dejavu.replace("BoldOblique", "Bold Oblique") } else { "" },
     ),
-    "CommitMono": (
-      _font-face-rule(
-        "CommitMono",
-        cm-url("CommitMono-400-Regular.woff2", "latin-400-normal.woff2"),
-        400,
-        "normal",
-      ),
-      _font-face-rule(
-        "CommitMono",
-        cm-url("CommitMono-400-Italic.woff2", "latin-400-italic.woff2"),
-        400,
-        "italic",
-      ),
-      _font-face-rule(
-        "CommitMono",
-        cm-url("CommitMono-700-Regular.woff2", "latin-700-normal.woff2"),
-        700,
-        "normal",
-      ),
-      _font-face-rule(
-        "CommitMono",
-        cm-url("CommitMono-700-Italic.woff2", "latin-700-italic.woff2"),
-        700,
-        "italic",
-      ),
-    ).join("\n\n"),
+    weight,
+    style,
+    99.66%,
+    90.31%,
+    20.07%,
+    0%,
   )
 }
 
-// Convert any Typst `color` into a perceptual CSS Color 4 `oklch(...)` string.
-#let css-oklch(col) = {
-  let (l, c, h, a) = oklch(col).components()
-  let c-clean = if calc.abs(c) < 0.0005 { 0 } else { calc.round(c, digits: 4) }
-  let h-clean = if c-clean == 0 { "0" } else {
-    str(calc.round(h.deg(), digits: 2)) + "deg"
-  }
-  let l-str = str(calc.round(l / 1%, digits: 2)) + "%"
-  if a < 100% {
-    (
-      "oklch(" + l-str + " " + str(c-clean) + " " + h-clean + " / " + str(calc.round(a / 1%, digits: 2)) + "%)"
-    )
-  } else {
-    "oklch(" + l-str + " " + str(c-clean) + " " + h-clean + ")"
-  }
-}
-
-#let _font-list(fonts) = {
-  if type(fonts) == str {
-    (fonts,)
-  } else if type(fonts) == array {
-    fonts.map(str)
-  } else {
-    ()
-  }
-}
-
-#let _css-font-stack(fonts, generic-tail) = {
-  let expanded = ()
-  for f in _font-list(fonts) {
-    expanded.push(f)
-    if f == "CommitMono" and "Commit Mono" not in expanded {
-      expanded.push("Commit Mono")
-    }
-  }
-  let quoted = expanded.map(f => "\"" + f.replace("\"", "") + "\"")
-  (quoted + generic-tail).join(", ")
-}
+/// Metric-matched local fallbacks for the preset's fonts. The default of `theme.font-fallbacks`.
+/// -> array
+#let default-font-fallbacks = (
+  _times(400, "normal", 105.37%, 72.32%, 22.59%, 23.73%),
+  _times(400, "italic", 100.94%, 75.49%, 23.58%, 24.77%),
+  _times(600, "normal", 105.78%, 72.03%, 22.5%, 23.63%),
+  _times(600, "italic", 105.07%, 72.52%, 22.65%, 23.79%),
+  _times(700, "normal", 109.73%, 69.44%, 21.69%, 22.78%),
+  _times(700, "italic", 108.88%, 69.98%, 21.86%, 22.96%),
+  _menlo(400, "normal"),
+  _menlo(400, "italic"),
+  _menlo(700, "normal"),
+  _menlo(700, "italic"),
+)
 
 /// Default perceptual `oklch(L, 0, 0deg)` monochrome palette, unified _STIX Two_ +
 /// _Helvetica Neue_ + _Commit Mono_ font stacks, and paged preview geometry.
@@ -235,9 +145,27 @@
     "CommitMono",
     "DejaVu Sans Mono",
   ),
-  font-faces: auto,
+  // The rest of each CSS stack, for HTML only (`*-fonts` is also what paged output uses).
+  serif-tail: ("Georgia", "serif"),
+  math-tail: ("math",),
+  sans-tail: ("sans-serif",),
+  mono-tail: ("Commit Mono", "ui-monospace", "monospace"),
+  // Web fonts as data (`src/fonts.typ`), and local stand-ins with the same metrics.
+  fonts: default-fonts,
+  font-fallbacks: default-font-fallbacks,
+  // One `font-display` value, or `("STIX Two Text": "optional", default: "swap")`.
+  font-display: "swap",
+  // File names to preload on every page (or `preload: true` in a face).
+  font-preload: (),
+  // Where the files of the preset's fonts are: your server (`font-base: "/fonts/"`), or
+  // jsDelivr (`font-cdn: true`).
   font-base: none,
   font-version: none,
+  font-cdn: true,
+  // `auto`: rules from `fonts`. A `str` replaces them all, `none` emits none.
+  font-faces: auto,
+  // Any CSS custom property: `vars: (measure: "70%", accent: (light: red, dark: blue))`.
+  vars: (:),
   page-width: 22cm,
   margin: (
     left: 2.2cm,
@@ -281,29 +209,68 @@
   }
 }
 
-#let _resolve-font-faces(t) = {
-  let ff = t.at("font-faces", default: auto)
+// Options for `src/fonts.typ` from a resolved theme.
+#let _font-opts(t, sheet: stylesheet-asset-path) = (
+  base: t.font-base,
+  version: t.font-version,
+  cdn: t.font-cdn,
+  display: t.font-display,
+  preload: t.font-preload,
+  sheet: sheet,
+)
+
+// The faces a theme really uses: the preset's own (they carry a `cdn` URL) and the fallbacks
+// only when a stack names them, every face the site adds itself.
+#let _used-faces(t) = {
+  let names(x) = if type(x) == array { x } else { (x,) }
+  let used = names(t.serif-fonts) + names(t.math-fonts) + names(t.sans-fonts) + names(t.mono-fonts)
+  let faces = t.fonts.filter(f => "cdn" not in f or f.family in used)
+  (faces: faces, fallbacks: t.font-fallbacks.filter(f => f.at("fallback-for", default: none) in used))
+}
+
+#let _resolve-font-faces(t, sheet: stylesheet-asset-path) = {
+  let ff = t.font-faces
   if ff == none or ff == false {
     ""
   } else if ff != auto and ff != "cdn" {
     str(ff)
   } else {
-    let builtin = _build-builtin-font-faces(
-      font-base: t.at("font-base", default: none),
-      font-version: t.at("font-version", default: none),
-    )
-    let used = (
-      _font-list(t.serif-fonts) + _font-list(t.math-fonts) + _font-list(t.sans-fonts) + _font-list(t.mono-fonts)
-    )
-    let blocks = ()
-    for (fam, css-block) in builtin.pairs() {
-      if fam in used {
-        blocks.push(css-block)
-      }
-    }
-    if blocks.len() > 0 { blocks.join("\n\n") } else { "" }
+    let used = _used-faces(t)
+    font-face-css(used.faces + used.fallbacks, opts: _font-opts(t, sheet: sheet))
   }
 }
+
+/// Fonts the pages of a theme preload, as `(href:, type:)` records.
+/// -> array
+#let theme-font-preloads(theme) = {
+  let t = theme
+  if t.font-faces != auto { return () }
+  font-preloads(_used-faces(t).faces, opts: _font-opts(t))
+}
+
+/// Font files a theme adds to the bundle (faces given as `path(...)`).
+/// -> array
+#let theme-font-assets(theme) = {
+  if theme.font-faces != auto { return () }
+  font-assets(_used-faces(theme).faces, opts: _font-opts(theme))
+}
+
+#let _stack(t, kind) = css-font-stack(
+  t.at(kind + "-fonts"),
+  tail: t.at(kind + "-tail"),
+  fallbacks: if t.font-faces == auto { t.font-fallbacks } else { () },
+)
+
+// Palette: `theme` key (with `-light` / `-dark`) -> CSS custom property.
+#let _palette = (
+  paper: "--bg",
+  text: "--fg",
+  muted: "--muted",
+  border: "--line",
+  frame: "--frame",
+  surface-1: "--surface-1",
+  surface-2: "--surface-2",
+)
 
 /// Render `src/blog/style.css` substituting all `oklch(...)` palette tokens,
 /// `--serif` / `--math` / `--sans` / `--mono` font stacks, and `@font-face` declarations from `theme`.
@@ -316,13 +283,13 @@
   let t = resolve-theme(theme)
   let token-map = (
     "__FONT_FACES__": _resolve-font-faces(t),
-    "__FONT_SERIF__": _css-font-stack(t.serif-fonts, ("Georgia", "serif")),
-    "__FONT_MATH__": _css-font-stack(t.math-fonts, ("math",)),
-    "__FONT_SANS__": _css-font-stack(t.sans-fonts, ("sans-serif",)),
-    "__FONT_MONO__": _css-font-stack(t.mono-fonts, (
-      "ui-monospace",
-      "monospace",
-    )),
+    "__FONT_SERIF__": _stack(t, "serif"),
+    "__FONT_MATH__": _stack(t, "math"),
+    "__FONT_SANS__": _stack(t, "sans"),
+    "__FONT_MONO__": _stack(t, "mono"),
+    "__VARS__": if t.vars.len() > 0 { ":root {
+" + css-vars(t.vars) + "
+}" } else { "" },
     "__BG_LIGHT__": css-oklch(t.paper-light),
     "__FG_LIGHT__": css-oklch(t.text-light),
     "__MUTED_LIGHT__": css-oklch(t.muted-light),
@@ -344,93 +311,46 @@
   "@layer thyme {\n" + css + "\n}\n"
 }
 
-// Build a compact per-post `:root` CSS custom-property override block when a post inside
-// a bundle overrides `theme` tokens, without discarding site-level external `stylesheets`.
-#let theme-override-css(theme-config) = {
-  let t = resolve-theme(theme-config)
-  let bg-l = css-oklch(t.paper-light)
-  let fg-l = css-oklch(t.text-light)
-  let mu-l = css-oklch(t.muted-light)
-  let ln-l = css-oklch(t.border-light)
-  let fr-l = css-oklch(t.frame-light)
-  let s1-l = css-oklch(t.surface-1-light)
-  let s2-l = css-oklch(t.surface-2-light)
-  let bg-d = css-oklch(t.paper-dark)
-  let fg-d = css-oklch(t.text-dark)
-  let mu-d = css-oklch(t.muted-dark)
-  let ln-d = css-oklch(t.border-dark)
-  let fr-d = css-oklch(t.frame-dark)
-  let s1-d = css-oklch(t.surface-1-dark)
-  let s2-d = css-oklch(t.surface-2-dark)
-  (
-    ":root { --bg: "
-      + bg-d
-      + "; --fg: "
-      + fg-d
-      + "; --muted: "
-      + mu-d
-      + "; --line: "
-      + ln-d
-      + "; --frame: "
-      + fr-d
-      + "; --surface-1: "
-      + s1-d
-      + "; --surface-2: "
-      + s2-d
-      + "; --serif: "
-      + _css-font-stack(t.serif-fonts, ("Georgia", "serif"))
-      + "; --math: "
-      + _css-font-stack(t.math-fonts, ("math",))
-      + "; --sans: "
-      + _css-font-stack(t.sans-fonts, ("sans-serif",))
-      + "; --mono: "
-      + _css-font-stack(t.mono-fonts, ("ui-monospace", "monospace"))
-      + "; }",
-    "@media (prefers-color-scheme: light) { :root { --bg: "
-      + bg-l
-      + "; --fg: "
-      + fg-l
-      + "; --muted: "
-      + mu-l
-      + "; --line: "
-      + ln-l
-      + "; --frame: "
-      + fr-l
-      + "; --surface-1: "
-      + s1-l
-      + "; --surface-2: "
-      + s2-l
-      + "; } }",
-    "@supports (color: light-dark(oklch(0% 0 0), oklch(100% 0 0))) { :root { --bg: light-dark("
-      + bg-l
-      + ", "
-      + bg-d
-      + "); --fg: light-dark("
-      + fg-l
-      + ", "
-      + fg-d
-      + "); --muted: light-dark("
-      + mu-l
-      + ", "
-      + mu-d
-      + "); --line: light-dark("
-      + ln-l
-      + ", "
-      + ln-d
-      + "); --frame: light-dark("
-      + fr-l
-      + ", "
-      + fr-d
-      + "); --surface-1: light-dark("
-      + s1-l
-      + ", "
-      + s1-d
-      + "); --surface-2: light-dark("
-      + s2-l
-      + ", "
-      + s2-d
-      + "); } }",
-  ).join("\n")
+// The CSS of a post whose `theme` differs from the site's: only the keys it changes, in
+// thyme's layer, so the site's own stylesheet keeps the last word.
+#let theme-override-css(overrides, base: theme-default) = {
+  let o = if overrides == none { (:) } else { overrides }
+  let t = base + o
+  let css = ()
+
+  if ("fonts", "font-fallbacks", "font-faces").any(k => k in o) {
+    let faces = _resolve-font-faces(t)
+    if faces != "" { css.push(faces) }
+  }
+
+  let root = ()
+  for kind in ("serif", "math", "sans", "mono") {
+    if (kind + "-fonts", kind + "-tail", "font-fallbacks").any(k => k in o) {
+      root.push("--" + kind + ": " + _stack(t, kind) + ";")
+    }
+  }
+  // Same three steps as the stylesheet: dark first, light for old browsers, `light-dark()`.
+  let dark = ()
+  let light = ()
+  let both = ()
+  for (key, prop) in _palette {
+    if key + "-light" in o or key + "-dark" in o {
+      let l = css-oklch(t.at(key + "-light"))
+      let d = css-oklch(t.at(key + "-dark"))
+      dark.push(prop + ": " + d + ";")
+      light.push(prop + ": " + l + ";")
+      both.push(prop + ": light-dark(" + l + ", " + d + ");")
+    }
+  }
+  if root.len() + dark.len() > 0 { css.push(":root { " + (root + dark).join(" ") + " }") }
+  if both.len() > 0 {
+    css.push("@media (prefers-color-scheme: light) { :root { " + light.join(" ") + " } }")
+    css.push(
+      "@supports (color: light-dark(oklch(0% 0 0), oklch(100% 0 0))) { :root { " + both.join(" ") + " } }",
+    )
+  }
+  if o.at("vars", default: (:)).len() > 0 { css.push(":root {\n" + css-vars(o.vars) + "\n}") }
+  if css.len() == 0 { none } else { "@layer thyme {\n" + css.join("\n") + "\n}" }
 }
 
 // Compute a deterministic content-addressed `style.css?v=<hash>` href from the rendered CSS.

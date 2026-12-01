@@ -64,8 +64,8 @@ check:
     set -eu
     tmp_pkg=".tmp-pkg"
     tmp_check=".tmp-check"
-    rm -rf "$tmp_check"
-    trap 'rm -rf "$tmp_pkg" "$tmp_check"' EXIT
+    rm -rf "$tmp_check" "$tmp_check.options"
+    trap 'rm -rf "$tmp_pkg" "$tmp_check" "$tmp_check.options"' EXIT
     trap 'exit 130' INT TERM
 
     just _link-pkg "$tmp_pkg"
@@ -76,6 +76,10 @@ check:
         out_dir="$tmp_check/$(echo "$site_dir" | tr '/' '_')"
         typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle "$site_dir/site.typ" "$out_dir"
     done
+
+    # Every option the sites above leave at its default, asserted one by one.
+    typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle tests/options/site.typ "$tmp_check.options"
+    python3 tests/options.py "$tmp_check.options"
 
     # 2. Compile unit tests, standalone HTML & paged PDF targets
     #
@@ -372,7 +376,7 @@ _stage out name version:
     # Every @preview/<name>:<version> import must name the version being staged.
     expected = f"@preview/{name}:{version}"
     imports = subprocess.run(
-        ["grep", "-rn", f"@preview/{name}:", "template", "examples", "tests/unit.typ",
+        ["grep", "-rn", f"@preview/{name}:", "template", "examples", "tests",
          "docs/manual.typ", "README.md"],
         capture_output=True, text=True,
     ).stdout
@@ -399,7 +403,7 @@ _stage out name version:
         stray.unlink()
     print(f"staged {dest}")
 
-# Bump package version across typst.toml, template/, examples/, assets/, src/, tests/unit.typ, docs/manual.typ, and README.md
+# Bump package version across typst.toml, template/, examples/, assets/, src/, tests/, docs/manual.typ, and README.md
 bump version:
     #!/usr/bin/env python3
     import pathlib, re, tomllib
@@ -414,7 +418,8 @@ bump version:
         + list(pathlib.Path("examples").rglob("*.typ"))
         + list(pathlib.Path("assets").rglob("*.typ"))
         + list(pathlib.Path("src").rglob("*.typ"))
-        + [pathlib.Path("tests/unit.typ"), pathlib.Path("docs/manual.typ"), pathlib.Path("README.md")]
+        + list(pathlib.Path("tests").rglob("*.typ"))
+        + [pathlib.Path("docs/manual.typ"), pathlib.Path("README.md")]
     )
     for p in targets:
         txt = p.read_text()

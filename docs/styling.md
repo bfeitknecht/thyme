@@ -41,6 +41,48 @@ The theme dictionary sets the palette and the fonts for both HTML and paged outp
 )
 ```
 
+### Fonts
+
+| Key | Default | What it does |
+| --- | --- | --- |
+| `serif-fonts`, `sans-fonts`, `mono-fonts`, `math-fonts` | STIX Two, Helvetica Neue, Commit Mono | the families, for HTML and PDF |
+| `serif-tail`, `sans-tail`, `mono-tail`, `math-tail` | `("Georgia", "serif")`, … | the rest of the CSS stack, HTML only |
+| `fonts` | `theme-default.fonts` | the web fonts, as data (below) |
+| `font-fallbacks` | `theme-default.font-fallbacks` | local fonts scaled to the metrics of a web font, so text does not move when it arrives |
+| `font-display` | `"swap"` | one value, or `("STIX Two Text": "optional", default: "swap")` |
+| `font-preload` | `()` | file names to preload on every page |
+| `font-base`, `font-version` | `none` | where you serve the files, and their `?v=` |
+| `font-cdn` | `true` | without a `font-base`, load thyme's fonts from jsDelivr |
+| `font-faces` | `auto` | a `str` replaces every `@font-face` rule, `none` emits none |
+
+A face is a dictionary. `files` are names under `font-base`, URLs, or `path(...)`: a
+`path` is copied to `fonts/` in the bundle and linked with a `?v=` hash.
+
+```typst
+theme: (
+  serif-fonts: ("Literata",),
+  font-display: "optional",
+  fonts: theme-default.fonts + (
+    (family: "Literata", files: (path("literata.woff2"),), weight: "400 700", preload: true),
+  ),
+  font-fallbacks: (
+    (family: "Literata Fallback", fallback-for: "Literata", local: "Georgia",
+     size-adjust: 103%, ascent-override: 92%),
+  ),
+)
+```
+
+Other keys of a face: `style`, `stretch`, `display`, `unicode-range`, `local`,
+`descent-override`, `line-gap-override`. A fallback goes into the stack right after the
+family it stands in for.
+
+### Tokens from Typst
+
+`vars` sets any token below from the theme, for the site or for one post:
+`vars: (measure: "70%", accent: (light: red, dark: rgb("#f88")))`. Typst lengths, ratios
+and colours work; `(light:, dark:)` becomes `light-dark()`. A post's `theme` emits only
+the keys it changes, in `@layer thyme`, so your stylesheet still wins.
+
 ## 2. Design tokens
 
 Set any of these on `:root` in your stylesheet. The defaults are thyme's look.
@@ -65,7 +107,7 @@ Set any of these on `:root` in your stylesheet. The defaults are thyme's look.
 | `--measure` | `62%` | the reading column; the rest is the sidenote margin |
 | `--page-padding-narrow`, `--measure-narrow` | `2rem 1.25rem 3.5rem 1.25rem`, `44rem` | the same below 1100px (sidenotes fold into the text) |
 | `--topbar-space` | `1.4rem` | space under the top bar |
-| `--radius` | `3px` | code chips, code blocks, boxes |
+| `--radius` | `3px` | code chips, code blocks, boxes, callouts |
 | `--link-thickness`, `--link-underline` | `1px`, 42 % of `--fg` | link underlines |
 | `--scroll-fade` | `3rem` | how far a wide table fades out at the edge where more of it is |
 | `--code-size`, `--code-bg`, `--code-border` | `0.84em`, `--surface-1`, `1px solid var(--line)` | inline code chips |

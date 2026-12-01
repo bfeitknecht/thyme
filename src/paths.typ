@@ -3,6 +3,7 @@
 // document boundary markers, compile-time backlink graph tracking, and universal
 // cross-bundle `@label` routing.
 
+#import "labels.typ": ui-string, ui-symbol
 #import "text.typ": to-plain-text
 
 /// Safely resolve a `length` or `relative` length to an absolute `length`.
@@ -431,7 +432,8 @@
 #let with-html-headings(
   shift: 0,
   permalinks: false,
-  permalink-symbol: "§",
+  /// `auto`: `site(symbols: (permalink: ..))`.
+  permalink-symbol: auto,
   body,
 ) = context {
   if target() != "html" {
@@ -465,8 +467,8 @@
           + html.a(
             href: "#" + hid,
             class: "heading-anchor",
-            ..("aria-label": "Permalink to this section"),
-            permalink-symbol,
+            ..("aria-label": ui-string("aria-permalink")),
+            if permalink-symbol == auto { ui-symbol("permalink") } else { permalink-symbol },
           )
       )
     } else {

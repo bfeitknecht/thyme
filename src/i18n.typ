@@ -3,6 +3,7 @@
 // multi-route `hreflang` alternate link helpers, keyboard-accessible radio state inputs,
 // and top-bar switcher labels.
 
+#import "labels.typ": ui-string, ui-symbol
 #import "paths.typ": canonical-page-url
 #import "text.typ": _tr-nonprimary-depth, to-plain-text
 #import "tree.typ": any-content, collect-content
@@ -401,7 +402,7 @@
             name: "thyme-lang",
             id: "thyme-lang-" + code,
             class: "thyme-lang-input",
-            "aria-label": "Language: " + code,
+            "aria-label": ui-string("aria-language", lang: langs.first()) + ": " + code,
             ..if idx == 0 { (checked: "") } else { (:) },
           ),
         )
@@ -424,12 +425,12 @@
       attrs: (
         class: "thyme-lang-switch",
         role: "group",
-        "aria-label": "Language",
+        "aria-label": ui-string("aria-language", lang: langs.first()),
       ),
       {
         for (idx, code) in langs.enumerate() {
           if idx > 0 {
-            html.span(class: "sep")[·]
+            html.span(class: "sep", ui-symbol("language-separator"))
           }
           html.label(..("for": "thyme-lang-" + code), code)
         }

@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.2.1": *
+#import "@preview/thyme:0.2.2": *
 
 #show: webpage.with(
   title: [Contact],

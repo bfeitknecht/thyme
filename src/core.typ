@@ -12,9 +12,11 @@
   query-backlinks, rel-href, rel-root, relative-typ-path, resolve-bundle-label, route-html-path, slug-from-path,
   slug-from-typ-path, slugify, source-path-for, unwrap-typ-path, with-html-headings, with-smart-refs,
 )
+#import "labels.typ": check-labels, check-symbols, ui-date, ui-label, ui-label-all, ui-string, ui-symbol, ui-wpm
+#import "css.typ": css-hex
 #import "seo.typ": atom-xml, render-seo-meta, robots-txt, rss-xml, sitemap-xml
-#import "blog/theme.typ": css-hex, theme-default
-#import "text.typ": count-words, estimate-reading-minutes, to-plain-text
+#import "blog/theme.typ": theme-default
+#import "text.typ": count-words, estimate-reading-minutes, short-hash, to-plain-text
 #import "tree.typ": collect-content, find-content, map-containers
 
 // Normalize co-located page assets (`dictionary` or `array`, accepting `path(...)`, `bytes`, or `str`).
@@ -230,7 +232,7 @@
       assets: (),
       slug: none,
       base-words: count-words(evaluated),
-      wpm: 200,
+      wpm: auto,
       raw-body: evaluated,
       draft: false,
       unlisted: false,
@@ -305,10 +307,7 @@
             ..m,
             slug: derived-slug,
             words: total-words,
-            minutes: estimate-reading-minutes(total-words, wpm: m.at(
-              "wpm",
-              default: 200,
-            )),
+            minutes: estimate-reading-minutes(total-words, wpm: ui-wpm(m)),
             doc-loc: d.location(),
             doc-path: d.path,
             html-path: d.path,
@@ -328,9 +327,9 @@
   /// Optional explicit target slug (`auto` infers from the enclosing bundle document).
   /// -> auto | str
   target: auto,
-  /// Heading label rendered above the backlinks list.
-  /// -> content | str
-  title: [Referenced by],
+  /// Heading label rendered above the backlinks list (`auto`: the `backlinks` label).
+  /// -> auto | content | str
+  title: auto,
 ) = context {
   let enc-doc = find-doc-containing(here())
   let doc-path = if enc-doc != none { enc-doc.path } else { none }
@@ -357,6 +356,9 @@
   if refs.len() == 0 {
     return []
   }
+  let title = if title == auto {
+    ui-label-all("backlinks", if doc-metas.len() > 0 { doc-metas.first().value.at("langs", default: ()) } else { () })
+  } else { title }
   if std.target() == "html" {
     html.footer(class: "blog-backlinks", {
       html.div(class: "blog-backlinks-title", title)
@@ -370,7 +372,7 @@
                 html.elem(
                   "time",
                   attrs: (datetime: r.created-str),
-                  r.created-str,
+                  ui-date(r.at("created", default: none), r.created-str),
                 )
               })
             }
@@ -489,7 +491,7 @@
   }
   html.elem(
     "nav",
-    attrs: (class: nav-cls, "aria-label": "Site navigation"),
+    attrs: (class: nav-cls, "aria-label": ui-string("aria-nav", lang: langs.first())),
     {
       if back-content != none {
         back-content
@@ -718,8 +720,23 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   /// Site navigation for the top bar (`blog.site(nav: ...)`); `none` keeps the backlink.
   /// -> array | none
   nav: none,
+  /// What the page is: `"home"`, `"post"`, `"page"`, `"tags"`, `"tag"` or `"not-found"`.
+  /// Passed to a `head` function.
+  /// -> str
+  kind: "page",
+  /// Class of `<main>` (`auto`: `home` on the homepage).
+  /// -> auto | str | none
+  main-class: auto,
+  /// `<base href>`, for a page that is served at any URL (404).
+  /// -> str | none
+  base-href: none,
+  /// Emit `<meta name="robots" content="noindex">`.
+  /// -> bool
+  noindex: false,
   body,
 ) = {
+  let cfg = site-config()
+  let cfg = if cfg == none { (:) } else { cfg }
   let in-bundle = doc-path != none
   let root-prefix = rel-root(doc-path)
   let primary-lang = if langs.len() > 0 { langs.first() } else { "en" }
@@ -728,11 +745,11 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     to-plain-text(site-title, lang: primary-lang)
   } else { none }
   let page-title-str = if site-str != none and title-str != site-str {
-    title-str + " - " + site-str
+    title-str + to-plain-text(ui-symbol("title-separator")) + site-str
   } else {
     title-str
   }
-  let canon-url = if in-bundle and site-url != none {
+  let canon-url = if in-bundle and site-url != none and not noindex {
     canonical-page-url(site-url, doc-path)
   } else {
     none
@@ -752,6 +769,12 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         name: "viewport",
         content: "width=device-width, initial-scale=1",
       )
+      if base-href != none {
+        html.base(href: base-href)
+      }
+      if noindex {
+        html.meta(name: "robots", content: "noindex")
+      }
       if description != none {
         html.meta(name: "description", content: to-plain-text(
           description,
@@ -806,6 +829,19 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         content: css-hex(theme-config.paper-dark),
         media: "(prefers-color-scheme: dark)",
       )
+      if in-bundle {
+        for f in cfg.at("font-preloads", default: ()) {
+          let external = f.href.starts-with("/") or f.href.contains("://")
+          html.elem("link", attrs: (
+            rel: "preload",
+            "as": "font",
+            ..if f.type != none { (type: f.type) } else { (:) },
+            href: if external { f.href } else { root-prefix + f.href },
+            // Fonts are always fetched in CORS mode; without this they load twice.
+            crossorigin: "anonymous",
+          ))
+        }
+      }
       for css-p in stylesheet-paths {
         let p-str = str(css-p)
         let href = if (
@@ -821,7 +857,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         html.link(
           rel: "alternate",
           type: "text/plain",
-          title: "Typst source",
+          title: ui-string("source-title", lang: primary-lang),
           href: source-href,
         )
       }
@@ -847,6 +883,25 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
       if style-blocks.len() > 0 {
         html.style(style-blocks.join("\n"))
       }
+      // `site(head: ..)` on every page, then the page's own.
+      let site-head = cfg.at("head", default: none)
+      if type(site-head) == function {
+        site-head((
+          kind: kind,
+          title: title-str,
+          site-title: site-str,
+          description: if description != none { to-plain-text(description, lang: primary-lang) },
+          author: if author != none { to-plain-text(author, lang: primary-lang) },
+          path: doc-path,
+          url: canon-url,
+          lang: primary-lang,
+          created: created,
+          modified: modified,
+          tags: tags.map(str),
+        ))
+      } else if site-head != none {
+        site-head
+      }
       if extra-head != none {
         extra-head
       }
@@ -857,13 +912,12 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         render-lang-inputs(langs)
         let top-bar = if render-topbar {
           context {
-            let cfg = site-config()
             render-top-bar(
               back-content: back-content,
               langs: langs,
               source-href: source-href,
               source-label: source-label,
-              nav: if nav != none { nav } else if cfg != none { cfg.at("nav", default: none) },
+              nav: if nav != none { nav } else { cfg.at("nav", default: none) },
               doc-path: doc-path,
             )
           }
@@ -873,8 +927,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         // `blog.site(footer: ...)`: the same footer at the end of every page.
         let site-footer = if in-bundle {
           context {
-            let cfg = site-config()
-            let f = if cfg != none { cfg.at("footer", default: none) }
+            let f = cfg.at("footer", default: none)
             if f != none { html.footer(class: "site-footer", f) }
           }
         } else {
@@ -882,8 +935,11 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         }
         if wrap-main {
           // The homepage gets `main.home`, so a stylesheet can size its title.
+          let cls = if main-class != auto { main-class } else if (
+            doc-path != none and str(doc-path).trim("/") == "index.html"
+          ) { "home" }
           html.main(
-            ..if doc-path != none and str(doc-path).trim("/") == "index.html" { (class: "home") } else { (:) },
+            ..if cls != none { (class: cls) } else { (:) },
             {
               top-bar
               body
@@ -947,9 +1003,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   /// Explicit URL slug override.
   /// -> auto | str
   slug: auto,
-  /// Backlink label at the top of the page (`none` omits backlink).
-  /// -> content | str | none
-  home-text: "/..",
+  /// Backlink label at the top of the page (`auto`: the `home` label, `none` omits it).
+  /// -> auto | content | str | none
+  home-text: auto,
   /// Wrap `body` inside `<main>` (`false` lets `body` emit top-level `<header>`/`<main>`/`<footer>` directly).
   /// -> bool
   wrap-main: true,
@@ -1015,7 +1071,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     assets: normalize-assets(assets) + extract-page-assets(body),
     slug: if slug == auto { none } else { slug },
     base-words: count-words(body),
-    wpm: 200,
+    wpm: auto,
     raw-body: body,
     draft: draft,
     unlisted: unlisted,
@@ -1059,6 +1115,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
 
     if target() == "html" {
       let home-docs = query(<site>)
+      let home-text = if home-text == auto { ui-label("home", lang: eff-langs.first()) } else { home-text }
       let back-node = if home-text != none {
         if home-docs.len() > 0 {
           link(home-docs.first().location(), home-text)
@@ -1278,9 +1335,28 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   /// Wrap the root `index.html` body inside `<main>` (`false` lets `body` emit `<header>`/`<main>`/`<footer>` directly, like `apex`).
   /// -> bool
   wrap-main: true,
-  /// Additional `<head>` elements injected on `index.html`.
-  /// -> content | none
+  /// Additional `<head>` elements for every page: content, or a function that gets the page
+  /// (`kind`, `title`, `path`, `url`, `lang`, `description`, `author`, `created`,
+  /// `modified`, `tags`) and returns content.
+  /// -> content | function | none
   head: none,
+  /// The words thyme writes itself, for every language (`(author: "By")`) or for one
+  /// (`(de: (author: "Von"))`). Keys: `default-labels` in `src/labels.typ`.
+  /// -> dictionary
+  labels: (:),
+  /// Symbols: `permalink`, `note`, `tag`, `title-separator`, `attribution`, `language-separator`.
+  /// -> dictionary
+  symbols: (:),
+  /// How dates read: `auto` (ISO), a `datetime.display` pattern, one per language
+  /// (`(de: "[day].[month].[year]")`) or a function `(date, lang) => content`.
+  /// -> auto | str | dictionary | function
+  date-format: auto,
+  /// Reading speed in words per minute.
+  /// -> int
+  wpm: 200,
+  /// Add `?v=<hash>` to the links of `stylesheets`, so a changed file is never read from cache.
+  /// -> bool
+  cache-hash: true,
   /// Extra preset-specific options forwarded when `preset != none` (and internal preset hooks).
   /// -> any
   ..extra,
@@ -1289,6 +1365,8 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   body,
 ) = {
   let ext = extra.named()
+  check-labels(labels)
+  check-symbols(symbols)
 
   // Internal preset composition hooks (used by `blog.site` so bundle assembly lives in one place)
   let shell-hook = ext.at("_shell-fn", default: none)
@@ -1333,19 +1411,20 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   }
 
   // Normalize stylesheets (`path("styles.css")` or `(path: ..., data: ..., href?: ..., label?: ...)`)
+  let versioned(out-p, data) = if cache-hash { out-p + "?v=" + short-hash(data) } else { out-p }
   let norm-sheets = stylesheets.map(s => {
     if type(s) == path {
       let rel = relative-typ-path(unwrap-typ-path(s), site-path: site-typ-path)
       let out-p = if rel != none { rel } else { "styles.css" }
-      (path: out-p, href: out-p, data: read(s, encoding: none), label: none)
+      let data = read(s, encoding: none)
+      (path: out-p, href: versioned(out-p, data), data: data, label: none)
     } else if type(s) == dictionary {
       let out-p = str(s.path).trim("/")
+      let data = if type(s.data) == path { read(s.data, encoding: none) } else { s.data }
       (
         path: out-p,
-        href: str(s.at("href", default: out-p)).trim("/"),
-        data: if type(s.data) == path { read(s.data, encoding: none) } else {
-          s.data
-        },
+        href: if "href" in s { str(s.href).trim("/") } else { versioned(out-p, data) },
+        data: data,
         label: s.at("label", default: none),
       )
     } else {
@@ -1410,6 +1489,11 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     backlinks: backlinks,
     open-graph: open-graph,
     scholar-meta: scholar-meta,
+    head: head,
+    labels: labels,
+    symbols: symbols,
+    date-format: date-format,
+    wpm: wpm,
     // A preset (e.g. `blog`) contributes extra keys and its own top-bar styling.
     is-preset: ext.at("_preset-config", default: none) != none,
     ..ext.at("_preset-config", default: (:)),
@@ -1518,7 +1602,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
             rss-path: rss-path,
             atom-path: atom-path,
             open-graph: open-graph,
-            extra-head: head,
+            kind: "home",
             home-inner,
           )
         } else {
@@ -1540,7 +1624,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
             rss-path: rss-path,
             atom-path: atom-path,
             open-graph: open-graph,
-            extra-head: head,
+            kind: "home",
             wrap-main: wrap-main,
             theme-config: if site-config != none {
               site-config.at("theme", default: theme-default)
@@ -1559,64 +1643,41 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         title: [404],
         {
           emit-doc-marker("404.html", <thyme-not-found>)
-          if type(not-found-page) == content {
-            // A user-supplied body is not a document, so it gets no `<head>` of its own;
-            // wrap it so it still carries the stylesheet, meta and `theme-color` tags.
-            render-core-shell(
-              title: "404",
+          // The server sends this page for any URL, so `<base>` makes its relative links
+          // start at the site root.
+          context {
+            let base-href = {
+              let rest = str(url).replace(regex("^[a-z]+://[^/]*"), "").trim("/")
+              if rest == "" { "/" } else { "/" + rest + "/" }
+            }
+            let lang = home-langs.first()
+            let args = (
+              title: ui-label("not-found-title", lang: lang),
               site-title: resolved-title,
               doc-path: "404.html",
-              langs: home-langs,
+              langs: resolve-page-langs(auto, default-lang: lang, scan-nodes: (not-found-page,)),
               stylesheet-paths: sheet-hrefs,
               favicon-href: if norm-fav != none { norm-fav.path } else { none },
               favicon-type: if norm-fav != none { norm-fav.mime } else { none },
-              wrap-main: true,
-              theme-config: shell-theme,
-              not-found-page,
+              back-content: html.a(href: "index.html", ui-label("home", lang: lang)),
+              base-href: base-href,
+              noindex: true,
+              kind: "not-found",
             )
-          } else if not-found-hook != none {
-            not-found-hook(resolved-title, home-langs.first(), sheet-hrefs)
-          } else {
-            html.html(lang: home-langs.first(), {
-              html.head({
-                html.meta(charset: "utf-8")
-                html.meta(
-                  name: "viewport",
-                  content: "width=device-width, initial-scale=1",
-                )
-                html.meta(name: "robots", content: "noindex")
-                html.title(
-                  "404 - " + to-plain-text(resolved-title, lang: home-langs.first()),
-                )
-                html.meta(
-                  name: "theme-color",
-                  content: css-hex(shell-theme.paper-light),
-                  media: "(prefers-color-scheme: light)",
-                )
-                html.meta(
-                  name: "theme-color",
-                  content: css-hex(shell-theme.paper-dark),
-                  media: "(prefers-color-scheme: dark)",
-                )
-                for css-p in sheet-hrefs {
-                  html.link(rel: "stylesheet", href: "/" + str(css-p).trim("/"))
-                }
-              })
-              html.body({
-                html.main(class: "notfound", {
-                  html.elem(
-                    "nav",
-                    attrs: (
-                      class: "back-home",
-                      "aria-label": "Site navigation",
-                    ),
-                    html.a(href: "/", "/.."),
-                  )
-                  html.h1("404")
-                  html.p("No such page.")
-                })
-              })
-            })
+            let inner = if type(not-found-page) == content { not-found-page } else {
+              html.h1(ui-label("not-found-title", lang: lang))
+              html.p(class: "lede", ui-label("not-found", lang: lang))
+            }
+            if not-found-hook != none {
+              not-found-hook(..args, inner)
+            } else {
+              render-core-shell(
+                ..args,
+                main-class: "notfound",
+                theme-config: shell-theme,
+                inner,
+              )
+            }
           }
         },
       )<thyme-not-found>]
@@ -1654,7 +1715,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
               source-label: source-label,
               back-content: html.a(
                 href: rel-root(m.path) + "index.html",
-                "/..",
+                ui-label("home"),
               ),
               open-graph: open-graph,
               theme-config: shell-theme,
@@ -1798,6 +1859,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
           rss-path: rss-path,
           feed-content: feed-content,
           label-urls: bundle-label-urls,
+          labels: labels,
           posts: feed-entries,
         )
         [#asset(rss-path, bytes(rss-xml))<rss>]
@@ -1812,6 +1874,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
           feed-content: feed-content,
           feed-epoch: feed-epoch,
           label-urls: bundle-label-urls,
+          labels: labels,
           posts: feed-entries,
         )
         [#asset(atom-path, bytes(atom-xml))<atom>]
