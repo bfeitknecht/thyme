@@ -64,8 +64,8 @@ check:
     set -eu
     tmp_pkg=".tmp-pkg"
     tmp_check=".tmp-check"
-    rm -rf "$tmp_check" "$tmp_check.options"
-    trap 'rm -rf "$tmp_pkg" "$tmp_check" "$tmp_check.options" "$tmp_check.log"' EXIT
+    rm -rf "$tmp_check" "$tmp_check.options" "$tmp_check.preset" "$tmp_check.bad"
+    trap 'rm -rf "$tmp_pkg" "$tmp_check" "$tmp_check.options" "$tmp_check.preset" "$tmp_check.bad" "$tmp_check.log"' EXIT
     trap 'exit 130' INT TERM
 
     just _link-pkg "$tmp_pkg"
@@ -80,6 +80,19 @@ check:
     # Every option the sites above leave at its default, asserted one by one.
     typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle tests/options/site.typ "$tmp_check.options"
     python3 tests/options.py "$tmp_check.options"
+    # A preset and a core site on the public names alone.
+    typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle tests/preset/site.typ "$tmp_check.preset"
+    python3 tests/preset.py "$tmp_check.preset"
+    # A misspelled option is an error, in the core and in the preset.
+    for bad in 'site.with(titel: "x")' 'blog.site.with(titel: "x")' 'blog.site.with(theme: (papper: red))' \
+        'site.with(slots: (header: 1))' 'site.with(labels: (autor: "x"))' 'site.with(collections: (a: (path: "x")))'; do
+        printf '#import "@preview/thyme:%s": *\n#show: %s\n= Bad\n' "$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml", "rb"))["package"]["version"])')" "$bad" > "$tmp_check/bad.typ"
+        if typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle "$tmp_check/bad.typ" "$tmp_check.bad" 2>/dev/null; then
+            echo "::error::$bad compiled; a misspelled option must fail"
+            exit 1
+        fi
+    done
+    rm -f "$tmp_check/bad.typ"
 
     # 2. Compile unit tests, standalone HTML & paged PDF targets
     #
@@ -92,7 +105,7 @@ check:
     typst compile --package-path "$tmp_pkg" template/site.typ "$tmp_check/template.pdf" 2>"$tmp_check.log" || { cat "$tmp_check.log"; exit 1; }
     # A site with a theme of its own needs the most layout passes, and Typst has five. The
     # Universe checker counts the warning as a failure.
-    for paged in template tests/options; do
+    for paged in template tests/options tests/preset; do
         typst compile --package-path "$tmp_pkg" "$paged/site.typ" "$tmp_check/paged.pdf" 2>"$tmp_check.log" || { cat "$tmp_check.log"; exit 1; }
         if grep -q "did not converge" "$tmp_check.log"; then
             cat "$tmp_check.log"
@@ -429,7 +442,7 @@ bump version:
         + list(pathlib.Path("assets").rglob("*.typ"))
         + list(pathlib.Path("src").rglob("*.typ"))
         + list(pathlib.Path("tests").rglob("*.typ"))
-        + [pathlib.Path("docs/manual.typ"), pathlib.Path("README.md")]
+        + [pathlib.Path("docs/manual.typ"), pathlib.Path("docs/api.md"), pathlib.Path("README.md")]
     )
     for p in targets:
         txt = p.read_text()

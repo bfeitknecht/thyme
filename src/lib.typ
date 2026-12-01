@@ -1,10 +1,8 @@
-// Public entrypoint for `@preview/thyme:0.3.0`.
+// Public entrypoint for `@preview/thyme:0.4.0`.
 //
-// Only what a site author writes by hand is re-exported here. The helpers that the
-// engine and the presets use to build a site (slugs, plain-text extraction, tree walks,
-// language resolution, feed and sitemap construction) are module-level functions in
-// `src/`. Import a module directly when you need one; the paths are stable even though
-// the names are not part of the public surface.
+// Only what a site author writes by hand is re-exported here. `kit` holds what a preset or a
+// slot needs on top (the HTML document, queries over the pages, labels, CSS from Typst
+// values). Everything else in `src/` is internal.
 //
 // `site` is always the core engine. The blog preset ships its own bundler as
 // `blog.site`, so the two never collide and import order never matters.
@@ -12,8 +10,15 @@
 #import "blog/mod.typ" as blog
 
 // Building a site.
-#import "core.typ": backlinks, file, mount, site, webpage
+#import "core.typ": site
+#import "pages.typ": backlinks, file, mount, post-nav, webpage
 
+// Lists of its pages.
+#import "listing.typ": posts, tag-cloud
+
+// A design of your own.
+#import "preset.typ": preset
+#import "kit.typ" as kit
 
 // One document in several languages.
 #import "i18n.typ": tr

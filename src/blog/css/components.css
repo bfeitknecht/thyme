@@ -839,6 +839,21 @@ div.entry {
   font-size: var(--entry-summary-size);
 }
 
+/* `entries: (tags: true, image: true)` */
+.entry-tags {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: var(--step--2);
+}
+
+.entry-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--entry-image-ratio);
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
 ul.tag-cloud {
   list-style: none;
   padding: 0;

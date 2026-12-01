@@ -1,6 +1,6 @@
 // Unit & regression tests for `@preview/thyme` and `@preview/syndicate`.
-#import "@preview/thyme:0.3.0": *
-#import "@preview/thyme:0.3.0" as thyme
+#import "@preview/thyme:0.4.0": *
+#import "@preview/thyme:0.4.0" as thyme
 #import blog: *
 // The internal helpers below are not part of the public surface, so the tests import
 // them from their modules. That also means a test cannot pass just because a name
@@ -12,7 +12,7 @@
 #import "../src/seo.typ": content-to-feed-html
 #import "../src/text.typ": count-words, query-body-words, short-hash, to-plain-text, word-hint
 #import "../src/tree.typ": any-content, map-containers
-#import "../src/core.typ": with-html-math
+#import "../src/shell.typ": with-html-math
 #import "../src/blog/theme.typ": css-hex, default-woff2-files, stylesheet-css, stylesheet-href, theme-override-css
 #import "../src/css.typ": css-value, css-vars
 #import "../src/fonts.typ": css-font-stack, font-face-css, font-preloads
@@ -380,9 +380,10 @@
 // 13. The public surface is a chosen list, so its size is pinned. A new export is a
 // deliberate edit to this assertion and to `docs/api.md`, not a side effect of adding a
 // helper that `site` happens to call.
-// 8 keys: the 7 public names plus `blog`, which is the preset namespace itself.
-#assert.eq(dictionary(thyme).len(), 8)
-#assert.eq(dictionary(thyme.blog).len(), 39)
+// 11 public names, plus the `blog` preset and the `kit` module for presets.
+#assert.eq(dictionary(thyme).len(), 13)
+#assert.eq(dictionary(thyme.blog).len(), 42)
+#assert.eq(dictionary(thyme.kit).len(), 34)
 // Names that used to be exported and are now internal. If one reappears, the surface has
 // grown by accident.
 #for name in (
@@ -405,10 +406,8 @@
   // Replaced by a parameter on `webpage` / `post`.
   "page-asset",
   "post-asset",
-  // Called by `blog.site` itself.
+  // In `kit`.
   "query-pages",
-  "post-nav",
-  "tag-cloud",
 ) {
   assert(
     name not in dictionary(thyme),
