@@ -190,23 +190,18 @@
   }
 }
 
-/// Resolve the active theme inside `context` (preferring any enclosing per-post
-/// `<blog-post-theme>` override over the site-wide `<site-config>`).
+/// The theme here: the site's, with the overrides of the post. Needs `context`.
+///
+/// A post publishes only its own overrides (`<blog-post-theme>`), which no query changes.
+/// Publishing the merged theme would make every reader wait for two queries in a row, and
+/// the sidenotes of a paged post then run out of layout passes.
 /// -> dictionary
 #let active-theme() = {
+  let found = query(<site-config>)
+  let site = if found.len() > 0 { found.first().value.at("theme", default: none) }
+  let base = if site != none { site } else { theme-default }
   let post-themes = query(selector(<blog-post-theme>).before(here()))
-  if post-themes.len() > 0 {
-    post-themes.last().value
-  } else {
-    let found = query(<site-config>)
-    if (
-      found.len() > 0 and found.first().value.at("theme", default: none) != none
-    ) {
-      found.first().value.theme
-    } else {
-      theme-default
-    }
-  }
+  if post-themes.len() > 0 { base + post-themes.last().value } else { base }
 }
 
 // Options for `src/fonts.typ` from a resolved theme.
