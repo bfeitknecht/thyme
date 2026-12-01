@@ -48,6 +48,8 @@
 ) = {
   let t = resolve-theme(theme)
   let css = stylesheet-css(theme: t, modules: base-stylesheet, sheet: stylesheet-path)
+  // No rules for the fonts, no files and no preloads either.
+  let with-fonts = base-stylesheet == true or (type(base-stylesheet) in (array, str) and "fonts" in base-stylesheet)
   let script = if type(copy-button) == path { read(copy-button) } else { copy-button }
   preset(
     title: [Blog],
@@ -56,8 +58,8 @@
     stylesheets: if base-stylesheet in (false, none, ()) { () } else {
       ((path: stylesheet-path, href: stylesheet-path + "?v=" + short-hash(css), data: css, label: <stylesheet>),)
     },
-    assets: theme-font-assets(t, sheet: stylesheet-path),
-    font-preloads: theme-font-preloads(t, sheet: stylesheet-path),
+    assets: if with-fonts { theme-font-assets(t, sheet: stylesheet-path) } else { () },
+    font-preloads: if with-fonts { theme-font-preloads(t, sheet: stylesheet-path) } else { () },
     theme-color: theme-color-of(t),
     config: (theme: t, copy-button: script),
     paged-style: (mono: t.mono-fonts, muted: t.muted-light, rule: t.border-light),

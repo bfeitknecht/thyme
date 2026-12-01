@@ -6,7 +6,7 @@
 #import "labels.typ": ui-date, ui-label, ui-symbol, ui-wpm
 #import "pages.typ": backlinks, page-meta-record, query-pages, resolve-core-mount
 #import "paths.typ": (
-  emit-doc-marker, find-doc-containing, join-path, parent-dir, rel-href, resolve-bundle-label, slugify,
+  emit-doc-marker, find-doc-containing, join-path, parent-dir, rel-href, resolve-bundle-label, tag-slug,
   with-html-headings,
 )
 #import "text.typ": estimate-reading-minutes, to-plain-text
@@ -14,7 +14,7 @@
 // Where a tag's archive is, seen from `from` (a bundle path).
 #let _tag-href(from, tag) = rel-href(from, join-path(
   config("tags-dir", default: "tags"),
-  slugify(tag),
+  tag-slug(tag),
   "index.html",
 ))
 
@@ -182,7 +182,7 @@
   if target() == "html" {
     html.ul(class: "tag-cloud", {
       for (tg, cnt) in pairs {
-        let el = resolve-bundle-label(label("thyme-tag-" + slugify(tg)))
+        let el = resolve-bundle-label(label("thyme-tag-" + tag-slug(tg)))
         html.li({
           if el != none { link(el.location(), sym + tg) } else { html.span(sym + tg) }
           html.span(class: "tag-count", "(" + str(cnt) + ")")
@@ -347,7 +347,7 @@
   })
   let sym = to-plain-text(ui-symbol("tag"))
   for tg in tags {
-    let slug = slugify(tg)
+    let slug = tag-slug(tg)
     _built-page(
       join-path(tags-dir, slug, "index.html"),
       label("thyme-tag-" + slug),

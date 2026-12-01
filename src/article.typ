@@ -2,7 +2,7 @@
 
 #import "config.typ": config, tags-linked, use-slot
 #import "labels.typ": ui-date, ui-label-all, ui-symbol, ui-wpm
-#import "paths.typ": join-path, rel-href, slugify
+#import "paths.typ": join-path, rel-href, tag-slug
 #import "text.typ": estimate-reading-minutes, query-body-words
 
 /// The properties an article can show, in their default order.
@@ -36,7 +36,7 @@
       let linked = a.path != none and tags-linked(a.meta.collection)
       for t in a.meta.tags.map(str) {
         if linked {
-          let to = join-path(config("tags-dir", default: "tags"), slugify(t), "index.html")
+          let to = join-path(config("tags-dir", default: "tags"), tag-slug(t), "index.html")
           html.a(class: "prop-tag", href: rel-href(a.path, to), sym + t)
         } else {
           html.span(class: "prop-tag", sym + t)
