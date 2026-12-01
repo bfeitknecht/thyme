@@ -651,6 +651,8 @@
 ) = diagram(_mermaid(
   it.text,
   theme-name: "neutral",
+  // The default paper: the theme's white label boxes show on it.
+  theme-variables: (edgeLabelBackground: "#f1f1f1"),
   background: "transparent",
   error-mode: "placeholder",
 ))

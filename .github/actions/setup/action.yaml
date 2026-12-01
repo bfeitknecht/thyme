@@ -34,7 +34,7 @@ runs:
 
         curl -fsSL --retry 4 --retry-all-errors "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
           | tar -xJ -C "$HOME/.local/bin" --strip-components=1 "typst-x86_64-unknown-linux-musl/typst"
-        curl -fsSL --retry 4 --retry-all-errors "https://just.systems/install.sh" | bash -s -- --to "$HOME/.local/bin"
+        curl -fsSL --retry 4 --retry-all-errors "https://just.systems/install.sh" | bash -s -- --tag 1.43.0 --to "$HOME/.local/bin"
 
         # STIX Two (text + math), matching the `default-theme` font stacks.
         fonts="$HOME/.local/share/fonts"

@@ -43,6 +43,7 @@
 //                 (`<n> min`) beside the title on every entry card; the date
 //                 stays alone on the right edge.
 //   with-html-math   applied by the page shell.
+//   mermaid-block    renders every `mermaid` code block.
 //
 // `checklist`, `showybox`, `zebraw-init` and `zebraw-themes` are `@preview` packages
 // that `blog` wraps. Import them from their own package when you need them directly.
