@@ -52,7 +52,7 @@ for path in EVERY_PAGE:
     )
 has("posts/eins/index.html", 'href="../../fonts/probe.woff2?v=393e4605" crossorigin')
 has(
-    "css/style.css",
+    "assets/look.css",
     'src: url("../fonts/probe.woff2?v=393e4605") format("woff2");',
     "font-display: optional;",
     "font-display: fallback;",
@@ -62,13 +62,13 @@ has(
     "size-adjust: 101.5%;",
     '--serif: "Probe Serif", "Probe Fallback", "Libertinus Serif", ui-serif, serif;',
 )
-lacks("css/style.css", "font-display: swap;", '"STIX Two Text"')
+lacks("assets/look.css", "font-display: swap;", '"STIX Two Text"')
 if not (base / "fonts/probe.woff2").is_file():
     raise SystemExit("::error::tests/options: a path(...) font is not in the bundle")
 
 # vars, and a post theme that emits only what it changes
 has(
-    "css/style.css",
+    "assets/look.css",
     "--radius: 5pt;",
     "--accent: light-dark(oklch(50% 0.1 20deg), gold);",
 )
@@ -84,7 +84,7 @@ has("posts/eins/index.html", "--measure-ratio: 0.7;")
 
 # stylesheet modules, mode, breakpoint, section numbers
 has(
-    "css/style.css",
+    "assets/look.css",
     "@layer thyme.tokens, thyme.base, thyme.components, thyme.print;",
     "color-scheme: light;",
     ':root:where([data-theme="dark"])',
@@ -92,7 +92,7 @@ has(
     "--section-counter: upper-roman;",
 )
 lacks(
-    "css/style.css",
+    "assets/look.css",
     "@layer thyme.print {",
     "@media print",
     "__",
@@ -105,9 +105,9 @@ lacks("index.html", "prefers-color-scheme")
 has(
     "posts/eins/index.html",
     "<title>Eins | Probe</title>",
-    "<dt>erstellt</dt>",
+    "<dt>am</dt>",
+    "<dt>DOI</dt><dd>10.1/x</dd>",
     '<time datetime="2026-03-01">01.03.2026</time>',
-    "8 Min.",
     "@typst",
     "/start</a>",
     "Hinweis</div>",
@@ -116,7 +116,8 @@ has(
     'aria-label="Link zu diesem Abschnitt">¶',
     "neuer →",
 )
-has("posts/two/index.html", "<dt>created</dt>", ">02/04/2026</time>", "4 min")
+has("posts/two/index.html", ">02/04/2026</time>")
+lacks("posts/two/index.html", "<dt>created</dt>", "<dt>words</dt>")
 has("index.html", ">02.04.2026</time>", "4 Min.")
 has("atom.xml", "Satz.", "Beweis.", "Hinweis.")
 has("404.html", '<base href="/sub/">', "Diese Seite gibt es nicht.", 'name="robots"')
@@ -125,3 +126,23 @@ lacks("404.html", "canonical")
 # ?v= on the site's own stylesheet, and the back label of the tag archive
 has("index.html", 'href="site.css?v=')
 has("themen/typst/index.html", "/themen</a>")
+
+# a collection of the blog: route, index, no feed, its own props and class, the copy script
+has(
+    "n/notiz/index.html",
+    "<dt>Wörter</dt>",
+    'data-page="post" class="klein"',
+    "my copy script",
+)
+lacks(
+    "n/notiz/index.html",
+    "<dt>DOI</dt>",
+    "blog-post-nav",
+    "expressive-code .copy-button')",
+)
+has("n/index.html", "Notiz</a>", 'data-page="collection"')
+lacks("atom.xml", "Notiz")
+has("index.html", 'href="n/notiz/index.html"')
+lacks("index.html", "my copy script")
+if (base / "css").exists():
+    raise SystemExit("::error::tests/options: stylesheet-path was ignored")

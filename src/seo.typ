@@ -78,7 +78,7 @@
   if lbl-str in label-urls {
     label-urls.at(lbl-str)
   } else if site-url != none {
-    str(site-url).trim("/", at: end) + "/posts/" + lbl-str + "/"
+    str(site-url).trim("/", at: end) + "/" + lbl-str + "/"
   } else {
     "#"
   }
@@ -521,6 +521,55 @@
   _join-strs(out, sep: "\n")
 }
 
+/// Absolute URL of an image: a URL as it is, `/x.png` from the site root, anything else next to
+/// the page.
+/// -> str | none
+#let resolve-image-url(image, site-url, doc-path) = {
+  let src = image.src
+  if src.contains("://") {
+    src
+  } else if site-url == none {
+    none
+  } else if src.starts-with("/") {
+    str(site-url).trim("/", at: end) + src
+  } else {
+    let dir = if doc-path == none { "" } else { str(doc-path).trim("/").split("/").slice(0, -1).join("/", default: "") }
+    str(site-url).trim("/", at: end) + "/" + if dir != "" { dir + "/" } + src
+  }
+}
+
+/// Structured data (schema.org) of a page: a `BlogPosting`, a `WebPage` or a `WebSite`.
+/// `setting` is `false`, `true`, or a function `(page, default) => dictionary | none`.
+/// -> dictionary | none
+#let json-ld-data(page, setting) = {
+  if setting == false or setting == none { return none }
+  let base = (
+    "@context": "https://schema.org",
+    "@type": if page.kind == "home" { "WebSite" } else if page.kind == "post" { "BlogPosting" } else { "WebPage" },
+  )
+  let fields = (
+    (if page.kind == "post" { "headline" } else { "name" }, page.title),
+    ("url", page.url),
+    ("description", page.description),
+    ("inLanguage", page.lang),
+    ("datePublished", format-date(page.created)),
+    ("dateModified", format-date(page.modified)),
+    ("image", page.image),
+    ("keywords", if page.tags.len() > 0 { page.tags }),
+    ("author", if page.author != none { ("@type": "Person", name: page.author) }),
+    (
+      "isPartOf",
+      if page.kind != "home" and page.site-title != none and page.site-url != none {
+        ("@type": "WebSite", name: page.site-title, url: canonical-page-url(page.site-url, "index.html"))
+      },
+    ),
+  )
+  for (k, v) in fields {
+    if v != none { base.insert(k, v) }
+  }
+  if type(setting) == function { setting(page, base) } else { base }
+}
+
 /// Emit opt-in OpenGraph (`og:*`, `article:*`) and Google Scholar Highwire Press
 /// (`citation_*`) `<meta>` tags inside `<head>`.
 /// -> content
@@ -538,6 +587,9 @@
   lang: "en",
   open-graph: false,
   scholar-meta: false,
+  image: none,
+  image-alt: none,
+  twitter: none,
 ) = {
   let title-str = _plain-or-none(title, lang: lang)
   let site-str = _plain-or-none(site-title, lang: lang)
@@ -563,6 +615,12 @@
     if site-str != none {
       html.elem("meta", attrs: (property: "og:site_name", content: site-str))
     }
+    if image != none {
+      html.elem("meta", attrs: (property: "og:image", content: image))
+      if image-alt not in (none, "") {
+        html.elem("meta", attrs: (property: "og:image:alt", content: image-alt))
+      }
+    }
     if is-article {
       if created-iso != none {
         html.elem("meta", attrs: (
@@ -586,6 +644,18 @@
         html.elem("meta", attrs: (property: "article:tag", content: str(t)))
       }
     }
+  }
+
+  if twitter != none {
+    let card = twitter.at("card", default: if image != none { "summary_large_image" } else { "summary" })
+    html.meta(name: "twitter:card", content: card)
+    for k in ("site", "creator") {
+      if k in twitter { html.meta(name: "twitter:" + k, content: twitter.at(k)) }
+    }
+    if title-str != none { html.meta(name: "twitter:title", content: title-str) }
+    if desc-str != none { html.meta(name: "twitter:description", content: desc-str) }
+    if image != none { html.meta(name: "twitter:image", content: image) }
+    if image-alt not in (none, "") { html.meta(name: "twitter:image:alt", content: image-alt) }
   }
 
   if scholar-meta and is-article {
@@ -761,6 +831,9 @@
   /// Page/post records returned by `query-pages()`.
   /// -> array
   posts: (),
+  /// Last part of the feed's tag URI.
+  /// -> str
+  id: "feed",
 ) = {
   let clean-url = str(site-url).trim("/", at: end)
   let authority = url-authority(clean-url)
@@ -832,7 +905,7 @@
     subtitle: _plain-or-none(site-subtitle),
     link: clean-url + "/",
     self-link: clean-url + "/" + str(atom-path).trim("/", at: start),
-    id: atom.tag-uri(authority, epoch, "feed"),
+    id: atom.tag-uri(authority, epoch, id),
     updated: if entries.len() > 0 { auto } else { epoch },
     authors: feed-authors,
     entries: entries,

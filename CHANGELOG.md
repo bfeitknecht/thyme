@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+The core owns the mechanism; `blog` is a dictionary of defaults and a shell. The HTML of a
+blog looks the same as in 0.3.0.
+
+### Changed (breaking)
+
+- **The core no longer depends on `blog`.** A plain core site has no `theme-color` unless it
+  sets `theme-color:`.
+- **A misspelled option is an error.** The core took any named argument and ignored it.
+- The hooks `_shell-fn`, `_mount-card-fn`, `_default-route-fn`, `_extra-docs-fn` and the
+  others are gone; use `preset(...)`.
+- `posts(show-summary:)` defaults to `auto` (`entries: (summary: ...)`), and `tag-cloud` has
+  no `tags-dir` (it reads the site's).
+- A plain page of a blog (`webpage`, or a mounted file) goes through the preset's shell, so
+  Mermaid, checklists and the copy button work there too.
+- `core.typ` is split into `config`, `shell`, `pages`, `listing` and `core`.
+
+### Added
+
+- **Presets.** `preset(...)` describes a design for `site(preset: ...)`; `blog.blog-preset`
+  is one. The module `kit` has what a preset or a slot needs.
+- **Collections as data.** `collections: (notes: (index: true, feed: (atom: ...)))`: route,
+  cards, index page, feed, tags and older/newer links per collection. `post(collection: ...)`.
+- **Slots.** `top-bar`, `article-header`, `entry-card`, `footer` and `not-found` are
+  replaceable functions `(data, default) => content`.
+- **In the core:** `nav`, `footer`, `pages`, tag archives, `posts`, `tag-cloud`, `post-nav`.
+- `<body data-page>`, and `class:` on `site`, `post`, `webpage` and `pages`.
+- `props`: which rows the head of a post has, their order and labels, and rows of your own.
+- `entries`: heading level, date format, tags and image of entry cards.
+- `scripts:`, and a script of your own in place of the copy button's (`copy-button: "..."`).
+- `image`, Twitter cards and JSON-LD, with a hook; `image` on `post` and `webpage`.
+- `stylesheet-path`.
+
 ## [0.3.0] - 2026-12-01
 
 The defaults look the same: every element of five sites has the same computed style and

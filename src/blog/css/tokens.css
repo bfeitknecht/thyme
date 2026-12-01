@@ -72,6 +72,7 @@
   --h4-margin: calc(var(--space) * 1.35) 0 calc(var(--space) * 0.45) 0;
   --entry-title-size: var(--step-0);
   --entry-summary-size: 0.96rem;
+  --entry-image-ratio: 16 / 9;
   --props-label-width: 6.5rem;
   --section-rule: 1px solid var(--line);
   --section-counter: __SECTION_COUNTER__;
