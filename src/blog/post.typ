@@ -336,6 +336,7 @@
     wpm: wpm,
     draft: draft,
     unlisted: unlisted,
+    kind: "post",
     body: body,
   )
 

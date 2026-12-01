@@ -230,6 +230,12 @@ tbody tr:last-child td {
   overflow-wrap: normal;
 }
 
+/* Typst writes the size of a frame inline (see `.blog-diagram svg`). The selector is that of
+   its frames only, so an svg of yours keeps the size you give it. */
+figure svg[style^="overflow: visible; width:"] {
+  height: auto !important;
+}
+
 figure svg,
 img {
   max-width: 100%;

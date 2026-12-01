@@ -425,6 +425,25 @@
       site-typ-path: site-typ-path,
       default-route-fn: default-route,
     ))
+    for m in all-mounts {
+      let name = m.meta.at("collection", default: none)
+      // Without this, a misspelled name drops the post from every list and feed.
+      if m.meta.at("kind", default: "page") == "post" and collections.len() > 0 and name not in collections {
+        panic(
+          "the post `"
+            + m.slug
+            + "` is in the collection `"
+            + str(name)
+            + "`, which the site does not have; it has "
+            + collections.keys().join(", "),
+        )
+      }
+      if str(m.label) in collections and collections.at(str(m.label)).index {
+        panic(
+          "the label <" + str(m.label) + "> is that of the index of the collection; give the page another one",
+        )
+      }
+    }
     let all-raw-files = (
       pre-raw-els.map(el => (val: el.value, lbl: el.at("label", default: none))) + body-raw-files
     )
@@ -545,7 +564,10 @@
               noindex: true,
               kind: "not-found",
               main-class: if preset == none { "notfound" } else { none },
-              if type(not-found-page) == content { not-found-page } else {
+              if type(not-found-page) == content {
+                show: with-html-headings.with(shift: 0)
+                not-found-page
+              } else {
                 use-slot("not-found", data, data => {
                   html.h1(data.title)
                   html.p(class: "lede", data.message)

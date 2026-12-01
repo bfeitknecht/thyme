@@ -201,6 +201,8 @@
   draft: false,
   unlisted: false,
   wrapped: true,
+  /// `"post"` or `"page"`.
+  kind: "page",
   body: none,
 ) = {
   let img = normalize-image(image)
@@ -222,7 +224,10 @@
     langs: langs,
     primary-lang: langs.first(),
     image: img.image,
-    assets: normalize-assets(assets) + img.assets + if wrapped { extract-page-assets(body) } else { () },
+    assets: {
+      let own = normalize-assets(assets) + if wrapped { extract-page-assets(body) } else { () }
+      own + img.assets.filter(a => own.all(o => o.path != a.path))
+    },
     slug: slug,
     base-words: count-words(body),
     wpm: wpm,
@@ -230,6 +235,7 @@
     draft: draft,
     unlisted: unlisted,
     is-wrapped-page: wrapped,
+    kind: kind,
   )
 }
 

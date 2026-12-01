@@ -10,7 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A diagram wider than the column keeps its proportions. Typst writes the height of the svg
-  inline, so `height: auto` did not apply and left blank bands above and below.
+  inline, so `height: auto` did not apply and left blank bands above and below. The same for a `figure` with an
+  `html.frame`.
+- A post in a collection that the site does not have is an error. It fell out of every list
+  and feed. So is a page with the label of a collection's index.
+- The names of environments ("Theorem", "Note") switch on a page in several languages, as its
+  other labels do.
+- A tag without a Latin letter or digit has an archive. It stopped the build.
+- `not-found-page: [= Title]` has an `<h1>`; it was an `<h2>`.
+- `base-stylesheet` without `"fonts"` does not preload fonts, and takes a single name.
+- An `image` that is also in `assets` does not stop the build.
 
 ## [0.4.0] - 2026-12-01
 

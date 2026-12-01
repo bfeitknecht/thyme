@@ -403,6 +403,7 @@
   } else if which == false or which == none {
     ()
   } else {
+    let which = if type(which) == str { (which,) } else { which }
     for m in which {
       if m not in stylesheet-modules {
         panic("unknown stylesheet module `" + m + "`; the modules are " + stylesheet-modules.join(", "))
