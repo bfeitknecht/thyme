@@ -4,7 +4,7 @@
 #import "@preview/cheq:0.4.0": checklist
 #import "@preview/zebraw:0.6.3": zebraw-init
 #import "components.typ": mermaid-block
-#import "../core.typ": render-core-shell
+#import "../shell.typ": render-core-shell
 #import "../paths.typ": with-smart-refs
 #import "theme.typ": stylesheet-css, stylesheet-href, theme-default
 

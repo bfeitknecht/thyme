@@ -6,10 +6,9 @@
 // plaintext sources, content-hashed `css/style.css`, `sitemap.xml`,
 // `rss.xml`, and `atom.xml`.
 
-#import "../core.typ": (
-  backlinks as render-backlinks, extract-first-h1, query-pages, render-top-bar, resolve-core-mount, site as core-site,
-  site-config,
-)
+#import "../config.typ": site-config
+#import "../core.typ": site as core-site
+#import "../pages.typ": backlinks as render-backlinks, extract-first-h1, query-pages, resolve-core-mount
 #import "../labels.typ": ui-date, ui-label, ui-label-all, ui-symbol, ui-wpm
 #import "../i18n.typ": resolve-page-langs
 #import "../paths.typ": (
