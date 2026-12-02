@@ -96,3 +96,15 @@ data = json.loads(found.group(1))
 if data["name"] != 'Note "A" </script>' or data["probe"] != "page":
     fail(f"structured data is {data}")
 has("about/index.html", 'class="k-page about-page"')
+
+# the sitemap has collection indexes and every page, but no 404 and no tag archives
+locs = re.findall(r"<loc>([^<]*)</loc>", (base / "sitemap.xml").read_text())
+for want in (
+    "https://plain.example.org/notes/",
+    "https://plain.example.org/work/tool/",
+):
+    if want not in locs:
+        fail(f"{want} is not in sitemap.xml")
+for unwanted in ("404", "/tags/"):
+    if any(unwanted in loc for loc in locs):
+        fail(f"{unwanted} is in sitemap.xml: {locs}")
