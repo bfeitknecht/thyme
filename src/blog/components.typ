@@ -7,10 +7,20 @@
 #import "@preview/tablem:0.3.0": tablem as _tablem, three-line-table as _three-line-table
 #import "@preview/zebraw:0.6.3": zebraw as _zebraw, zebraw-init, zebraw-themes
 #import "@preview/merman:0.6.0": mermaid as _mermaid
-#import "../labels.typ": ui-label, ui-string, ui-symbol
-#import "../paths.typ": find-doc-containing, heading-anchor-id, resolve-abs-length
+#import "../labels.typ": ui-label, ui-label-all, ui-string, ui-symbol
+#import "../paths.typ": doc-page-meta, find-doc-containing, heading-anchor-id, resolve-abs-length
 #import "../text.typ": to-plain-text, word-hint
 #import "theme.typ": active-theme
+
+// The name of an environment, in every language of the page. In a `#tr` branch of another
+// language than the first, only that language: the branch is switched as a whole. Needs
+// `context`.
+#let _env-label(key) = {
+  let doc = if target() == "html" { find-doc-containing(here()) }
+  let meta = if doc != none { doc-page-meta(doc) }
+  let langs = if meta == none { () } else { meta.at("langs", default: ()) }
+  if langs.len() > 1 and text.lang == langs.first() { ui-label-all(key, langs) } else { ui-label(key) }
+}
 
 /// Markdown-like pipe table (`@preview/tablem:0.3.0`).
 /// -> function
@@ -175,11 +185,12 @@
   ))<thyme-feed-meta>]
   context {
     let t = active-theme()
-    let kind = if label-key != none { ui-label(label-key) } else { kind }
+    let plain = if label-key != none { ui-label(label-key) } else { kind }
+    let kind = if label-key != none { _env-label(label-key) } else { kind }
     let has-title = (
       clean-title != none and to-plain-text(clean-title).trim().len() > 0
     )
-    word-hint(kind, clean-title, ..parts)
+    word-hint(plain, clean-title, ..parts)
 
     if target() == "html" {
       html.elem(
@@ -381,8 +392,8 @@
   ))<thyme-feed-meta>]
   context {
     let t = active-theme()
-    let title = if title == auto { ui-label("proof") } else { title }
-    word-hint(title, body)
+    word-hint(if title == auto { ui-label("proof") } else { title }, body)
+    let title = if title == auto { _env-label("proof") } else { title }
     if target() == "html" {
       html.div(class: "blog-proof", {
         html.div(class: "blog-proof-head", title + [.])
@@ -442,8 +453,8 @@
   ))<thyme-feed-meta>]
   context {
     let t = active-theme()
-    let heading-text = if title == auto { ui-label(key) } else { title }
-    word-hint(heading-text, body)
+    word-hint(if title == auto { ui-label(key) } else { title }, body)
+    let heading-text = if title == auto { _env-label(key) } else { title }
 
     if target() == "html" {
       html.elem(

@@ -4,7 +4,7 @@
 // cross-bundle `@label` routing.
 
 #import "labels.typ": ui-string, ui-symbol
-#import "text.typ": to-plain-text
+#import "text.typ": short-hash, to-plain-text
 
 /// Safely resolve a `length` or `relative` length to an absolute `length`.
 /// -> length
@@ -35,6 +35,14 @@
   input,
 ) = {
   lower(to-plain-text(input)).replace(regex("[^a-z0-9]+"), "-").trim("-")
+}
+
+/// The slug of a tag. One with no Latin letter or digit has no slug of its own, so it gets a
+/// hash.
+/// -> str
+#let tag-slug(tag) = {
+  let s = slugify(tag)
+  if s != "" { s } else { short-hash(to-plain-text(tag)) }
 }
 
 /// Humanize a kebab-case slug or label name for fallback link display.
