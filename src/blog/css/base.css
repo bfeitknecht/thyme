@@ -166,7 +166,7 @@ code, pre, kbd, samp {
   white-space: nowrap;
 }
 
-:where(:not(pre):not(a)) > code {
+:where(:not(pre):not(a):not(a > .code-scroll)) > code {
   font-size: var(--code-size);
   padding: var(--code-padding);
   border-radius: var(--radius);
@@ -174,7 +174,8 @@ code, pre, kbd, samp {
   border: var(--code-border);
 }
 
-a > code {
+a > code,
+a > .code-scroll > code {
   font-size: 0.86em;
 }
 
@@ -228,6 +229,12 @@ tbody tr:last-child td {
 :is(th, td) code {
   white-space: nowrap;
   overflow-wrap: normal;
+}
+
+/* Typst writes the size of a frame inline (see `.blog-diagram svg`). The selector is that of
+   its frames only, so an svg of yours keeps the size you give it. */
+figure svg[style^="overflow: visible; width:"] {
+  height: auto !important;
 }
 
 figure svg,

@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.4.0": *
+#import "@preview/thyme:0.4.1": *
 #show: webpage.with(
   title: [Note "A" </script>],
   collection: "notes",

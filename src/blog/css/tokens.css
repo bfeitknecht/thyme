@@ -94,6 +94,7 @@
   --sidenote-space: calc(var(--space) * 1.05);
   --wide-width: calc(100% + var(--sidenote-gap) + var(--sidenote-width));
   --scroll-fade: 3rem;
+  --code-scroll-fade: 1.5rem;
 
   /* Rules and corners */
   --rule-hair: 0.75px;

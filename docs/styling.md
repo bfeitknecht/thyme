@@ -152,6 +152,7 @@ of their own: `--flow-space` (paragraphs), `--quote-space`, `--callout-space`,
 | `--sidenote-size`, `--sidenote-leading`, `--sidenote-space` | `0.88rem`, `1.46`, 1.05 × `--space` | sidenotes |
 | `--sidenote-offset`, `--wide-width` | from the above | where notes hang, how wide `wide` is |
 | `--page-padding-narrow`, `--measure-narrow` | `2rem 1.25rem 3.5rem`, `44rem` | the same below the breakpoint |
+| `--code-scroll-fade` | `1.5rem` | the same for long inline code on a narrow screen |
 | `--scroll-fade` | `3rem` | how far a wide table fades out at the edge where more of it is |
 
 Set `--measure-ratio`, not `--measure`: CSS cannot divide two percentages, so the

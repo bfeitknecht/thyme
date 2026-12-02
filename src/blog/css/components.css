@@ -57,7 +57,8 @@ main.home > h1 {
   letter-spacing: var(--title-tracking);
 }
 
-main > h1 > code {
+main > h1 > code,
+main > h1 > .code-scroll > code {
   font-size: inherit;
   font-weight: inherit;
   background: transparent;
@@ -67,7 +68,8 @@ main > h1 > code {
 }
 
 /* Uniform hover underline across mixed `<code>` + prose titles */
-.entry-head h3 a > code {
+.entry-head h3 a > code,
+.entry-head h3 a > .code-scroll > code {
   background: transparent;
   border: none;
   padding: 0;
@@ -754,9 +756,11 @@ pre code span[style*="color"] {
   text-align: center;
 }
 
+/* Typst writes the width and the height of the svg inline. `max-width` narrows a wide one,
+   and without `!important` the inline height would stay: blank bands above and below. */
 .blog-diagram svg {
   max-width: 100%;
-  height: auto;
+  height: auto !important;
 }
 
 .blog-diagram:not([data-invert="false"]) svg {
@@ -936,6 +940,29 @@ nav.blog-post-nav .post-nav-label {
 .thyme-unresolved-ref,
 .blog-unresolved-ref {
   border-bottom: var(--rule-width) dashed var(--muted);
+}
+
+/* Long inline code scrolls in its line instead of widening the page. The box has the height of
+   the line, so `bottom` keeps the code on the baseline. It fades out at the edge where more of
+   it is, like a wide table. */
+@media only screen and (width <= __BREAKPOINT__) {
+  :is(p, li, dd, blockquote, .sidenote, .marginnote, .blog-callout, .blog-proof, .blog-sbox-part) .code-scroll:not(td *, th *) {
+    --fade: var(--code-scroll-fade);
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    vertical-align: bottom;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: thyme-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
 }
 
 /* Responsive collapse */

@@ -85,8 +85,9 @@ check:
     python3 tests/preset.py "$tmp_check.preset"
     # A misspelled option is an error, in the core and in the preset.
     for bad in 'site.with(titel: "x")' 'blog.site.with(titel: "x")' 'blog.site.with(theme: (papper: red))' \
-        'site.with(slots: (header: 1))' 'site.with(labels: (autor: "x"))' 'site.with(collections: (a: (path: "x")))'; do
-        printf '#import "@preview/thyme:%s": *\n#show: %s\n= Bad\n' "$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml", "rb"))["package"]["version"])')" "$bad" > "$tmp_check/bad.typ"
+        'site.with(slots: (header: 1))' 'site.with(labels: (autor: "x"))' 'site.with(collections: (a: (path: "x")))' \
+        'blog.site\n#blog.post(blog.post(title: "x", collection: "nope")[x]) <x>'; do
+        printf '#import "@preview/thyme:%s": *\n#show: %b\n= Bad\n' "$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml", "rb"))["package"]["version"])')" "$bad" > "$tmp_check/bad.typ"
         if typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle "$tmp_check/bad.typ" "$tmp_check.bad" 2>/dev/null; then
             echo "::error::$bad compiled; a misspelled option must fail"
             exit 1
