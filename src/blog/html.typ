@@ -32,6 +32,11 @@
   }
 }
 
+// Inline code too long for a phone, in a box that scrolls there. CSS cannot ask whether a chip
+// is too wide, and every chip in a box of its own would change how lines break around it.
+// 28 characters fit the column of a 320px screen.
+#let long-code(it) = if it.text.clusters().len() > 28 { html.span(class: "code-scroll", it) } else { it }
+
 /// HTML5 document shell for `blog` pages and posts. Takes the arguments of `render-core-shell`.
 #let render-html-shell(
   theme-config: theme-default,
@@ -81,6 +86,7 @@
       show: zebraw-init
       show raw.where(lang: "mermaid"): mermaid-block
       show: checklist
+      show raw.where(block: false): long-code
       show: with-smart-refs.with(
         ink: theme-config.text-light,
         muted: theme-config.muted-light,

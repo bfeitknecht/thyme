@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.4.0": *
+#import "@preview/thyme:0.4.1": *
 #import blog: *
 
 #show: post.with(
@@ -10,4 +10,4 @@
   tags: ("typst",),
 )
 
-Four words are here.
+Four words are here. `typst compile --features html,bundle site.typ` and `short`.
