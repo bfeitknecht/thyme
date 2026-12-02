@@ -118,7 +118,7 @@ has(
 )
 has("posts/two/index.html", ">02/04/2026</time>")
 lacks("posts/two/index.html", "<dt>created</dt>", "<dt>words</dt>")
-has("index.html", ">02.04.2026</time>", "4 Min.")
+has("index.html", ">02.04.2026</time>", "13 Min.")
 has("atom.xml", "Satz.", "Beweis.", "Hinweis.")
 has("404.html", '<base href="/sub/">', "<h1>Weg</h1>", 'name="robots"')
 lacks("404.html", "canonical")
@@ -161,3 +161,11 @@ has(
 tag_dirs = [p.name for p in (base / "themen").iterdir() if p.is_dir()]
 if sorted(tag_dirs) == ["typst"] or "" in tag_dirs or len(tag_dirs) != 2:
     raise SystemExit(f"::error::tests/options: tag archives are {tag_dirs}")
+
+# long inline code scrolls in its line on a narrow screen; short code is left alone
+has(
+    "posts/two/index.html",
+    '<span class="code-scroll"><code>typst compile --features html,bundle site.typ</code></span>',
+    " and <code>short</code>.",
+)
+has("assets/look.css", ".code-scroll:not(td *, th *)")

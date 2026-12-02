@@ -166,7 +166,7 @@ code, pre, kbd, samp {
   white-space: nowrap;
 }
 
-:where(:not(pre):not(a)) > code {
+:where(:not(pre):not(a):not(a > .code-scroll)) > code {
   font-size: var(--code-size);
   padding: var(--code-padding);
   border-radius: var(--radius);
@@ -174,7 +174,8 @@ code, pre, kbd, samp {
   border: var(--code-border);
 }
 
-a > code {
+a > code,
+a > .code-scroll > code {
   font-size: 0.86em;
 }
 
