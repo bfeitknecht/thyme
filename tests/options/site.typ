@@ -1,6 +1,6 @@
 // Every option that the template and the examples leave at its default. `just check`
 // builds this site and asserts what each option did.
-#import "@preview/thyme:0.4.1": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: site.with(

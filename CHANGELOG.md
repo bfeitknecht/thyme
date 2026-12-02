@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-02
+
 ### Fixed
 
 - `sitemap.xml` lists the index pages of collections and mounted files without `webpage`.
