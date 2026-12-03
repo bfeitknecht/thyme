@@ -4,6 +4,7 @@
 #import "@preview/marge:0.1.0": container as marge-container, sidenote as marge-sidenote
 #import "../labels.typ": ui-string, ui-symbol
 #import "../text.typ": word-hint
+#import "../tree.typ": any-content
 #import "theme.typ": active-theme
 #import "../fonts.typ": paged-fonts
 
@@ -15,26 +16,9 @@
   blog-html-id-counter.update(0)
 }
 
-// Detect internal sidenote reference/backlink metadata inside `link.body` so outer
-// `show link: underline(...)` rules do not draw a second underline at the prose baseline.
-#let is-sidenote-link(node) = {
-  if node == none {
-    return false
-  }
-  if node.func() == metadata and node.value == "thyme-sn-link" {
-    return true
-  }
-  if node.has("children") {
-    return node.children.any(is-sidenote-link)
-  }
-  if node.has("body") {
-    return is-sidenote-link(node.body)
-  }
-  if node.has("child") {
-    return is-sidenote-link(node.child)
-  }
-  false
-}
+// Whether `node` is the number of a sidenote (it carries a marker), so that a show rule for
+// links can leave it without a second underline.
+#let is-sidenote-link(node) = any-content(node, n => n.func() == metadata and n.value == "thyme-sn-link")
 
 #let format-paged-note(num-content, source-loc, theme-config, body) = {
   set text(
@@ -100,38 +84,25 @@
   context {
     word-hint(body)
     if target() == "html" {
-      let id-num = blog-html-id-counter.get().first()
-      let clean-body = {
+      let n = str(blog-html-id-counter.get().first())
+      let id = if numbered { "sn-" } else { "mn-" } + n
+      // A numbered note shows its number in the text, a margin note a symbol to tap.
+      html.label(
+        // `for` is a keyword in Typst.
+        ..("for": id),
+        class: if numbered { ("margin-toggle", "sidenote-number") } else { "margin-toggle" },
+        if numbered { [] } else { ui-symbol("note") },
+      )
+      html.elem("input", attrs: (
+        type: "checkbox",
+        id: id,
+        class: "margin-toggle",
+        "aria-label": ui-string(if numbered { "aria-sidenote" } else { "aria-marginnote" }) + " " + n,
+      ))
+      html.span(class: if numbered { "sidenote" } else { "marginnote" }, {
         show par: it => it.body + html.br()
         body
-      }
-      if numbered {
-        let id = "sn-" + str(id-num)
-        html.label(..("for": id), class: ("margin-toggle", "sidenote-number"))[]
-        html.elem(
-          "input",
-          attrs: (
-            type: "checkbox",
-            id: id,
-            class: "margin-toggle",
-            "aria-label": ui-string("aria-sidenote") + " " + str(id-num),
-          ),
-        )
-        html.span(class: "sidenote", clean-body)
-      } else {
-        let id = "mn-" + str(id-num)
-        html.label(..("for": id), class: "margin-toggle", ui-symbol("note"))
-        html.elem(
-          "input",
-          attrs: (
-            type: "checkbox",
-            id: id,
-            class: "margin-toggle",
-            "aria-label": ui-string("aria-marginnote") + " " + str(id-num),
-          ),
-        )
-        html.span(class: "marginnote", clean-body)
-      }
+      })
     } else {
       let t = active-theme()
       show link: it => {
