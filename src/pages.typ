@@ -1,7 +1,7 @@
 // Pages of a bundle: `mount`, `file`, `webpage`, their metadata, the queries over them and
 // the backlinks between them.
 
-#import "config.typ": collections-with, config, paged-style, site-config
+#import "config.typ": collections-with, config, inherit, paged-style, site-config
 #import "i18n.typ": assert-complete-translations, resolve-page-langs
 #import "labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-wpm
 #import "paths.typ": (
@@ -652,42 +652,24 @@
   [#metadata(meta-payload)<thyme-page-meta>]
 
   context {
-    let found = query(<site-config>)
-    let site-config = if found.len() > 0 { found.first().value } else { none }
+    let cfg = site-config()
+    let cfg = if cfg == none { (:) } else { cfg }
     let enc-doc = find-doc-containing(here())
     let doc-path = if enc-doc != none { enc-doc.path } else { none }
-    let eff-langs = resolve-page-langs(
+    let langs = resolve-page-langs(
       lang,
-      default-lang: if site-config != none { site-config.lang } else { "en" },
+      default-lang: cfg.at("lang", default: "en"),
       scan-nodes: (resolved-title, description, body),
       queried-codes: query-doc-tr-codes(enc-doc),
     )
-    let eff-permalinks = if heading-permalinks != auto {
-      heading-permalinks == true
-    } else if site-config != none {
-      site-config.at("heading-permalinks", default: false)
-    } else {
-      false
-    }
-    let eff-backlinks = if backlinks != auto {
-      backlinks == true
-    } else if site-config != none {
-      site-config.at("backlinks", default: false)
-    } else {
-      false
-    }
-    let eff-nav = if post-nav != auto { post-nav } else { config("post-nav", default: false) }
-    let eff-og = if open-graph != auto {
-      open-graph == true
-    } else if site-config != none {
-      site-config.at("open-graph", default: false)
-    } else {
-      false
-    }
+    let heading-permalinks = inherit(heading-permalinks, "heading-permalinks", default: false)
+    let backlinks = inherit(backlinks, "backlinks", default: false)
+    let post-nav = inherit(post-nav, "post-nav", default: false)
+    let open-graph = inherit(open-graph, "open-graph", default: false)
 
     if target() == "html" {
       let home-docs = query(<site>)
-      let home-text = if home-text == auto { ui-label("home", lang: eff-langs.first()) } else { home-text }
+      let home-text = if home-text == auto { ui-label("home", lang: langs.first()) } else { home-text }
       let back-node = if home-text != none {
         if home-docs.len() > 0 {
           link(home-docs.first().location(), home-text)
@@ -697,67 +679,57 @@
       } else {
         none
       }
-      let src-label = if site-config != none { site-config.source-label } else {
-        none
-      }
+      let src-label = cfg.at("source-label", default: none)
       let src-href = if src-label != none {
         lookup-source-href(doc-path)
       } else { none }
-      let sheet-paths = if site-config != none {
-        site-config.at("stylesheet-paths", default: ())
-      } else { () }
-      let shell = if site-config == none { auto } else { site-config.at("shell", default: auto) }
+      let sheet-paths = cfg.at("stylesheet-paths", default: ())
+      let shell = cfg.at("shell", default: auto)
       let shell = if shell == auto { render-core-shell } else { shell }
 
       shell(
         title: resolved-title,
-        site-title: if site-config != none { site-config.title } else { none },
+        site-title: cfg.at("title", default: none),
         description: description,
-        author: if author != none { author } else if site-config != none {
-          site-config.author
-        } else { none },
-        site-url: if site-config != none { site-config.url } else { none },
+        author: if author != none { author } else { cfg.at("author", default: none) },
+        site-url: cfg.at("url", default: none),
         doc-path: doc-path,
-        langs: eff-langs,
+        langs: langs,
         alternates: alternates,
         stylesheet-paths: sheet-paths,
-        favicon-href: if site-config != none {
-          site-config.at("favicon-href", default: none)
-        } else { none },
-        favicon-type: if site-config != none {
-          site-config.at("favicon-type", default: none)
-        } else { none },
+        favicon-href: cfg.at("favicon-href", default: none),
+        favicon-type: cfg.at("favicon-type", default: none),
         source-href: src-href,
         source-label: src-label,
         back-content: back-node,
         created: created,
         modified: modified,
         tags: tags,
-        open-graph: eff-og,
+        open-graph: open-graph,
         wrap-main: wrap-main,
         extra-head: head,
         image: meta-payload.image,
         json-ld: json-ld,
         page-class: class,
         {
-          show: with-html-headings.with(shift: 0, permalinks: eff-permalinks)
-          set text(lang: eff-langs.first())
+          show: with-html-headings.with(shift: 0, permalinks: heading-permalinks)
+          set text(lang: langs.first())
           [#metadata(none)<thyme-body-start>]
           body
           [#metadata(none)<thyme-body-end>]
-          if eff-backlinks {
+          if backlinks {
             _backlinks()
           }
-          if eff-nav { _post-nav() }
+          if post-nav { _post-nav() }
         },
       )
     } else {
-      set text(lang: eff-langs.first())
+      set text(lang: langs.first())
       show: with-smart-refs
       [#metadata(none)<thyme-body-start>]
       body
       [#metadata(none)<thyme-body-end>]
-      if eff-backlinks {
+      if backlinks {
         _backlinks()
       }
     }
