@@ -1,5 +1,5 @@
 // The HTML document of the `blog` preset: the core's shell with the show rules of the preset
-// and the copy-button script.
+// and the copy script.
 
 #import "@preview/cheq:0.4.0": checklist
 #import "@preview/zebraw:0.6.3": zebraw-init
@@ -8,7 +8,7 @@
 #import "../shell.typ": render-core-shell
 #import "theme.typ": stylesheet-css, stylesheet-href, theme-color-of, theme-default
 
-/// Minimal event-delegated copy-button handler for `zebraw` code listings.
+/// Minimal event-delegated copy handler for `zebraw` code listings.
 #let clipboard-script = "document.addEventListener('click', (ev) => {
   const btn = ev.target.closest('.expressive-code .copy-button');
   if (!btn) return;
@@ -43,7 +43,7 @@
   /// CSS of a post whose theme differs from the site's.
   theme-override-css: none,
   stylesheet-paths: auto,
-  copy-button: auto,
+  copy: auto,
   doc-path: none,
   extra-head: none,
   ..args,
@@ -61,19 +61,19 @@
     ..if not in-bundle { (stylesheet-css(theme: theme-config),) } else { () },
     ..if theme-override-css != none { (theme-override-css,) } else { () },
   )
-  let script = if type(copy-button) == str { copy-button } else { clipboard-script }
-  let emit-script = if copy-button == auto or type(copy-button) == str {
+  let script = if type(copy) == str { copy } else { clipboard-script }
+  let emit-script = if copy == auto or type(copy) == str {
     doc-has-code(find-doc-containing(here()))
   } else {
-    copy-button == true
+    copy == true
   }
 
   counter("zebraw-html-styles").update(1)
   counter("zebraw-html-clipboard").update(1)
 
   render-core-shell(
-    theme-color: theme-color-of(theme-config),
-    include-core-topbar-css: false,
+    tint: theme-color-of(theme-config),
+    topbar: false,
     ..args,
     doc-path: doc-path,
     stylesheet-paths: eff-sheets,

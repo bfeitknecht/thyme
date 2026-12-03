@@ -5,7 +5,7 @@
   title: [Two],
   lang: "en",
   created: datetime(year: 2026, month: 4, day: 2),
-  date-format: "[day]/[month]/[year]",
+  dates: "[day]/[month]/[year]",
   wpm: 1,
   authors: ("Ada Lovelace", "Grace Hopper"),
   props: ("authors", "created"),

@@ -36,46 +36,36 @@
   theme: (:),
   /// Parts of thyme's stylesheet (`docs/styling.md`), or `true` / `false` for all or none.
   /// -> bool | array
-  base-stylesheet: true,
-  /// Where the stylesheet goes in the bundle.
-  /// -> str
-  stylesheet-path: stylesheet-asset-path,
-  /// Output directory of posts.
-  /// -> str
-  posts-dir: "posts",
-  /// `auto`, `true` or `false` for the copy-button script, or a script in its place.
+  stylesheet: true,
+  /// `auto`, `true` or `false` for the copy script, or a script in its place.
   /// -> auto | bool | str | path
-  copy-button: auto,
+  copy: auto,
 ) = {
   let t = resolve-theme(theme)
-  let css = stylesheet-css(theme: t, modules: base-stylesheet, sheet: stylesheet-path)
+  let css = stylesheet-css(theme: t, modules: stylesheet)
   // No rules for the fonts, no files and no preloads either.
-  let with-fonts = base-stylesheet == true or (type(base-stylesheet) in (array, str) and "fonts" in base-stylesheet)
-  let script = if type(copy-button) == path { read(copy-button) } else { copy-button }
+  let fonts = stylesheet == true or (type(stylesheet) in (array, str) and "fonts" in stylesheet)
+  let script = if type(copy) == path { read(copy) } else { copy }
   preset(
     title: [Blog],
-    shell: (..args, body) => render-html-shell(theme-config: t, copy-button: script, ..args, body),
-    collections: (posts: (dir: posts-dir)),
-    stylesheets: if base-stylesheet in (false, none, ()) { () } else {
-      ((path: stylesheet-path, href: stylesheet-path + "?v=" + short-hash(css), data: css, label: <stylesheet>),)
+    shell: (..args, body) => render-html-shell(theme-config: t, copy: script, ..args, body),
+    collections: (posts: (:)),
+    stylesheets: if stylesheet in (false, none, ()) { () } else {
+      let path = stylesheet-asset-path
+      ((path: path, href: path + "?v=" + short-hash(css), data: css, label: <stylesheet>),)
     },
-    assets: if with-fonts { theme-font-assets(t, sheet: stylesheet-path) } else { () },
-    font-preloads: if with-fonts { theme-font-preloads(t, sheet: stylesheet-path) } else { () },
-    theme-color: theme-color-of(t),
-    config: (theme: t, copy-button: script),
-    paged-style: (mono: paged-fonts(t.mono), muted: t.muted.light, rule: t.border.light),
+    assets: if fonts { theme-font-assets(t) } else { () },
+    preloads: if fonts { theme-font-preloads(t) } else { () },
+    tint: theme-color-of(t),
+    config: (theme: t, copy: script),
+    style: (mono: paged-fonts(t.mono), muted: t.muted.light, rule: t.border.light),
     paged: _paged,
   )
 }
 
 /// Scholarly monochrome blog (`#show: site.with(...)` after `#import blog: *`, or
-/// `#show: blog.site.with(...)`): the core's `site` with `blog-preset`.
-///
-/// Renders the body of the site file as `index.html` (`<site>`), emits every mounted
-/// `#post(path("posts/foo.typ")) <foo>` as `<posts-dir>/foo/index.html` (`<foo>`) and any
-/// `#mount(path("about.typ")) <about>` subpages, static `/tags/` archive pages, sibling
-/// `.typ` sources, `css/style.css` (`<stylesheet>`), `404.html`, `sitemap.xml` (`<sitemap>`),
-/// `rss.xml` (`<rss>`) and `atom.xml` (`<atom>`).
+/// `#show: blog.site.with(...)`): the core's `site` with `blog-preset`, tag archives in
+/// `tags/` and feeds in `rss.xml` and `atom.xml`.
 ///
 /// Every other option is the core's: see `site` there.
 /// -> content
@@ -86,29 +76,11 @@
   /// Emit and link thyme's stylesheet. `false`: only `stylesheets` style the site. An array
   /// takes parts of it: `("fonts", "tokens", "base", "components", "print")`.
   /// -> bool | array
-  base-stylesheet: true,
-  /// Where the stylesheet goes in the bundle.
-  /// -> str
-  stylesheet-path: stylesheet-asset-path,
-  /// Output directory of posts (`posts/<slug>/index.html`).
-  /// -> str
-  posts-dir: "posts",
+  stylesheet: true,
   /// Copy-button script: `auto` injects it only on pages with `#zebraw` code blocks; a `str`
   /// or `path(...)` is a script of yours in its place.
   /// -> auto | bool | str | path
-  copy-button: auto,
-  /// Emit an archive page per tag and link the tags.
-  /// -> bool
-  tag-pages: true,
-  /// Output path of the RSS 2.0 feed, or `none`.
-  /// -> str | none
-  rss-path: "rss.xml",
-  /// Output path of the Atom 1.0 feed, or `none`.
-  /// -> str | none
-  atom-path: "atom.xml",
-  /// Entry cards, as in the core.
-  /// -> dictionary
-  entries: (:),
+  copy: auto,
   /// Rows of a post's head, in order: names (`"authors"`, `"monograph"`, `"created"`,
   /// `"modified"`, `"words"`, `"reading"`, `"tags"`), `(key:, label:)` to rename one, or
   /// `(label:, value:)` to add one. `auto` is all of them.
@@ -121,21 +93,7 @@
   /// -> content
   body,
 ) = {
-  let design = blog-preset(
-    theme: theme,
-    base-stylesheet: base-stylesheet,
-    stylesheet-path: stylesheet-path,
-    posts-dir: posts-dir,
-    copy-button: copy-button,
-  )
+  let design = blog-preset(theme: theme, stylesheet: stylesheet, copy: copy)
   design.config.insert("props", props)
-  core-site(
-    preset: design,
-    tag-pages: tag-pages,
-    rss-path: rss-path,
-    atom-path: atom-path,
-    entries: entries,
-    ..options,
-    body,
-  )
+  core-site(preset: design, tags: "tags", rss: "rss.xml", atom: "atom.xml", ..options, body)
 }

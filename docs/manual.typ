@@ -524,7 +524,7 @@
     ),
     [Core SSG],
     [`#import "@preview/thyme:0.5.0": *`],
-    [Eleven names: `site`, `webpage`, `mount(path(...))`, `file`, `backlinks`, `posts`, `tag-cloud`, `post-nav`, `preset`, `#tr(...)` zero-JS CSS i18n + `hreflang` alternates, and `robots-txt`; and the module `kit` for presets. Markup beyond content uses Typst's own `html.elem`. `sitemap.xml`, OpenGraph/Scholar `<meta>`, and summary or full-HTML `rss.xml` / `atom.xml` are emitted for you.],
+    [Eleven names: `site`, `webpage`, `mount(path(...))`, `file`, `backlinks`, `posts`, `tag-cloud`, `pager`, `preset`, `#tr(...)` zero-JS CSS i18n + `hreflang` alternates, and `robots-txt`; and the module `kit` for presets. Markup beyond content uses Typst's own `html.elem`. `sitemap.xml`, OpenGraph/Scholar `<meta>`, and summary or full-HTML `rss.xml` / `atom.xml` are emitted for you.],
 
     [`blog` Preset],
     [`#import blog: *` / `blog.site`],
@@ -572,7 +572,7 @@ the presets call.
   ("backlinks", [Compile-time backlinks to the pages that link here.], [Build]),
   ("posts", [List of the entries of a collection.], [Lists]),
   ("tag-cloud", [The tags with their number of entries.], [Lists]),
-  ("post-nav", [Links to the older and newer entry.], [Lists]),
+  ("pager", [Links to the older and newer entry.], [Lists]),
   ("preset", [Describe a design for `site(preset: ...)`.], [Build]),
   ("tr", [Declare text once per language: `tr(en: [...], de: [...])`.], [i18n]),
   (
@@ -604,7 +604,7 @@ Eleven names, and the module `kit` for presets and slots. Everything a `site` or
   ("post", [One post, with its route, feed entry and metadata.], [Posts]),
   ("posts", [List of the entries of a collection.], [Posts]),
   ("tag-cloud", [The tags with their number of entries.], [Posts]),
-  ("post-nav", [Links to the older and newer entry.], [Posts]),
+  ("pager", [Links to the older and newer entry.], [Posts]),
   (
     "theme-default",
     [The palette dictionary, for reading a colour or font in your markup.],
@@ -647,7 +647,7 @@ Eleven names, and the module `kit` for presets and slots. Everything a `site` or
 
 Applied for you by `blog.site`, and absent on purpose:
 
-- `blog.site(post-nav: true)` puts newer/older links under every post.
+- `blog.site(pager: true)` puts newer/older links under every post.
 - `blog.site(nav: ("/", "/posts/", "/tags/"))` puts path-style section links in the top bar in place of `/..`. Each entry is a site-root path (shown as its own label) or `(href: ..., label: ...)`. The current section is marked `aria-current="page"`.
 - `blog.site` builds the `/tags/` index and the per-tag archives.
 - A post's `assets: ((name, bytes),)` parameter emits a co-located asset.

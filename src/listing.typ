@@ -1,7 +1,7 @@
-// Lists of pages: entry cards, `posts`, `tag-cloud`, `post-nav`, and the pages built from
+// Lists of pages: entry cards, `posts`, `tag-cloud`, `pager`, and the pages built from
 // them (tag archives, collection indexes, `pages:`).
 
-#import "config.typ": collections-with, config, entry-defaults, paged-style, tags-linked, use-slot
+#import "config.typ": collections-with, config, entry-defaults, style, tags-linked, use-slot
 #import "i18n.typ": resolve-page-langs
 #import "labels.typ": ui-date, ui-label, ui-symbol, ui-wpm
 #import "pages.typ": backlinks, page-meta-record, query-pages, resolve-core-mount
@@ -13,7 +13,7 @@
 
 // Where a tag's archive is, seen from `from` (a bundle path).
 #let _tag-href(from, tag) = rel-href(from, join-path(
-  config("tags-dir", default: "tags"),
+  config("tags"),
   tag-slug(tag),
   "index.html",
 ))
@@ -63,7 +63,7 @@
 })
 
 #let _entry-card-paged(data) = {
-  let style = paged-style()
+  let style = style()
   block(below: 0.65em, {
     strong(data.title)
     let meta = (data.reading, data.date).filter(x => x != none)
@@ -111,7 +111,7 @@
     level: o.level,
     created: p.at("created", default: none),
     iso: iso,
-    date: if o.date and iso != none { ui-date(p.at("created", default: none), iso, fmt: o.date-format) },
+    date: if o.date and iso != none { ui-date(p.at("created", default: none), iso, fmt: o.dates) },
     reading: if o.reading and minutes != none { str(minutes) + " " + ui-label("minutes") },
     summary: if o.summary { summary },
     tags: if o.tags {
@@ -140,7 +140,7 @@
   collection: "posts",
   /// Include each entry's `summary` (or `subtitle`) beneath its title (`auto`: `site(entries: ...)`).
   /// -> auto | bool
-  show-summary: auto,
+  summary: auto,
   /// Optional tag filter.
   /// -> str | none
   tag: none,
@@ -153,7 +153,7 @@
 ) = context {
   let entries = query-pages(collection: collection, tag: tag, lang: lang)
   let entries = if limit != none { entries.slice(0, calc.min(limit, entries.len())) } else { entries }
-  let options = if show-summary == auto { (:) } else { (summary: show-summary) }
+  let options = if summary == auto { (:) } else { (summary: summary) }
   let cards = entries.map(p => entry-card(
     p,
     dest: p.doc-loc,
@@ -190,7 +190,7 @@
       }
     })
   } else {
-    let style = paged-style()
+    let style = style()
     block({
       set text(font: style.mono, size: 0.82em, fill: style.muted)
       pairs.map(((tg, cnt)) => sym + tg + " (" + str(cnt) + ")").join("  ·  ")
@@ -280,9 +280,9 @@
           tags: pg.at("tags", default: ()),
           page-class: pg.at("class", default: none),
           back-content: _back(<site>, ui-label("home", lang: langs.first())),
-          open-graph: opts.open-graph,
+          opengraph: opts.opengraph,
           {
-            show: with-html-headings.with(shift: 0, permalinks: opts.heading-permalinks)
+            show: with-html-headings.with(shift: 0, permalinks: opts.permalinks)
             set text(lang: langs.first())
             [#metadata(none)<thyme-body-start>]
             pg.body
@@ -309,8 +309,8 @@
           + if feeds.len() > 0 {
             (
               include-feeds: true,
-              rss-path: feeds.at("rss", default: none),
-              atom-path: feeds.at("atom", default: none),
+              rss: feeds.at("rss", default: none),
+              atom: feeds.at("atom", default: none),
               feed-title: c.title,
             )
           } else { (:) },
@@ -323,8 +323,8 @@
   }
 }
 
-/// `<tags-dir>/index.html` and one archive per tag. Needs `context`.
-#let emit-tag-archives(mounts, collections, tags-dir, shell, args) = {
+/// `<dir>/index.html` and one archive per tag. Needs `context`.
+#let emit-tag-archives(mounts, collections, dir, shell, args) = {
   let names = collections-with(collections, "tags")
   let tags = ()
   for m in mounts {
@@ -341,7 +341,7 @@
   if tags.len() == 0 { return }
   let lang = args.langs.first()
   let title = ui-label("tags-title", lang: lang)
-  _built-page(join-path(tags-dir, "index.html"), <tags>, [#title], "tags", shell, args, {
+  _built-page(join-path(dir, "index.html"), <tags>, [#title], "tags", shell, args, {
     html.h1(title)
     tag-cloud()
   })
@@ -349,7 +349,7 @@
   for tg in tags {
     let slug = tag-slug(tg)
     _built-page(
-      join-path(tags-dir, slug, "index.html"),
+      join-path(dir, slug, "index.html"),
       label("thyme-tag-" + slug),
       sym + tg,
       "tag",
@@ -360,7 +360,7 @@
         posts(collection: names, tag: tg)
       },
       head-title: raw(sym + tg),
-      back: () => _back(<tags>, "/" + tags-dir.trim("/")),
+      back: () => _back(<tags>, "/" + dir.trim("/")),
     )
   }
 }

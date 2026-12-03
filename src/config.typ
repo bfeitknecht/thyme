@@ -31,8 +31,8 @@
 
 /// Fonts and colours of lists in paged output. Needs `context`.
 /// -> dictionary
-#let paged-style() = (
-  (mono: "DejaVu Sans Mono", muted: luma(40%), rule: luma(70%)) + config("paged-style", default: (:))
+#let style() = (
+  (mono: "DejaVu Sans Mono", muted: luma(40%), rule: luma(70%)) + config("style", default: (:))
 )
 
 /// Parts of a page that `site(slots: ..)` or a preset can replace.
@@ -102,7 +102,7 @@
 /// -> bool
 #let tags-linked(collection) = {
   let names = collections-with(config("collections", default: (:)), "tags")
-  config("tag-pages", default: false) and (names == none or collection in names)
+  config("tags") != none and (names == none or collection in names)
 }
 
 /// The options of `entries`, the entry cards.
@@ -111,7 +111,7 @@
   // Heading level of the title; `none` is a plain `<div>`.
   level: 3,
   date: true,
-  date-format: auto,
+  dates: auto,
   reading: false,
   summary: true,
   tags: false,

@@ -475,7 +475,7 @@
       {
         for (idx, code) in langs.enumerate() {
           if idx > 0 {
-            html.span(class: "sep", ui-symbol("language-separator"))
+            html.span(class: "sep", ui-symbol("languages"))
           }
           html.label(..("for": "thyme-lang-" + code), code)
         }

@@ -1,7 +1,7 @@
 // Pages of a bundle: `mount`, `file`, `webpage`, their metadata, the queries over them and
 // the backlinks between them.
 
-#import "config.typ": collections-with, config, inherit, paged-style, site-config
+#import "config.typ": collections-with, config, inherit, style, site-config
 #import "i18n.typ": assert-complete-translations, resolve-page-langs
 #import "labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-wpm
 #import "paths.typ": (
@@ -80,13 +80,13 @@
 #let page-asset(
   /// Relative filename inside the page's output directory.
   /// -> str
-  out-path,
+  name,
   /// Capability `path(...)`, raw `bytes`, or UTF-8 `str` payload.
   /// -> path | bytes | str
   data,
 ) = metadata((
   thyme-page-asset: true,
-  path: str(out-path).trim("/"),
+  path: str(name).trim("/"),
   data: if type(data) == path { read(data, encoding: none) } else { data },
 ))
 
@@ -97,13 +97,13 @@
 #let file(
   /// Bundle output path relative to the web root (e.g. `"age.txt"`, `"cv.pdf"`, `"assets/font.woff2"`).
   /// -> str
-  out-path,
+  name,
   /// Capability `path(...)`, raw `bytes`, or UTF-8 `str` payload.
   /// -> path | bytes | str
   data,
 ) = metadata((
   thyme-raw-file: true,
-  path: str(out-path).trim("/"),
+  path: str(name).trim("/"),
   data: if type(data) == path { read(data, encoding: none) } else { data },
 ))
 
@@ -249,7 +249,7 @@
 #let mount(
   /// Capability `path("...")` to the `.typ` file (or pre-evaluated `include "..."` content).
   /// -> path | content
-  target-page,
+  page,
   /// Explicit slug override (`auto` derives from `<label>` or filename).
   /// -> auto | str
   slug: auto,
@@ -263,20 +263,20 @@
   /// Co-located files (`("card.svg": path("card.svg"))`) emitted alongside the page's `index.html`.
   /// -> dictionary | array
   assets: (),
-  /// Explicit `.typ` source override when `target-page` was passed via `include` rather than `path(...)`.
+  /// Explicit `.typ` source override when `page` was passed via `include` rather than `path(...)`.
   /// -> path | str | none
   src: none,
 ) = {
-  let is-path = type(target-page) == path
-  let evaluated = if is-path { include target-page } else { target-page }
+  let is-path = type(page) == path
+  let evaluated = if is-path { include page } else { page }
   let raw-source = if src != none {
     if type(src) == path { read(src) } else { str(src) }
   } else if is-path {
-    read(target-page)
+    read(page)
   } else {
     none
   }
-  let typ-path = if is-path { unwrap-typ-path(target-page) } else { none }
+  let typ-path = if is-path { unwrap-typ-path(page) } else { none }
   let detected = extract-page-meta(evaluated)
   let fallback-title = {
     let h1 = extract-first-h1(evaluated)
@@ -481,14 +481,7 @@
 /// Links to the older and the newer entry of the same collection. Emits nothing outside a
 /// bundle or when there is neither.
 /// -> content
-#let post-nav(
-  /// Label above the older entry (`auto`: the `older` label).
-  /// -> auto | content | str
-  older-label: auto,
-  /// Label above the newer entry (`auto`: the `newer` label).
-  /// -> auto | content | str
-  newer-label: auto,
-) = context {
+#let pager() = context {
   let doc = find-doc-containing(here())
   if doc == none or doc.path == none { return [] }
   let own = page-meta(doc)
@@ -503,8 +496,8 @@
   let older = all.at(idx + 1, default: none)
   if older == none and newer == none { return [] }
   let langs = own.at("langs", default: ())
-  let older-label = if older-label == auto { ui-label-all("older", langs) } else { older-label }
-  let newer-label = if newer-label == auto { ui-label-all("newer", langs) } else { newer-label }
+  let older-label = ui-label-all("older", langs)
+  let newer-label = ui-label-all("newer", langs)
 
   if target() == "html" {
     let item(cls, lbl, p) = html.div(class: ("post-nav-item", cls), {
@@ -517,7 +510,7 @@
     })
   } else {
     v(1em)
-    line(length: 100%, stroke: 0.5pt + paged-style().rule)
+    line(length: 100%, stroke: 0.5pt + style().rule)
     grid(
       columns: (1fr, 1fr),
       align: (left, right),
@@ -529,7 +522,7 @@
 
 // `webpage` has options of the same names.
 #let _backlinks = backlinks
-#let _post-nav = post-nav
+#let _pager = pager
 
 /// Render one standalone HTML page (`#show: webpage.with(title: ..., ...)`).
 ///
@@ -575,31 +568,28 @@
   /// Explicit URL slug override.
   /// -> auto | str
   slug: auto,
-  /// Backlink label at the top of the page (`auto`: the `home` label, `none` omits it).
-  /// -> auto | content | str | none
-  home-text: auto,
   /// Wrap `body` inside `<main>` (`false` lets `body` emit top-level `<header>`/`<main>`/`<footer>` directly).
   /// -> bool
-  wrap-main: true,
+  wrap: true,
   /// Class of `<body>` on this page.
   /// -> str | none
   class: none,
   /// Append `§` hover permalinks on section headings (`h2`–`h6`).
   /// -> auto | bool
-  heading-permalinks: auto,
+  permalinks: auto,
   /// The pages that link here, at the end of the page (`auto` inherits from `site`).
   /// -> auto | bool
   backlinks: auto,
   /// Links to the older and the newer entry of the page's collection (`auto` inherits from `site`).
   /// -> auto | bool
-  post-nav: auto,
+  pager: auto,
   /// Structured data: `auto` inherits from `site`, `true`, `false` or a function
   /// `(page, default) => dictionary`.
   /// -> auto | bool | function
-  json-ld: auto,
+  schema: auto,
   /// Emit OpenGraph `<meta property="og:*">` tags (`auto` inherits from `site`).
   /// -> auto | bool
-  open-graph: auto,
+  opengraph: auto,
   /// Additional `<head>` elements (e.g. custom `<meta>` or `<link>` tags).
   /// -> content | none
   head: none,
@@ -662,22 +652,16 @@
       scan-nodes: (resolved-title, description, body),
       queried-codes: query-doc-tr-codes(enc-doc),
     )
-    let heading-permalinks = inherit(heading-permalinks, "heading-permalinks", default: false)
+    let permalinks = inherit(permalinks, "permalinks", default: false)
     let backlinks = inherit(backlinks, "backlinks", default: false)
-    let post-nav = inherit(post-nav, "post-nav", default: false)
-    let open-graph = inherit(open-graph, "open-graph", default: false)
+    let pager = inherit(pager, "pager", default: false)
+    let opengraph = inherit(opengraph, "opengraph", default: false)
 
     if target() == "html" {
       let home-docs = query(<site>)
-      let home-text = if home-text == auto { ui-label("home", lang: langs.first()) } else { home-text }
-      let back-node = if home-text != none {
-        if home-docs.len() > 0 {
-          link(home-docs.first().location(), home-text)
-        } else {
-          html.a(href: "/", home-text)
-        }
-      } else {
-        none
+      let home = ui-label("home", lang: langs.first())
+      let back-node = if home-docs.len() > 0 { link(home-docs.first().location(), home) } else {
+        html.a(href: "/", home)
       }
       let src-label = cfg.at("source-label", default: none)
       let src-href = if src-label != none {
@@ -705,14 +689,14 @@
         created: created,
         modified: modified,
         tags: tags,
-        open-graph: open-graph,
-        wrap-main: wrap-main,
+        opengraph: opengraph,
+        wrap: wrap,
         extra-head: head,
         image: meta-payload.image,
-        json-ld: json-ld,
+        schema: schema,
         page-class: class,
         {
-          show: with-html-headings.with(shift: 0, permalinks: heading-permalinks)
+          show: with-html-headings.with(shift: 0, permalinks: permalinks)
           set text(lang: langs.first())
           [#metadata(none)<thyme-body-start>]
           body
@@ -720,7 +704,7 @@
           if backlinks {
             _backlinks()
           }
-          if post-nav { _post-nav() }
+          if pager { _pager() }
         },
       )
     } else {
@@ -776,12 +760,12 @@
 }
 
 // Emit a single bundle asset (with optional `<label>`).
-#let emit-bundle-asset(out-path, data, lbl: none) = {
+#let emit-bundle-asset(name, data, lbl: none) = {
   let payload = if type(data) == bytes { data } else { bytes(str(data)) }
   if lbl != none {
-    [#asset(out-path, payload)#lbl]
+    [#asset(name, payload)#lbl]
   } else {
-    asset(out-path, payload)
+    asset(name, payload)
   }
 }
 

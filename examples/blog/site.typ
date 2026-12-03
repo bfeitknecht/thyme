@@ -8,13 +8,13 @@
   src: path("site.typ"),
   // Load STIX Two and Commit Mono from jsDelivr. Serve them yourself with `fonts: (base: "/fonts/")`.
   theme: (fonts: (cdn: true)),
-  feed-content: "full",
-  heading-permalinks: true,
+  feed: "full",
+  permalinks: true,
   backlinks: true,
-  post-nav: true,
+  pager: true,
   nav: ("/", "/about/", "/tags/"),
-  open-graph: true,
-  scholar-meta: true,
+  opengraph: true,
+  scholar: true,
   robots: path("robots.txt"),
   llms: path("llms.txt"),
 )

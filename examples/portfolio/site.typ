@@ -7,7 +7,7 @@
   authors: "Ada Lovelace",
   stylesheets: (path("styles.css"),),
   src: path("site.typ"),
-  wrap-main: false,
+  wrap: false,
 )
 
 #file("pgp.txt", path("pgp.txt"))

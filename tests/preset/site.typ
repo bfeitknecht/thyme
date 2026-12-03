@@ -8,7 +8,7 @@
   shell: (..args, body) => shell(..args, html.div(class: "frame", body)),
   stylesheets: ((path: "plain.css", data: "body { max-width: 40rem }"),),
   assets: ((path: "plain.txt", data: "plain"),),
-  theme-color: (light: white, dark: black),
+  tint: (light: white, dark: black),
   collections: (notes: (index: true, feed: (rss: "notes/rss.xml", atom: "notes/atom.xml"))),
   config: (motto: "From the preset"),
   slots: (
@@ -36,10 +36,10 @@
       nav: false,
     ),
   ),
-  rss-path: "rss.xml",
-  tag-pages: true,
-  post-nav: true,
-  entries: (level: 2, tags: true, image: true, reading: true, date-format: "[year]"),
+  rss: "rss.xml",
+  tags: "tags",
+  pager: true,
+  entries: (level: 2, tags: true, image: true, reading: true, dates: "[year]"),
   slots: (
     entry-card: (data, default) => html.section(class: "site-card", default(data)),
     top-bar: (data, default) => html.header(class: "bar", default(data)),
@@ -51,10 +51,10 @@
     (path: "m.js", data: "export {}", type: "module"),
   ),
   class: page => "k-" + page.kind,
-  open-graph: true,
+  opengraph: true,
   image: (src: path("card.png"), alt: "A card"),
   twitter: (site: "@ada"),
-  json-ld: (page, default) => default + (probe: page.kind),
+  schema: (page, default) => default + (probe: page.kind),
   pages: ((slug: "about", title: [About], class: "about-page", body: [= About]),),
 )
 

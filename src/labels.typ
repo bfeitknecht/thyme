@@ -1,5 +1,5 @@
 // Every word and symbol that thyme writes itself: one dictionary per language, with
-// `site(labels: ..., symbols: ..., date-format: ...)` merged on top.
+// `site(labels: ..., symbols: ..., dates: ...)` merged on top.
 
 #import "text.typ": to-plain-text
 
@@ -130,9 +130,9 @@
   permalink: "§",
   note: "[+]",
   tag: "#",
-  title-separator: " - ",
+  separator: " - ",
   attribution: "- ",
-  language-separator: "·",
+  languages: "·",
 )
 
 // A dictionary of dictionaries is per language, anything else is for every language.
@@ -242,7 +242,7 @@
   lang: auto,
 ) = {
   if d == none { return iso }
-  let fmt = if fmt == auto { _config().at("date-format", default: auto) } else { fmt }
+  let fmt = if fmt == auto { _config().at("dates", default: auto) } else { fmt }
   let code = if lang == auto { text.lang } else { lang }
   let fmt = if type(fmt) == dictionary {
     fmt.at(code, default: fmt.at(code.split("-").first(), default: auto))

@@ -42,8 +42,7 @@
 /// optional RSS/Atom feeds, and Tadi Web `.typ` source files. `robots.txt` and
 /// `llms.txt` are copied from your files only when you pass `robots`/`llms`.
 ///
-/// Ships no JavaScript, and no CSS beyond the top bar (`topbar-css`) and the language
-/// switcher (`i18n-css`), so the site looks like what you pass in `stylesheets`. A design is
+/// Ships no JavaScript, and no CSS beyond the top bar and the language switcher (`css`), so the site looks like what you pass in `stylesheets`. A design is
 /// a `preset`; for the monochrome blog, use `blog.site` from the `blog` module.
 /// -> content
 #let site(
@@ -79,13 +78,13 @@
   src: none,
   /// Co-emit sibling `.typ` plaintext source files (`/site.typ`, `/<route>.typ`) and render a top-right link (`true` uses `".typ"`, `false` disables, or pass custom label `str`).
   /// -> bool | str
-  expose-source: true,
+  source: true,
   /// Emit `404.html` (`true` emits a minimal root-relative 404 page, or pass custom `content`).
   /// -> bool | content
-  not-found-page: true,
-  /// Output path for the XML sitemap (`"sitemap.xml"`), or `none` to disable sitemap generation.
+  missing: true,
+  /// Path of the XML sitemap, or `none`.
   /// -> str | none
-  sitemap-path: "sitemap.xml",
+  sitemap: "sitemap.xml",
   /// `robots.txt`. `path(...)` copies your file into the bundle root; `none` emits no file.
   /// -> path | none
   robots: none,
@@ -93,33 +92,33 @@
   /// `path(...)` copies your file into the bundle root; `none` emits no file.
   /// -> path | none
   llms: none,
-  /// Output path for the RSS 2.0 feed (e.g. `"rss.xml"`), or `none` to omit RSS on non-blog sites.
+  /// Path of the RSS 2.0 feed (`"rss.xml"`), or `none`.
   /// -> str | none
-  rss-path: none,
-  /// Output path for the Atom 1.0 feed (e.g. `"atom.xml"`), or `none` to omit Atom on non-blog sites.
+  rss: none,
+  /// Path of the Atom 1.0 feed (`"atom.xml"`), or `none`.
   /// -> str | none
-  atom-path: none,
-  /// Feed payload mode (`"summary"` for compact descriptions or `"full"` for full semantic HTML).
+  atom: none,
+  /// What a feed entry holds: `"summary"` or the `"full"` text.
   /// -> str
-  feed-content: "summary",
+  feed: "summary",
   /// Optional RFC 4151 feed `<id>` minting date (`auto` derives from earliest post).
   /// -> auto | datetime
-  feed-epoch: auto,
+  epoch: auto,
   /// Append `§` hover permalinks on section headings (`h2`–`h6`) across pages.
   /// -> bool
-  heading-permalinks: false,
+  permalinks: false,
   /// Render compile-time backlinks footers across pages/posts by default.
   /// -> bool
   backlinks: false,
   /// Emit OpenGraph `<meta property="og:*">` tags across pages/posts by default.
   /// -> bool
-  open-graph: false,
+  opengraph: false,
   /// Emit Google Scholar Highwire `<meta name="citation_*">` tags on articles by default.
   /// -> bool
-  scholar-meta: false,
+  scholar: false,
   /// Wrap the root `index.html` body inside `<main>` (`false` lets `body` emit `<header>`/`<main>`/`<footer>` directly, like `apex`).
   /// -> bool
-  wrap-main: true,
+  wrap: true,
   /// Additional `<head>` elements for every page: content, or a function that gets the page
   /// (`kind`, `title`, `path`, `url`, `lang`, `description`, `authors`, `created`,
   /// `modified`, `tags`) and returns content.
@@ -129,27 +128,25 @@
   /// (`(de: (author: "Von"))`). Keys: `default-labels` in `src/labels.typ`.
   /// -> dictionary
   labels: (:),
-  /// Symbols: `permalink`, `note`, `tag`, `title-separator`, `attribution`, `language-separator`.
+  /// Symbols: `permalink`, `note`, `tag`, `separator` (in the title of a page), `attribution`,
+  /// `languages` (between the languages of the switcher).
   /// -> dictionary
   symbols: (:),
   /// How dates read: `auto` (ISO), a `datetime.display` pattern, one per language
   /// (`(de: "[day].[month].[year]")`) or a function `(date, lang) => content`.
   /// -> auto | str | dictionary | function
-  date-format: auto,
+  dates: auto,
   /// Reading speed in words per minute.
   /// -> int
   wpm: 200,
   /// Add `?v=<hash>` to the links of `stylesheets`, so a changed file is never read from cache.
   /// -> bool
-  cache-hash: true,
-  /// The few rules for the top bar and the heading permalinks, the only CSS the core has.
-  /// They sit in `@layer thyme`, so any rule of yours wins; `false` drops them.
+  hash: true,
+  /// The only CSS of the core: the language switcher on pages in several languages, and (with
+  /// no preset) the top bar. It sits in `@layer thyme`, so any rule of yours wins. With `false`
+  /// your stylesheet has to hide the languages that are not chosen.
   /// -> bool
-  topbar-css: true,
-  /// CSS of the language switcher, on pages in several languages. Without it the site has to
-  /// hide the languages that are not chosen.
-  /// -> bool
-  i18n-css: true,
+  css: true,
   /// A design, as `preset(...)` describes it.
   /// -> dictionary | none
   preset: none,
@@ -176,16 +173,13 @@
   /// Additional HTML pages `(slug: "about", title: [About], body: [...])`.
   /// -> array
   pages: (),
-  /// Emit an archive page per tag and link the tags.
-  /// -> bool
-  tag-pages: false,
-  /// Output directory of the tag archives.
-  /// -> str
-  tags-dir: "tags",
+  /// Directory of the tag archives, one page per tag, or `none` for none.
+  /// -> str | none
+  tags: none,
   /// Older and newer links at the end of the entries of a collection.
   /// -> bool
-  post-nav: false,
-  /// Entry cards: `level` (heading level, `none` for no heading), `date`, `date-format`,
+  pager: false,
+  /// Entry cards: `level` (heading level, `none` for no heading), `date`, `dates`,
   /// `reading`, `summary`, `tags`, `image`.
   /// -> dictionary
   entries: (:),
@@ -208,10 +202,7 @@
   twitter: none,
   /// Structured data (schema.org) on every page: `true`, or `(page, default) => dictionary`.
   /// -> bool | function
-  json-ld: false,
-  /// `<meta name="theme-color">`: a colour, or `(light:, dark:)` (`auto`: the preset's).
-  /// -> auto | color | str | dictionary | none
-  theme-color: auto,
+  schema: false,
   /// Root homepage markup and `#mount(path(...))` / `#file(...)` declarations.
   /// -> content
   body,
@@ -220,7 +211,7 @@
   check-symbols(symbols)
   check-keys("slot", slots, slot-names)
   check-keys("entries option", entries, entry-defaults.keys())
-  let design = if preset == none { make-preset(topbar-css: true) } else { preset }
+  let design = if preset == none { make-preset(css: true) } else { preset }
   if type(design) != dictionary or "thyme-preset" not in design {
     panic("`preset` takes what `preset(...)` returns")
   }
@@ -256,19 +247,19 @@
     design.title
   }
   let emit-auto-h1 = (
-    h1 == none and wrap-main and resolved-title != none and (title != auto or preset != none)
+    h1 == none and wrap and resolved-title != none and (title != auto or preset != none)
   )
   let home-langs = resolve-page-langs(lang, default-lang: lang, scan-nodes: (
     resolved-title,
     description,
     body,
   ))
-  let source-label = if expose-source == false or expose-source == none {
+  let source-label = if source == false or source == none {
     none
-  } else if expose-source == true {
+  } else if source == true {
     ".typ"
   } else {
-    str(expose-source)
+    str(source)
   }
   let site-typ-path = if type(src) == path { unwrap-typ-path(src) } else {
     none
@@ -280,7 +271,7 @@
   }
 
   // Stylesheets and scripts as `(path, data, href, label)`.
-  let versioned(out-p, data) = if cache-hash { out-p + "?v=" + short-hash(data) } else { out-p }
+  let versioned(out-p, data) = if hash { out-p + "?v=" + short-hash(data) } else { out-p }
   let norm-sheets = (design.stylesheets + stylesheets).map(s => {
     let f = _file-of(s, "styles.css", site-typ-path)
     let own = if type(s) == dictionary { s } else { (:) }
@@ -338,27 +329,26 @@
     favicon-href: norm-fav.at("path", default: none),
     favicon-type: norm-fav.at("mime", default: none),
     source-label: source-label,
-    rss-path: rss-path,
-    atom-path: atom-path,
-    sitemap-path: sitemap-path,
-    heading-permalinks: heading-permalinks,
+    rss: rss,
+    atom: atom,
+    sitemap: sitemap,
+    permalinks: permalinks,
     backlinks: backlinks,
-    open-graph: open-graph,
-    scholar-meta: scholar-meta,
+    opengraph: opengraph,
+    scholar: scholar,
     head: head,
     labels: labels,
     symbols: symbols,
-    date-format: date-format,
+    dates: dates,
     wpm: wpm,
-    topbar-css: topbar-css and design.topbar-css,
-    i18n-css: i18n-css,
+    topbar: css and design.css,
+    css: css,
     shell: shell,
     collections: collections,
     nav: nav,
     footer: footer,
-    tag-pages: tag-pages,
-    tags-dir: tags-dir,
-    post-nav: post-nav,
+    tags: tags,
+    pager: pager,
     entries: entries,
     slots: slots,
     preset-slots: design.slots,
@@ -366,10 +356,10 @@
     class: class,
     image: site-image.image,
     twitter: twitter,
-    json-ld: json-ld,
-    theme-color: if theme-color == auto { design.theme-color } else { theme-color },
-    font-preloads: design.font-preloads,
-    paged-style: design.paged-style,
+    schema: schema,
+    tint: design.tint,
+    preloads: design.preloads,
+    style: design.style,
     // A preset's own keys, for its own functions.
     ..design.config,
   )
@@ -483,7 +473,7 @@
         let home-inner = {
           show: with-html-headings.with(
             shift: if emit-auto-h1 { 1 } else { 0 },
-            permalinks: heading-permalinks,
+            permalinks: permalinks,
           )
           set text(lang: eff-home-langs.first())
           if emit-auto-h1 {
@@ -501,18 +491,18 @@
           source-href: home-src-href,
           source-label: source-label,
           include-feeds: true,
-          rss-path: rss-path,
-          atom-path: atom-path,
-          open-graph: open-graph,
+          rss: rss,
+          atom: atom,
+          opengraph: opengraph,
           kind: "home",
-          wrap-main: wrap-main,
+          wrap: wrap,
           home-inner,
         )
       }
     }
 
     if (
-      target() == "bundle" and not-found-page != false and not-found-page != none
+      target() == "bundle" and missing != false and missing != none
     ) {
       [#document(
         "404.html",
@@ -536,15 +526,15 @@
               ..page-args,
               title: data.title,
               doc-path: "404.html",
-              langs: resolve-page-langs(auto, default-lang: lang, scan-nodes: (not-found-page,)),
+              langs: resolve-page-langs(auto, default-lang: lang, scan-nodes: (missing,)),
               back-content: html.a(href: "index.html", ui-label("home", lang: lang)),
               base-href: base-href,
               noindex: true,
               kind: "not-found",
               main-class: if preset == none { "notfound" } else { none },
-              if type(not-found-page) == content {
+              if type(missing) == content {
                 show: with-html-headings.with(shift: 0)
-                not-found-page
+                missing
               } else {
                 use-slot("not-found", data, data => {
                   html.h1(data.title)
@@ -585,11 +575,11 @@
                 href: rel-root(m.path) + "index.html",
                 ui-label("home"),
               ),
-              open-graph: open-graph,
+              opengraph: opengraph,
               {
                 show: with-html-headings.with(
                   shift: 0,
-                  permalinks: heading-permalinks,
+                  permalinks: permalinks,
                 )
                 m.body
               },
@@ -608,12 +598,12 @@
 
     if target() == "bundle" {
       emit-pages(pages, shell, page-args, (
-        open-graph: open-graph,
-        heading-permalinks: heading-permalinks,
+        opengraph: opengraph,
+        permalinks: permalinks,
         backlinks: backlinks,
       ))
       emit-collection-indexes(collections, shell, page-args)
-      if tag-pages { emit-tag-archives(all-mounts, collections, tags-dir, shell, page-args) }
+      if tags != none { emit-tag-archives(all-mounts, collections, tags, shell, page-args) }
     }
 
     if target() == "bundle" {
@@ -693,14 +683,14 @@
         }
         m
       }
-      if sitemap-path != none {
+      if sitemap != none {
         let sm-xml = sitemap-xml(
           site-url: url,
           entries: public-pages
             + {
               // Pages without a record of their own: collection indexes and plain mounted
               // files. Tag archives stay out; they only list other pages.
-              let tags-prefix = tags-dir.trim("/") + "/"
+              let prefix = if tags != none { tags.trim("/") + "/" }
               query(document)
                 // Typst reports the path of a document with a leading `/`.
                 .filter(d => d.path != none)
@@ -708,14 +698,14 @@
                 .filter(((doc, path)) => (
                   path.ends-with(".html")
                     and path not in ("index.html", "404.html")
-                    and not (tag-pages and path.starts-with(tags-prefix))
+                    and not (prefix != none and path.starts-with(prefix))
                     and query(selector(<thyme-page-meta>).within(doc.location())).len() == 0
                 ))
                 .map(((path, ..)) => (html-path: path))
             },
           root-alternates: alternates,
         )
-        [#asset(sitemap-path, bytes(sm-xml))<sitemap>]
+        [#asset(sitemap, bytes(sm-xml))<sitemap>]
       }
       // Both files are the author's. They have formats this package would only guess at,
       // so nothing is generated: a `path` is copied, byte for byte, and `none` emits
@@ -734,7 +724,7 @@
             site-url: url,
             language: home-langs.first(),
             rss-path: rss,
-            feed-content: feed-content,
+            feed-content: feed,
             label-urls: bundle-label-urls,
             labels: labels,
             posts: entries,
@@ -748,8 +738,8 @@
             site-url: url,
             authors: authors,
             atom-path: atom,
-            feed-content: feed-content,
-            feed-epoch: feed-epoch,
+            feed-content: feed,
+            epoch: epoch,
             label-urls: bundle-label-urls,
             labels: labels,
             id: if dir == none { "feed" } else { dir },
@@ -758,7 +748,7 @@
           [#asset(atom, bytes(xml))#atom-label]
         }
       }
-      emit-feeds(rss-path, atom-path, resolved-title, feed-entries, <rss>, <atom>)
+      emit-feeds(rss, atom, resolved-title, feed-entries, <rss>, <atom>)
       for (name, c) in collections {
         if type(c.feed) == dictionary {
           emit-feeds(

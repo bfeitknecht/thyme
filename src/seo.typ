@@ -331,7 +331,7 @@
         } else { "" }
         ("block", "<blockquote>" + recurse(meta.body) + by + "</blockquote>")
       } else if kind in ("sbox", "proof", "callout") {
-        let key = meta.at("label-key", default: none)
+        let key = meta.at("key", default: none)
         let name = if key != none {
           to-plain-text(resolve-labels(if lang != none { lang } else { "en" }, overrides: labels).at(key))
         } else { meta.at("label", default: none) }
@@ -455,8 +455,8 @@
   tags: (),
   is-article: false,
   lang: "en",
-  open-graph: false,
-  scholar-meta: false,
+  opengraph: false,
+  scholar: false,
   image: none,
   image-alt: none,
   twitter: none,
@@ -478,7 +478,7 @@
     }
   }
 
-  if open-graph {
+  if opengraph {
     meta("property", (
       ("og:title", title),
       ("og:type", if is-article { "article" } else { "website" }),
@@ -510,7 +510,7 @@
     ))
   }
 
-  if scholar-meta and is-article {
+  if scholar and is-article {
     meta("name", (
       ("citation_title", title),
       ("citation_author", authors),
@@ -575,20 +575,16 @@
 /// Generate a standard `robots.txt` pointing crawlers to `sitemap.xml`.
 /// -> str
 #let robots-txt(
-  /// Canonical site origin URL (`"https://example.com"`).
+  /// The site's URL (`"https://example.com"`).
   /// -> str
-  site-url: "https://example.com",
-  /// Relative path to the emitted XML sitemap, or `none` to omit the `Sitemap:` line.
+  url: "https://example.com",
+  /// Path of the sitemap, or `none` for no `Sitemap:` line.
   /// -> str | none
-  sitemap-path: "sitemap.xml",
+  sitemap: "sitemap.xml",
 ) = {
-  let clean-url = str(site-url).trim("/", at: end)
-  let base = "User-agent: *\nAllow: /\n"
-  if sitemap-path != none {
-    base + "\nSitemap: " + clean-url + "/" + str(sitemap-path).trim("/") + "\n"
-  } else {
-    base
-  }
+  let rules = "User-agent: *\nAllow: /\n"
+  if sitemap == none { return rules }
+  rules + "\nSitemap: " + str(url).trim("/", at: end) + "/" + str(sitemap).trim("/") + "\n"
 }
 
 #let _infer-feed-epoch(posts, explicit-epoch) = {
@@ -652,7 +648,7 @@
   feed-content: "summary",
   /// Optional RFC 4151 feed `<id>` minting date (`auto` derives from earliest post).
   /// -> auto | datetime
-  feed-epoch: auto,
+  epoch: auto,
   /// Optional map of bundle `<label>` names to canonical URLs for cross-bundle links.
   /// -> dictionary
   label-urls: (:),
@@ -676,7 +672,7 @@
   } else {
     (atom.author(to-plain-text(site-title), uri: clean-url + "/"),)
   }
-  let epoch = _infer-feed-epoch(posts, feed-epoch)
+  let epoch = _infer-feed-epoch(posts, epoch)
   let include-full = feed-content == "full"
   let merged-label-urls = _build-post-label-urls(
     clean-url,
