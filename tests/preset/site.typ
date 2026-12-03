@@ -23,7 +23,7 @@
   preset: plain,
   title: "Plain site",
   url: "https://plain.example.org",
-  author: "Ada",
+  authors: "Ada",
   src: path("site.typ"),
   nav: ("/", "/notes/"),
   collections: (

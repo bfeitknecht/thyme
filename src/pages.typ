@@ -188,7 +188,7 @@
   summary: auto,
   created: none,
   modified: none,
-  author: none,
+  authors: none,
   monograph: none,
   tags: (),
   alternates: none,
@@ -216,7 +216,7 @@
     modified: modified,
     modified-str: format-date(modified),
     sort-key: date-sort-key(created),
-    author: author,
+    authors: authors,
     monograph: monograph,
     tags: tags,
     alternates: alternates,
@@ -556,9 +556,9 @@
   /// Optional `hreflang` alternate URLs (`(de: "de/contact/index.html")`).
   /// -> dictionary | array | none
   alternates: none,
-  /// Author, or several (`("Ada", "Grace")`); inherits from `site` when `none`.
-  /// -> content | str | array | none
-  author: none,
+  /// Who wrote it: `("Ada Lovelace", "Grace Hopper")`, or one name. Inherits from `site`.
+  /// -> array | content | str | none
+  authors: none,
   /// Tag strings for filtering and syndication categories.
   /// -> array
   tags: (),
@@ -636,7 +636,7 @@
     description: description,
     created: created,
     modified: modified,
-    author: author,
+    authors: authors,
     tags: tags,
     alternates: alternates,
     collection: collection,
@@ -691,7 +691,7 @@
         title: resolved-title,
         site-title: cfg.at("title", default: none),
         description: description,
-        author: if author != none { author } else { cfg.at("author", default: none) },
+        authors: if authors != none { authors } else { cfg.at("authors", default: none) },
         site-url: cfg.at("url", default: none),
         doc-path: doc-path,
         langs: langs,

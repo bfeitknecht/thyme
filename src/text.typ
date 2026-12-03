@@ -193,13 +193,9 @@
   }
 }
 
-/// The authors of a page as an array: one author, several (`("Ada", "Grace")`), or none.
+/// The `authors` of a page as an array: `("Ada", "Grace")`, one person as it is, or none.
 /// -> array
-#let author-list(author) = if author == none { () } else if type(author) == array { author } else { (author,) }
-
-/// Each author as plain text.
-/// -> array
-#let author-names(author, lang: none) = author-list(author).map(a => to-plain-text(a, lang: lang))
+#let people(authors) = if authors == none { () } else if type(authors) == array { authors } else { (authors,) }
 
 /// Estimate reading time in minutes from a prose word count.
 /// -> int

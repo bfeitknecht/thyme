@@ -4,7 +4,7 @@
 #show: post.with(
   title: [Static Sites & Tadi Source Transparency in Pure Typst],
   subtitle: [Zero-CLI bundles, typed HTML, sitemaps, and inspectable .typ sources],
-  author: "Ada Lovelace",
+  authors: "Ada Lovelace",
   monograph: "EWD-01",
   created: datetime(year: 2026, month: 10, day: 18),
   modified: datetime(year: 2026, month: 10, day: 29),

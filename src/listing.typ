@@ -260,7 +260,7 @@
       body: pg.body,
       langs: langs,
       slug: slug,
-      author: args.author,
+      authors: args.authors,
       ..for k in ("description", "created", "modified", "tags", "alternates", "draft", "unlisted") {
         if k in pg { ((k): pg.at(k)) }
       },

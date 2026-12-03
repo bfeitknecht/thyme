@@ -4,7 +4,7 @@
   url: "https://example.org",
   title: "Ada Lovelace",
   description: "Analytical engine notes, formal systems, and symbolic computation.",
-  author: "Ada Lovelace",
+  authors: "Ada Lovelace",
   stylesheets: (path("styles.css"),),
   src: path("site.typ"),
   wrap-main: false,

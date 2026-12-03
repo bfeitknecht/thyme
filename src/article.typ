@@ -3,11 +3,11 @@
 #import "config.typ": config, tags-linked, use-slot
 #import "labels.typ": ui-date, ui-label-all, ui-symbol, ui-wpm
 #import "paths.typ": join-path, rel-href, tag-slug
-#import "text.typ": author-list, estimate-reading-minutes, query-body-words
+#import "text.typ": estimate-reading-minutes, people, query-body-words
 
 /// The properties an article can show, in their default order.
 /// -> array
-#let default-props = ("author", "monograph", "created", "modified", "words", "reading", "tags")
+#let default-props = ("authors", "monograph", "created", "modified", "words", "reading", "tags")
 
 // The value of one property, or `none` when the article has none.
 #let _value(key, a) = {
@@ -16,8 +16,8 @@
     if target() == "html" { html.elem("time", attrs: (datetime: iso), shown) } else { shown }
   }
   let words() = query-body-words(a.meta.base-words, doc-el: a.doc)
-  if key == "author" {
-    let all = author-list(a.author)
+  if key == "authors" {
+    let all = people(a.authors)
     if all.len() > 0 { all.join(", ") }
   } else if key == "monograph" {
     a.at(key)
@@ -56,7 +56,7 @@
 /// `context`.
 /// -> array
 #let article-props(
-  /// `meta` (the page record), `author`, `monograph`, `langs`, `path`, `doc`, `date-format`.
+  /// `meta` (the page record), `authors`, `monograph`, `langs`, `path`, `doc`, `date-format`.
   /// -> dictionary
   a,
   /// -> array
@@ -76,8 +76,9 @@
     if value != none {
       rows.push((
         key: key,
-        label: if "label" in spec { spec.label } else if key == "author" and author-list(a.author).len() > 1 {
-          ui-label-all("authors", a.langs)
+        // One person is "author", several are "authors".
+        label: if "label" in spec { spec.label } else if key == "authors" and people(a.authors).len() == 1 {
+          ui-label-all("author", a.langs)
         } else { ui-label-all(key, a.langs) },
         value: value,
       ))

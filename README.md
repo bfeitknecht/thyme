@@ -57,7 +57,7 @@ Or wire `site.typ` by hand:
 #show: blog.site.with(
   description: "Notes on programming languages, formal methods, and systems.",
   url: "https://blog.example.org",
-  author: "Ada Lovelace",
+  authors: "Ada Lovelace",
   src: path("site.typ"),
   // Web fonts from jsDelivr; serve them yourself with `font-base: "/fonts/"`.
   theme: (font-cdn: true),

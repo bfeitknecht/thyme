@@ -4,7 +4,7 @@
 #show: site.with(
   description: "Notes on programming languages, formal methods, and systems.",
   url: "https://blog.example.org",
-  author: "Ada Lovelace",
+  authors: "Ada Lovelace",
   src: path("site.typ"),
   // Load STIX Two and Commit Mono from jsDelivr. Serve them yourself with `font-base: "/fonts/"`.
   theme: (font-cdn: true),

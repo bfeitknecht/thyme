@@ -6,7 +6,7 @@
 #import "i18n.typ": normalize-alternates
 #import "labels.typ": resolve-labels
 #import "paths.typ": canonical-page-url, date-sort-key, format-date, url-authority
-#import "text.typ": author-names, to-plain-text
+#import "text.typ": people, to-plain-text
 
 #let _default-epoch = datetime(
   year: 2026,
@@ -447,7 +447,7 @@
   title: none,
   site-title: none,
   description: none,
-  author: none,
+  authors: none,
   canonical-url: none,
   created: none,
   modified: none,
@@ -464,7 +464,7 @@
   let title = _plain-or-none(title, lang: lang)
   let site = _plain-or-none(site-title, lang: lang)
   let description = _plain-or-none(description, lang: lang)
-  let authors = author-names(author, lang: lang)
+  let authors = people(authors).map(a => to-plain-text(a, lang: lang))
   let created = format-date(created)
   let modified = format-date(modified)
   let alt = if image-alt != "" { image-alt }
@@ -641,9 +641,9 @@
   /// Canonical site origin URL.
   /// -> str
   site-url: "https://example.com",
-  /// Default feed author name.
-  /// -> content | str | none
-  author: none,
+  /// The site's authors, for the feed.
+  /// -> content | str | array | none
+  authors: none,
   /// Relative path to the Atom feed (`atom.xml`).
   /// -> str
   atom-path: "atom.xml",
@@ -668,9 +668,9 @@
 ) = {
   let clean-url = str(site-url).trim("/", at: end)
   let authority = url-authority(clean-url)
-  let site-names = author-names(author)
+  let site-names = people(authors).map(to-plain-text)
   // RFC 4287 requires an author on the feed or on every entry, and `syndicate`
-  // enforces that. Fall back to the site title so a site with no `author` still builds.
+  // enforces that. Fall back to the site title so a site with no `authors` still builds.
   let feed-authors = if site-names.len() > 0 {
     site-names.map(name => atom.author(name, uri: clean-url + "/"))
   } else {
@@ -697,7 +697,7 @@
     let post-url = canonical-page-url(clean-url, p.html-path)
     let p-lang = p.at("primary-lang", default: none)
     // One `<author>` per person; none where they are the feed's.
-    let names = author-names(p.at("author", default: none), lang: p-lang)
+    let names = people(p.at("authors", default: none)).map(a => to-plain-text(a, lang: p-lang))
     let entry-authors = if names.len() > 0 and names != site-names { names.map(atom.author) } else { () }
     let html-body = if (
       include-full and p.at("raw-body", default: none) != none
@@ -807,7 +807,7 @@
         none
       },
       author: {
-        let names = author-names(p.at("author", default: none), lang: p-lang)
+        let names = people(p.at("authors", default: none)).map(a => to-plain-text(a, lang: p-lang))
         if names.len() > 0 { names.join(", ") }
       },
       categories: p.at("tags", default: ()),

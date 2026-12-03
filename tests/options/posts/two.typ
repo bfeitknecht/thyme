@@ -7,8 +7,8 @@
   created: datetime(year: 2026, month: 4, day: 2),
   date-format: "[day]/[month]/[year]",
   wpm: 1,
-  author: ("Ada Lovelace", "Grace Hopper"),
-  props: ("author", "created"),
+  authors: ("Ada Lovelace", "Grace Hopper"),
+  props: ("authors", "created"),
   tags: ("typst",),
 )
 

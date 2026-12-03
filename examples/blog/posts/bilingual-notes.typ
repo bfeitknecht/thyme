@@ -10,7 +10,7 @@
     en: [Single-URL zero-JavaScript language switching via CSS radio state],
     de: [Einzel-URL-Sprachumschaltung ohne JavaScript über CSS-Radio-Zustände],
   ),
-  author: "Emmy Noether",
+  authors: "Emmy Noether",
   monograph: `EN-01`,
   lang: ("en", "de"),
   created: datetime(year: 2026, month: 10, day: 24),

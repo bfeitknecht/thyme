@@ -109,7 +109,7 @@
   /// Entry cards, as in the core.
   /// -> dictionary
   entries: (:),
-  /// Rows of a post's head, in order: names (`"author"`, `"monograph"`, `"created"`,
+  /// Rows of a post's head, in order: names (`"authors"`, `"monograph"`, `"created"`,
   /// `"modified"`, `"words"`, `"reading"`, `"tags"`), `(key:, label:)` to rename one, or
   /// `(label:, value:)` to add one. `auto` is all of them.
   /// -> auto | array
