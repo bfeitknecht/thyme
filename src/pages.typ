@@ -6,7 +6,7 @@
 #import "labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-wpm
 #import "paths.typ": (
   date-sort-key, doc-page-meta, emit-doc-marker, find-doc-containing, format-date, join-path, parent-dir,
-  query-backlinks, rel-href, relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path, slugify,
+  rel-href, relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path, slugify,
   unwrap-typ-path, with-html-headings, with-smart-refs,
 )
 #import "shell.typ": render-core-shell
@@ -374,6 +374,14 @@
   entries.sorted(key: p => p.sort-key).rev()
 }
 
+/// The public pages that link to `slug` (`@slug` or `link(<slug>)`), newest first, except the
+/// page at `exclude`. Needs `context`.
+/// -> array
+#let query-backlinks(slug, exclude: none) = query-pages().filter(p => (
+  p.html-path != exclude
+    and query(selector(<thyme-outbound-ref>).within(p.doc-loc)).any(r => r.value.target == str(slug))
+))
+
 /// Render a compile-time "Referenced by" list for the enclosing page or post.
 /// `target: auto` infers the current page's slug. Emits nothing when no public
 /// page links here. Call inside `context`.
@@ -407,7 +415,7 @@
   if resolved-slug == none {
     return []
   }
-  let refs = query-backlinks(resolved-slug, exclude-doc-path: doc-path)
+  let refs = query-backlinks(resolved-slug, exclude: doc-path)
   if refs.len() == 0 {
     return []
   }
