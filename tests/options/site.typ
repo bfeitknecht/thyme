@@ -1,6 +1,6 @@
 // Every option that the template and the examples leave at its default. `just check`
 // builds this site and asserts what each option did.
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.5.0": *
 #import blog: *
 
 #show: site.with(
@@ -12,7 +12,7 @@
   tags-dir: "themen",
   feed-content: "full",
   heading-permalinks: true,
-  show-reading: true,
+  entries: (reading: true),
   post-nav: true,
   head: page => {
     html.meta(name: "probe-kind", content: page.kind)
@@ -23,6 +23,8 @@
   date-format: (de: "[day].[month].[year]"),
   wpm: 2,
   footer: [Fuss],
+  scholar-meta: true,
+  json-ld: true,
   not-found-page: [= Weg],
   stylesheet-path: "assets/look.css",
   copy-button: "console.log('my copy script')",
@@ -30,8 +32,8 @@
   collections: (notizen: (title: [Notizen], dir: "n", index: true, feed: false)),
   base-stylesheet: ("fonts", "tokens", "base", "components"),
   theme: (
-    serif-fonts: ("Probe Serif", "Libertinus Serif"),
-    serif-tail: ("ui-serif", "serif"),
+    serif: ("Probe Serif", "Libertinus Serif", "ui-serif"),
+    font-files: (path("CommitMono-700-Italic.woff2"),),
     mode: "light",
     breakpoint: "60rem",
     section-numbering: "I",

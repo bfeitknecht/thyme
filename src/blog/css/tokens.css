@@ -6,7 +6,7 @@
   --serif: __FONT_SERIF__;
   --math: __FONT_MATH__;
   --sans: __FONT_SANS__;
-  --mono: __FONT_MONO__;
+  --monospace: __FONT_MONO__;
 
   /* Semantic colours */
   --accent: var(--fg);
@@ -131,6 +131,7 @@
   --code-gutter-space: calc(var(--space) * 0.85);
   --code-gutter-rule: var(--rule);
   --code-badge-size: 0.68rem;
+  --code-badge-row: 2.1rem;
   --code-highlight-bg: var(--surface-2);
   --code-highlight-color: var(--fg);
   --code-highlight-width: 2.5px;

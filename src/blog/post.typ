@@ -10,13 +10,15 @@
 #import "../i18n.typ": assert-complete-translations, resolve-page-langs
 #import "../labels.typ": ui-label, ui-symbol
 #import "../pages.typ": (
-  backlinks, extract-page-meta, lookup-source-href, mount, page-asset, page-meta-record, post-nav, query-doc-tr-codes,
+  backlinks as render-backlinks, extract-page-meta, lookup-source-href, mount, page-asset, page-meta-record,
+  post-nav as render-post-nav, query-doc-tr-codes,
 )
 #import "../paths.typ": find-doc-containing, with-html-headings, with-smart-refs
 #import "../shell.typ": render-top-bar
 #import "html.typ": render-html-shell
 #import "notes.typ": is-sidenote-link, reset-sidenotes, sidenote, sidenote-bottom-guard
 #import "theme.typ": active-theme, resolve-theme, theme-default, theme-override-css
+#import "../fonts.typ": paged-fonts
 
 #let _paged-sec-counter = counter("blog/paged-sec")
 
@@ -33,7 +35,7 @@
   body,
 ) = {
   set text(
-    font: theme-config.serif-fonts,
+    font: paged-fonts(theme-config.serif),
     size: theme-config.font-size,
     fill: theme-config.text-light,
     lang: lang,
@@ -44,8 +46,8 @@
     justify: false,
   )
 
-  show math.equation: set text(font: theme-config.math-fonts)
-  show raw: set text(font: theme-config.mono-fonts, size: 0.84em)
+  show math.equation: set text(font: paged-fonts(theme-config.math))
+  show raw: set text(font: paged-fonts(theme-config.monospace), size: 0.84em)
   show raw.where(block: false): box.with(
     fill: theme-config.surface-1-light,
     stroke: 0.45pt + theme-config.border-light,
@@ -75,7 +77,7 @@
   }
 
   show heading: set text(
-    font: theme-config.serif-fonts,
+    font: paged-fonts(theme-config.serif),
     fill: theme-config.text-light,
   )
   show heading.where(level: 1): it => {
@@ -93,7 +95,7 @@
           let n = _paged-sec-counter.get().first()
           let pad = numbering(theme-config.section-numbering, n)
           text(
-            font: theme-config.mono-fonts,
+            font: paged-fonts(theme-config.monospace),
             size: 0.78em,
             weight: "regular",
             fill: theme-config.muted-light,
@@ -123,7 +125,7 @@
       if it.attribution != none {
         v(0.3em)
         align(right, text(
-          font: theme-config.mono-fonts,
+          font: paged-fonts(theme-config.monospace),
           size: 0.78em,
           fill: theme-config.muted-light,
           ui-symbol("attribution") + it.attribution,
@@ -165,12 +167,6 @@
   /// Last-modified date (`YYYY-MM-DD`); drives `sitemap.xml` `<lastmod>` and Atom `<updated>`.
   /// -> datetime | str | none
   modified: none,
-  /// Alias for `created`.
-  /// -> datetime | str | none
-  date: none,
-  /// Alias for `modified`.
-  /// -> datetime | str | none
-  updated: none,
   /// Post language (`auto` inherits from `site` and auto-detects the languages in its
   /// `#tr(...)` blocks; a code such as `"en"`, or an array such as `("en", "de", "fr")`).
   /// -> auto | str | array
@@ -178,8 +174,8 @@
   /// Optional `hreflang` alternate URLs (`(de: "de/posts/foo/index.html")`).
   /// -> dictionary | array | none
   alternates: none,
-  /// Post author; falls back to `site.with(author: ...)` inside a bundle.
-  /// -> content | str | none
+  /// Author, or several: `("Ada Lovelace", "Charles Babbage")`. Falls back to `site(author: ...)`.
+  /// -> content | str | array | none
   author: none,
   /// Optional EWD-style monograph code (e.g. `"EWD-02"`) rendered right beneath `author` in post frontmatter.
   /// -> content | str | none
@@ -206,9 +202,9 @@
   /// Explicit slug override; defaults to `<label>` or `.typ` filename.
   /// -> auto | str
   slug: auto,
-  /// Optional custom bundle output path when mounting in `site.typ` (defaults to `<posts-dir>/<slug>/index.html`).
+  /// Bundle path of the page, in place of `<posts-dir>/<slug>/index.html`.
   /// -> str | none
-  path: none,
+  route: none,
   /// Optional `.typ` source override when mounting via `include` instead of `path(...)`.
   /// -> path | str | none
   src: none,
@@ -225,9 +221,6 @@
   /// `(label:, value:)` to add one (`auto`: `site(props: ...)`).
   /// -> auto | array
   props: auto,
-  /// `false` leaves out the `words` and `reading` rows.
-  /// -> bool
-  show-wordcount: true,
   /// Exclude post from homepage listings, `sitemap.xml`, and RSS / Atom feeds when `true`.
   /// -> bool
   draft: false,
@@ -246,12 +239,12 @@
   /// Automatically route normal `@bib` bibliography citations into right-margin sidenotes.
   /// -> bool
   citations-as-sidenotes: false,
-  /// Render compile-time backlinks footer at the bottom of the post (`auto` inherits from `site`).
+  /// The pages that link here, at the end of the post (`auto` inherits from `site`).
   /// -> auto | bool
-  show-backlinks: auto,
-  /// Render chronological older / newer navigation at the bottom of the post (`auto` inherits from `site`).
+  backlinks: auto,
+  /// Links to the older and the newer post (`auto` inherits from `site`).
   /// -> auto | bool
-  show-post-nav: auto,
+  post-nav: auto,
   /// Copy-button script (`auto`: `site(copy-button: ...)`; `str`: a script in its place).
   /// -> auto | bool | str
   copy-button: auto,
@@ -289,7 +282,7 @@
     return mount(
       body,
       slug: slug,
-      route: path,
+      route: route,
       collection: mount-collection,
       assets: assets,
     )
@@ -299,7 +292,7 @@
     return mount(
       body,
       slug: slug,
-      route: path,
+      route: route,
       collection: mount-collection,
       assets: assets,
       src: src,
@@ -308,8 +301,8 @@
 
   let title = if title == auto { [Untitled] } else { title }
   let explicit-slug = if slug == auto { none } else { slug }
-  let eff-created = if created != none { created } else { date }
-  let eff-modified = if modified != none { modified } else { updated }
+  let eff-created = created
+  let eff-modified = modified
   let initial-langs = resolve-page-langs(lang, scan-nodes: (
     title,
     subtitle,
@@ -397,15 +390,15 @@
     } else {
       false
     }
-    let eff-backlinks = if show-backlinks != auto {
-      show-backlinks == true
+    let eff-backlinks = if backlinks != auto {
+      backlinks == true
     } else if site-config != none {
       site-config.at("backlinks", default: false)
     } else {
       false
     }
-    let eff-post-nav = if show-post-nav != auto {
-      show-post-nav == true
+    let eff-post-nav = if post-nav != auto {
+      post-nav == true
     } else if site-config != none {
       site-config.at("post-nav", default: false)
     } else {
@@ -436,7 +429,6 @@
     let rows = {
       let site-props = cfg-of("props", auto)
       let names = if props != auto { props } else if site-props != auto { site-props } else { default-props }
-      let names = if show-wordcount { names } else { names.filter(p => p not in ("words", "reading")) }
       article-props(
         (
           meta: meta-payload,
@@ -552,10 +544,10 @@
               [#metadata(none)<thyme-body-end>]
 
               if eff-backlinks {
-                backlinks()
+                render-backlinks()
               }
               if eff-post-nav {
-                post-nav()
+                render-post-nav()
               }
             },
           )
@@ -641,7 +633,7 @@
             ),
             inset: (y: 0.5em),
             {
-              set text(font: merged-theme.mono-fonts, size: 0.76em)
+              set text(font: paged-fonts(merged-theme.monospace), size: 0.76em)
               grid(
                 columns: (5.8em, 1fr),
                 row-gutter: 0.38em,
@@ -660,10 +652,10 @@
       [#metadata(none)<thyme-body-end>]
 
       if eff-backlinks {
-        backlinks()
+        render-backlinks()
       }
       if eff-post-nav {
-        post-nav()
+        render-post-nav()
       }
 
       sidenote-bottom-guard()

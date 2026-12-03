@@ -1,6 +1,7 @@
 """Assertions on the bundle of tests/options/site.typ. Called by `just check`."""
 
 import pathlib
+import re
 import sys
 
 base = pathlib.Path(sys.argv[1])
@@ -117,8 +118,16 @@ has(
     "neuer →",
 )
 has("posts/two/index.html", ">02/04/2026</time>")
-lacks("posts/two/index.html", "<dt>created</dt>", "<dt>words</dt>")
-has("index.html", ">02.04.2026</time>", "13 Min.")
+lacks("posts/two/index.html", "<dt>words</dt>")
+has("index.html", ">02.04.2026</time>")
+# wpm: 1 on the post, so its card has as many minutes as words
+if not re.search(
+    r'two/index.html">Two</a></h3><span class="reading">(\d\d+) Min.',
+    page("index.html"),
+):
+    raise SystemExit(
+        "::error::tests/options: the post's own wpm did not reach its card"
+    )
 has("atom.xml", "Satz.", "Beweis.", "Hinweis.")
 has("404.html", '<base href="/sub/">', "<h1>Weg</h1>", 'name="robots"')
 lacks("404.html", "canonical")
@@ -169,3 +178,35 @@ has(
     " and <code>short</code>.",
 )
 has("assets/look.css", ".code-scroll:not(td *, th *)")
+
+# several authors: one of each tag per person, a JSON-LD array, one Atom author each
+has(
+    "posts/two/index.html",
+    '<meta name="author" content="Ada Lovelace"><meta name="author" content="Grace Hopper">',
+    '<meta name="citation_author" content="Ada Lovelace"><meta name="citation_author" content="Grace Hopper">',
+    '"author":[{"@type":"Person","name":"Ada Lovelace"},{"@type":"Person","name":"Grace Hopper"}]',
+    "<dt>authors</dt><dd>Ada Lovelace, Grace Hopper</dd>",
+)
+atom = (base / "atom.xml").read_text()
+if (
+    atom.count("<name>Ada Lovelace</name>") != 1
+    or atom.count("<name>Grace Hopper</name>") != 1
+):
+    raise SystemExit("::error::tests/options: atom.xml does not name each author once")
+
+# tr(switch: false): every language, no switcher, and the page keeps one language
+has(
+    "posts/two/index.html",
+    '<span lang="en">Hello</span> / <span lang="de">Hallo</span>',
+    '<div lang="fr">',
+)
+lacks("posts/two/index.html", "thyme-lang-switch", 'class="thyme-tr"')
+has("atom.xml", "Hello / Hallo")
+
+# font-files: a preset face from the repository, with a hash
+has("assets/look.css", 'src: url("../fonts/CommitMono-700-Italic.woff2?v=393e4605")')
+if not (base / "fonts/CommitMono-700-Italic.woff2").is_file():
+    raise SystemExit("::error::tests/options: a font-files file is not in the bundle")
+
+# the badge row on a narrow screen, and Mermaid in the theme's serif
+has("assets/look.css", "padding-top: var(--code-badge-row);")

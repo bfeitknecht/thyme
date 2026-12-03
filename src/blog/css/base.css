@@ -157,7 +157,7 @@ hr {
 
 /* Inline Code & Keyboard Shortcuts */
 code, pre, kbd, samp {
-  font-family: var(--mono);
+  font-family: var(--monospace);
   font-feature-settings: "liga" 0;
 }
 
@@ -191,7 +191,7 @@ pre {
 }
 
 kbd {
-  font-family: var(--mono);
+  font-family: var(--monospace);
   font-size: 0.78em;
   padding: calc(var(--space) * 0.08) calc(var(--space) * 0.36);
   border: var(--frame-rule);

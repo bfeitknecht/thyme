@@ -2,10 +2,49 @@
 
 All notable changes to this project will be documented in this file.
 
+Versions without a note are on [Typst Universe](https://typst.app/universe/package/thyme).
+
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-02
+
+The names a site writes are meant to stay from here to 1.0.
+
+### Changed (breaking)
+
+- **Font stacks are `serif`, `sans`, `monospace` and `math`** in `theme`, and `--serif`,
+  `--sans`, `--monospace`, `--math` in CSS. They were `serif-fonts`, `sans-fonts`,
+  `mono-fonts`, `math-fonts` and `--mono`. The `*-tail` keys are gone: each stack ends with its
+  generic family by itself (`serif`, `sans-serif`, `ui-monospace, monospace`, `math`).
+- The monospace stack lost `"Commit Mono"`, which came after DejaVu Sans Mono and was never
+  reached.
+- One name per option: `post(backlinks:, post-nav:)` and `webpage(backlinks:, post-nav:)`
+  (were `show-backlinks`, `show-post-nav`), `post(route:)` (was `path`).
+- Removed, as it said the same as another option: `post(date:, updated:)` (`created`,
+  `modified`), `post(show-wordcount:)` (`props`), `blog.site(show-reading:)`
+  (`entries: (reading: true)`).
+- Code blocks with a language badge or a copy button have a row for them above the code. A
+  long first line ran under them, on a phone in particular (`--code-badge-row`).
+
+### Added
+
+- **Several authors.** `author` on `site`, `webpage` and `post` takes an array: one
+  `<meta name="author">`, `citation_author`, `article:author` and Atom `<author>` per person,
+  a JSON-LD array, and the row `authors`.
+- **`theme.font-files`.** The font files themselves, as `path(...)`: each serves the faces whose
+  `file` has its name and goes into the bundle with a `?v=` hash.
+  `font-files: theme-default.fonts.map(f => path("fonts/" + f.file))` self-hosts the
+  preset's fonts.
+- **`tr(..., switch: false)`** shows every language at once, for one bilingual example in a page
+  of one language. It adds no language to the page.
+
+### Fixed
+
+- Mermaid diagrams are set in the theme's serif, not Mermaid's Trebuchet. In HTML a diagram is
+  an image, which loads no web font, so the reader sees an installed font from the stack.
 
 ## [0.4.2] - 2026-12-02
 
@@ -14,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `sitemap.xml` lists the index pages of collections and mounted files without `webpage`.
 
 ## [0.4.1] - 2026-12-02
+
+Not submitted to Typst Universe; its changes reached it with a later version.
 
 ### Changed
 
@@ -36,6 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An `image` that is also in `assets` does not stop the build.
 
 ## [0.4.0] - 2026-12-01
+
+Not submitted to Typst Universe; its changes reached it with a later version.
 
 The core owns the mechanism; `blog` is a dictionary of defaults and a shell. The HTML of a
 blog looks the same as in 0.3.0.
@@ -71,6 +114,8 @@ blog looks the same as in 0.3.0.
 
 ## [0.3.0] - 2026-12-01
 
+Not submitted to Typst Universe; its changes reached it with a later version.
+
 The defaults look the same: every element of five sites has the same computed style and
 position as in 0.2.2, on wide and narrow screens, in light, dark and print.
 
@@ -99,6 +144,8 @@ position as in 0.2.2, on wide and narrow screens, in light, dark and print.
   had no CSS.
 
 ## [0.2.2] - 2026-12-01
+
+Not submitted to Typst Universe; its changes reached it with a later version.
 
 ### Added
 
@@ -185,6 +232,8 @@ position as in 0.2.2, on wide and narrow screens, in light, dark and print.
   column right (the line-number gutter now has a real two-digit minimum width).
 
 ## [0.1.4] - 2026-11-24
+
+Not submitted to Typst Universe; its changes reached it with a later version.
 
 ### Added
 

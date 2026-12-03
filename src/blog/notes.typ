@@ -5,6 +5,7 @@
 #import "../labels.typ": ui-string, ui-symbol
 #import "../text.typ": word-hint
 #import "theme.typ": active-theme
+#import "../fonts.typ": paged-fonts
 
 #let blog-sn-counter = counter("blog/sidenote")
 #let blog-html-id-counter = counter("blog/html-note-id")
@@ -37,7 +38,7 @@
 
 #let format-paged-note(num-content, source-loc, theme-config, body) = {
   set text(
-    font: theme-config.serif-fonts,
+    font: paged-fonts(theme-config.serif),
     size: 0.85em,
     fill: theme-config.muted-light,
   )

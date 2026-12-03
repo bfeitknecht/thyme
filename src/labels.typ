@@ -9,6 +9,7 @@
   en: (
     home: "/..",
     author: "author",
+    authors: "authors",
     monograph: "monograph",
     created: "created",
     modified: "modified",
@@ -47,6 +48,7 @@
   ),
   de: (
     author: "Autor",
+    authors: "Autoren",
     monograph: "Monografie",
     created: "erstellt",
     modified: "geändert",
@@ -84,6 +86,7 @@
   ),
   fr: (
     author: "auteur",
+    authors: "auteurs",
     monograph: "monographie",
     created: "créé",
     modified: "modifié",

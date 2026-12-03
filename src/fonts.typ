@@ -101,13 +101,31 @@
   let base = normalize-font-base(opts.at("base", default: none))
   // A face with a `cdn` URL is one a preset brings. With neither a base nor the CDN
   // there is nowhere to load it from, so it has no source.
-  if face.cdn != none and base == none {
+  let own-file = face.files.any(f => (
+    type(f) == str
+      and opts
+        .at("files", default: ())
+        .any(p => (
+          _basename(unwrap-typ-path(p)) == f
+        ))
+  ))
+  if face.cdn != none and base == none and not own-file {
     return if opts.at("cdn", default: false) {
       let url = face.cdn + q(opts.at("version", default: none))
       ((url: url, href: url, format: _format(face.cdn), asset: none),)
     } else { () }
   }
-  face.files.map(f => {
+  // `font-files`: a `path(...)` whose name is that of a file of the face takes its place.
+  let given = (:)
+  for p in opts.at("files", default: ()) {
+    if type(p) != path { panic("`font-files` takes `path(...)` values, got " + repr(p)) }
+    given.insert(_basename(unwrap-typ-path(p)), p)
+  }
+  let files = face.files.map(f => if type(f) == str and f in given { given.at(f) } else { f })
+  if face.cdn != none and files.any(f => type(f) == path) {
+    face.cdn = none
+  }
+  files.map(f => {
     if type(f) == path {
       let data = read(f, encoding: none)
       let out = opts.at("dir", default: "fonts") + "/" + _basename(unwrap-typ-path(f))
@@ -225,6 +243,14 @@
   "ui-monospace",
   "ui-rounded",
 )
+
+/// A font list for paged output: the CSS generic families left out, since Typst knows no
+/// font by those names.
+/// -> array
+#let paged-fonts(fonts) = {
+  let list = if type(fonts) == array { fonts } else { (fonts,) }
+  list.filter(f => str(f) not in _generic-families)
+}
 
 /// Print a CSS font stack: the families, each followed by its metric-matched fallback, then
 /// the tail. Generic families stay unquoted.
