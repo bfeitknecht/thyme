@@ -9,44 +9,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-02
+## [0.6.0] - 2026-12-03
 
-The names a site writes are meant to stay from here to 1.0.
+The public names settle here: one word per option, wherever one word is clear. 1.0 follows
+when they have held. 0.5.0 was never released; its changes are in this version.
 
 ### Changed (breaking)
 
-- **Font stacks are `serif`, `sans`, `monospace` and `math`** in `theme`. They were
-  `serif-fonts`, `sans-fonts`, `mono-fonts` and `math-fonts`; the CSS tokens stay `--serif`,
-  `--sans`, `--mono` and `--math`. The `*-tail` keys are gone: each stack ends with its
-  generic family by itself (`serif`, `sans-serif`, `ui-monospace, monospace`, `math`).
+Renamed options, with the old name gone:
+
+| Before                                                                      | Now                                              |
+| --------------------------------------------------------------------------- | ------------------------------------------------ |
+| `author`                                                                    | `authors` (a list, or one name)                  |
+| `rss-path`, `atom-path`, `sitemap-path`, `feed-content`, `feed-epoch`       | `rss`, `atom`, `sitemap`, `feed`, `epoch`        |
+| `tag-pages`, `tags-dir`                                                     | `tags`: the directory of the archives, or `none` |
+| `heading-permalinks`, `open-graph`, `scholar-meta`, `json-ld`               | `permalinks`, `opengraph`, `scholar`, `schema`   |
+| `expose-source`, `not-found-page`, `wrap-main`, `date-format`, `cache-hash` | `source`, `missing`, `wrap`, `dates`, `hash`     |
+| `topbar-css`, `i18n-css`                                                    | `css`                                            |
+| `post-nav` (option and function)                                            | `pager`                                          |
+| `show-backlinks`, `show-post-nav` on `post` and `webpage`                   | `backlinks`, `pager`                             |
+| `post(path:, page-width:, numbered-headings:)`                              | `route`, `width`, `numbered`                     |
+| `post(footnotes-as-sidenotes:, citations-as-sidenotes:)`                    | `footnotes`, `citations`                         |
+| `copy-button`, `base-stylesheet`                                            | `copy`, `stylesheet`                             |
+| `posts(show-summary:)`, `diagram(invert-dark:)`                             | `summary`, `invert`                              |
+| `robots-txt(site-url:, sitemap-path:)`                                      | `url`, `sitemap`                                 |
+| `preset(theme-color:, topbar-css:, font-preloads:, paged-style:)`           | `tint`, `css`, `preloads`, `style`               |
+| `symbols: (title-separator:, language-separator:)`                          | `separator`, `languages`                         |
+
+The theme:
+
+| Before                                                                                             | Now                                                                      |
+| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `paper-light`, `paper-dark` (and every colour)                                                     | `paper: (light:, dark:)`                                                 |
+| `serif-fonts`, `sans-fonts`, `mono-fonts`, `math-fonts`                                            | `serif`, `sans`, `mono`, `math`; the `*-tail` keys are gone              |
+| `fonts`, `font-fallbacks`, `font-display`, `font-preload`, `font-base`, `font-version`, `font-cdn` | `fonts: (faces:, fallbacks:, display:, preload:, base:, version:, cdn:)` |
+| `section-numbering`, `print-margin`, `page-width`, `font-size`                                     | `numbering`, `print`, `width`, `size`                                    |
+
+A dictionary in the theme merges into the default's: `paper: (light: red)` keeps the dark
+paper, `fonts: (base: "/fonts/")` keeps the faces.
+
+Removed, because another option says it: `site(theme-color:)` (a preset's `tint`, or
+`head`), `home-text` (the `home` label), `pager`'s labels (`older`, `newer`), `zebraw`'s
+colour arguments (pass them through), `blog.site(stylesheet-path:, posts-dir:)`
+(`collections: (posts: (dir: ...))`), `blog.site(show-reading:)` (`entries: (reading:
+true)`), `post(date:, updated:, show-wordcount:)` (`created`, `modified`, `props`),
+`theme.font-faces`.
+
 - The monospace stack lost `"Commit Mono"`, which came after DejaVu Sans Mono and was never
   reached.
-- `author` is `authors`, on `site`, `webpage`, `post` and in `props`.
-- One name per option: `post(backlinks:, post-nav:)` and `webpage(backlinks:, post-nav:)`
-  (were `show-backlinks`, `show-post-nav`), `post(route:)` (was `path`).
-- Removed, as it said the same as another option: `post(date:, updated:)` (`created`,
-  `modified`), `post(show-wordcount:)` (`props`), `blog.site(show-reading:)`
-  (`entries: (reading: true)`).
 - Code blocks with a language badge or a copy button have a row for them above the code. A
   long first line ran under them, on a phone in particular (`--code-badge-row`).
 
 ### Added
 
-- **Several authors.** `authors` on `site`, `webpage` and `post` takes a list, `("Ada
-Lovelace", "Grace Hopper")`, or one name: one `<meta name="author">`, `citation_author`,
-  `article:author` and Atom `<author>` per person, and a JSON-LD array. The row of a post's
-  head is `authors`; its label says "author" for one person.
-- **`theme.font-files`.** The font files themselves, as `path(...)`: each serves the faces whose
-  `file` has its name and goes into the bundle with a `?v=` hash.
-  `font-files: theme-default.fonts.map(f => path("fonts/" + f.file))` self-hosts the
-  preset's fonts.
-- **`tr(..., switch: false)`** shows every language at once, for one bilingual example in a page
-  of one language. It adds no language to the page.
+- **Several authors.** `authors` on `site`, `webpage` and `post`: one `<meta name="author">`,
+  `citation_author`, `article:author` and Atom `<author>` per person, and a JSON-LD array. The
+  row of a post's head is `authors`; its label says "author" for one person.
+- **`theme.fonts.files`.** The font files themselves, as `path(...)`: each serves the faces
+  whose `file` has its name and goes into the bundle with a `?v=` hash.
+- **`tr(..., switch: false)`** shows every language at once, for one bilingual example in a
+  page of one language. It adds no language to the page.
 
 ### Fixed
 
 - Mermaid diagrams are set in the theme's serif, not Mermaid's Trebuchet. In HTML a diagram is
   an image, which loads no web font, so the reader sees an installed font from the stack.
+
+### Internal
+
+- The stylesheet is plain CSS: rules for either side of the breakpoint are files of their own,
+  and Typst writes the media queries, `@page` and the theme's tokens around them.
+- About 540 fewer lines of Typst than 0.4.2, with the features above: the feed serializer,
+  the `<meta>` tags, cross-references, backlinks, sidenotes and the paged look of a post do
+  the same with less.
 
 ## [0.4.2] - 2026-12-02
 

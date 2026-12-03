@@ -50,10 +50,21 @@
   show math.equation: set text(font: paged-fonts(t.math))
   show raw: set text(font: mono, size: 0.84em)
   let code = (fill: t.surface-1.light, radius: 2pt)
-  show raw.where(block: false): box.with(..code, stroke: 0.45pt + rule, inset: (x: 0.3em, y: 0.12em), outset: (
-    y: 0.12em,
-  ))
-  show raw.where(block: true): block.with(..code, width: 100%, stroke: 0.55pt + rule, inset: (x: 0.9em, y: 0.75em), radius: 2.5pt)
+  show raw.where(block: false): box.with(
+    ..code,
+    stroke: 0.45pt + rule,
+    inset: (x: 0.3em, y: 0.12em),
+    outset: (
+      y: 0.12em,
+    ),
+  )
+  show raw.where(block: true): block.with(
+    ..code,
+    width: 100%,
+    stroke: 0.55pt + rule,
+    inset: (x: 0.9em, y: 0.75em),
+    radius: 2.5pt,
+  )
 
   show link: it => if type(it.dest) in (str, location, label) and not is-sidenote-link(it.body) {
     underline(stroke: 0.5pt + muted, offset: 2pt, text(fill: ink, it))
@@ -64,13 +75,20 @@
     if numbered { _paged-sec-counter.step() }
     block(width: 100%, above: 1.85em, below: 0.78em, inset: (bottom: 0.38em), stroke: (bottom: 0.55pt + rule), context {
       if numbered {
-        text(font: mono, size: 0.78em, weight: "regular", fill: muted, numbering(t.numbering, _paged-sec-counter.get().first()))
+        text(font: mono, size: 0.78em, weight: "regular", fill: muted, numbering(
+          t.numbering,
+          _paged-sec-counter.get().first(),
+        ))
         h(0.55em)
       }
       text(size: 1.38em, weight: "semibold", it.body)
     })
   }
-  show heading.where(level: 2): it => block(above: 1.35em, below: 0.55em, text(size: 1.14em, weight: "semibold", it.body))
+  show heading.where(level: 2): it => block(above: 1.35em, below: 0.55em, text(
+    size: 1.14em,
+    weight: "semibold",
+    it.body,
+  ))
   show heading.where(level: 3): it => block(above: 1.1em, below: 0.45em, text(size: 1.02em, weight: "semibold", emph(
     it.body,
   )))

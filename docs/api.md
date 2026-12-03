@@ -23,32 +23,39 @@ doc-comment for _behaviour_.
 | `backlinks`  | Compile-time backlinks to the pages that link here.                                                                    |
 | `posts`      | List of the entries of a collection: `posts(collection: "notes", limit: 5)`.                                           |
 | `tag-cloud`  | The tags with their number of entries.                                                                                 |
-| `post-nav`   | Links to the older and newer entry of the same collection.                                                             |
+| `pager`      | Links to the older and newer entry of the same collection.                                                             |
 | `preset`     | Describe a design for `site(preset: ...)`.                                                                             |
 | `tr`         | Declare a document's text once per language: `tr(en: [...], de: [...])`. `switch: false` shows every language at once. |
 | `robots-txt` | Build a `robots.txt` string, as a starting point you then own.                                                         |
 
-The options of `site`, beyond title, url, authors, language and feeds:
+The options of `site`, beyond `title`, `url`, `description`, `lang` and `src`:
 
-| Option                                                      | What it does                                                                                                                                                       |
-| :---------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `collections`                                               | Groups of pages with a route, index, feed, tags and older/newer links (below).                                                                                     |
-| `preset`                                                    | A design (below).                                                                                                                                                  |
-| `slots`                                                     | Functions in place of `top-bar`, `article-header`, `entry-card`, `footer`, `not-found` (below).                                                                    |
-| `nav`, `footer`                                             | Section links in the top bar; the same footer on every page. Use absolute or `<label>` links.                                                                      |
-| `pages`                                                     | Pages written in the site file: `(slug:, title:, body:, class:)`.                                                                                                  |
-| `tag-pages`, `tags-dir`                                     | An archive per tag.                                                                                                                                                |
-| `post-nav`                                                  | Older and newer links under every entry.                                                                                                                           |
-| `entries`                                                   | Entry cards: `level`, `date`, `date-format`, `reading`, `summary`, `tags`, `image`.                                                                                |
-| `head`                                                      | Content for every page's `<head>`, or a function of the page.                                                                                                      |
-| `scripts`                                                   | `path("x.js")`, a URL, or `(path:, data:, type:, defer:, async:)`.                                                                                                 |
-| `class`                                                     | Class of `<body>`, or a function of the page. `<body data-page>` is always the kind of the page: `home`, `post`, `page`, `collection`, `tags`, `tag`, `not-found`. |
-| `authors`                                                   | Who writes the site: `("Ada Lovelace", "Grace Hopper")`, or one name. Pages inherit it.                                                                            |
-| `labels`, `symbols`, `date-format`, `wpm`                   | Every word, sign, date and reading time thyme writes (English, German and French are built in: `src/labels.typ`).                                                  |
-| `image`, `open-graph`, `twitter`, `json-ld`, `scholar-meta` | Metadata. A page has its own `image` and `json-ld`; a `json-ld` function gets `(page, default)`.                                                                   |
-| `theme-color`                                               | A colour or `(light:, dark:)`. The core has none of its own.                                                                                                       |
-| `topbar-css`, `i18n-css`                                    | `false` drops the only CSS the core has.                                                                                                                           |
-| `cache-hash`                                                | `?v=<hash>` on `stylesheets` and `scripts`.                                                                                                                        |
+| Option                                      | What it does                                                                                                                                                       |
+| :------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `authors`                                   | Who writes the site: `("Ada Lovelace", "Grace Hopper")`, or one name. Pages inherit it.                                                                            |
+| `collections`                               | Groups of pages with a route, index, feed, tags and older/newer links (below).                                                                                     |
+| `preset`                                    | A design (below).                                                                                                                                                  |
+| `slots`                                     | Functions in place of `top-bar`, `article-header`, `entry-card`, `footer`, `not-found` (below).                                                                    |
+| `nav`, `footer`                             | Section links in the top bar; the same footer on every page. Use absolute or `<label>` links.                                                                      |
+| `pages`                                     | Pages written in the site file: `(slug:, title:, body:, class:)`.                                                                                                  |
+| `missing`                                   | The page for a URL that is not there (`404.html`): `true`, your content, or `false`.                                                                               |
+| `tags`                                      | Directory of the tag archives, one page per tag, or `none`.                                                                                                        |
+| `pager`                                     | Older and newer links under every entry.                                                                                                                           |
+| `backlinks`                                 | The pages that link here, under every page.                                                                                                                        |
+| `permalinks`                                | A `§` link on every section heading.                                                                                                                               |
+| `entries`                                   | Entry cards: `level`, `date`, `dates`, `reading`, `summary`, `tags`, `image`.                                                                                      |
+| `rss`, `atom`, `sitemap`, `feed`, `epoch`   | Paths of the feeds and the sitemap (`none` for none), `"summary"` or the `"full"` text in a feed entry, and the date in the feeds' ids.                            |
+| `robots`, `llms`                            | Your `robots.txt` and `llms.txt`, as `path(...)`, copied as they are.                                                                                              |
+| `head`                                      | Content for every page's `<head>`, or a function of the page.                                                                                                      |
+| `stylesheets`, `scripts`, `assets`          | Files for every page: `path(...)`, `(path:, data:)`, and for scripts a URL or `(type:, defer:, async:)`.                                                           |
+| `favicon`, `image`                          | The icon, and the image for pages without their own (`og:image`).                                                                                                  |
+| `class`                                     | Class of `<body>`, or a function of the page. `<body data-page>` is always the kind of the page: `home`, `post`, `page`, `collection`, `tags`, `tag`, `not-found`. |
+| `labels`, `symbols`, `dates`, `wpm`         | Every word, sign, date and reading time thyme writes (English, German and French are built in: `src/labels.typ`).                                                  |
+| `opengraph`, `twitter`, `schema`, `scholar` | Metadata: OpenGraph, Twitter cards, structured data (schema.org; a function gets `(page, default)`), Google Scholar. A page has its own `image` and `schema`.      |
+| `source`                                    | Publish each page's `.typ` file and link it (`true`, `false`, or the label of the link).                                                                           |
+| `css`                                       | `false` drops the only CSS the core has (language switcher, top bar).                                                                                              |
+| `hash`                                      | `?v=<hash>` on `stylesheets` and `scripts`.                                                                                                                        |
+| `wrap`                                      | Put the homepage's body in `<main>`.                                                                                                                               |
 
 A misspelled option, slot, label, theme key or collection option is an error.
 
@@ -106,7 +113,7 @@ A preset is a dictionary of defaults and a few functions; `preset(...)` builds i
 `blog` is one (`blog.blog-preset`). See `tests/preset/site.typ` for a whole one.
 
 ```typst
-#import "@preview/thyme:0.5.0": kit, preset
+#import "@preview/thyme:0.6.0": kit, preset
 
 #let plain = preset(
   shell: (..args, body) => kit.shell(..args, html.div(class: "frame", body)),
@@ -142,7 +149,7 @@ A preset is a dictionary of defaults and a few functions; `preset(...)` builds i
 | `blog-preset`                           | That preset, to pass to the core or to build on.                                               |
 | `webpage`, `mount`, `file`, `backlinks` | As in core.                                                                                    |
 | `post`                                  | One blog post, with its route, feed entry and metadata.                                        |
-| `posts`, `tag-cloud`, `post-nav`        | As in core.                                                                                    |
+| `posts`, `tag-cloud`, `pager`           | As in core.                                                                                    |
 
 ### Theme
 
@@ -186,11 +193,10 @@ A preset is a dictionary of defaults and a few functions; `preset(...)` builds i
 
 **Options of `blog.site` next to the core's:**
 
-- `theme`, `base-stylesheet`, `stylesheet-path` — see [`styling.md`](styling.md).
-- `posts-dir` — the `dir` of the collection `posts`.
+- `theme`, `stylesheet` — see [`styling.md`](styling.md).
 - `props` — the rows of a post's head, in order: `("created", (key: "tags", label: [topics]), (label: "DOI", value: [...]))`. A post can set its own.
-- `copy-button` — `auto`, `true`, `false`, or a script of yours in its place.
-- Tag archives, `rss.xml` and `atom.xml` are on.
+- `copy` — the copy button's script: `auto`, `true`, `false`, or a script of yours.
+- Tag archives (`tags: "tags"`), `rss.xml` and `atom.xml` are on.
 
 **Applied for you, so not exported:**
 

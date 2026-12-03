@@ -1,13 +1,13 @@
 // Pages of a bundle: `mount`, `file`, `webpage`, their metadata, the queries over them and
 // the backlinks between them.
 
-#import "config.typ": collections-with, config, inherit, style, site-config
+#import "config.typ": collections-with, config, inherit, site-config, style
 #import "i18n.typ": assert-complete-translations, resolve-page-langs
 #import "labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-wpm
 #import "paths.typ": (
-  date-sort-key, doc-page-meta, emit-doc-marker, find-doc-containing, format-date, join-path, parent-dir,
-  rel-href, relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path, slugify,
-  unwrap-typ-path, with-html-headings, with-smart-refs,
+  date-sort-key, doc-page-meta, emit-doc-marker, find-doc-containing, format-date, join-path, parent-dir, rel-href,
+  relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path, slugify, unwrap-typ-path, with-html-headings,
+  with-smart-refs,
 )
 #import "shell.typ": render-core-shell
 #import "text.typ": count-words, estimate-reading-minutes

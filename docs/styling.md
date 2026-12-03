@@ -4,12 +4,12 @@ thyme ships one look, but it is a default, not a lock-in. There are four levels 
 customization. Each one goes further than the one before, and you only need the
 first that does the job.
 
-| Level                   | What you change                                                    | Where                             |
-| ----------------------- | ------------------------------------------------------------------ | --------------------------------- |
-| 1. `theme:`             | palette (light and dark), font stacks, self-hosted fonts, PDF page | `blog.site(theme: (...))`         |
-| 2. Design tokens        | type scale, measure, spacing, radius, links, code chips            | CSS variables in your stylesheet  |
-| 3. Your own rules       | anything, on the stable class names below                          | your stylesheet                   |
-| 4. Less or no thyme CSS | parts of the design, or all of it                                  | `blog.site(base-stylesheet: ...)` |
+| Level                   | What you change                                                    | Where                            |
+| ----------------------- | ------------------------------------------------------------------ | -------------------------------- |
+| 1. `theme:`             | palette (light and dark), font stacks, self-hosted fonts, PDF page | `blog.site(theme: (...))`        |
+| 2. Design tokens        | type scale, measure, spacing, radius, links, code chips            | CSS variables in your stylesheet |
+| 3. Your own rules       | anything, on the stable class names below                          | your stylesheet                  |
+| 4. Less or no thyme CSS | parts of the design, or all of it                                  | `blog.site(stylesheet: ...)`     |
 
 Add your stylesheet with `blog.site(stylesheets: (path("site.css"),))`. It is copied
 into the bundle and linked on every page, after thyme's.
@@ -37,49 +37,59 @@ The theme dictionary sets the palette and the fonts for both HTML and paged outp
 ```typst
 #show: blog.site.with(
   theme: (
-    paper-light: oklch(98%, 0.01, 90deg),
-    text-light: oklch(20%, 0.02, 260deg),
-    sans-fonts: ("Inter",),
-    font-base: "/fonts/",
+    paper: (light: oklch(98%, 0.01, 90deg)),
+    text: (light: oklch(20%, 0.02, 260deg)),
+    sans: ("Inter",),
+    fonts: (base: "/fonts/"),
   ),
 )
 ```
 
+A colour has a `light` and a `dark` value; give one and the other stays. Every dictionary
+in the theme works that way: it merges into the default's.
+
 ### Fonts
 
-| Key                                  | Default                                                   | What it does                                                                                                                  |
-| ------------------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `serif`, `sans`, `monospace`, `math` | STIX Two Text, Helvetica Neue, Commit Mono, STIX Two Math | the font stacks, for HTML and PDF. In HTML each ends with its generic family, and a web font is followed by its fallback.     |
-| `fonts`                              | `theme-default.fonts`                                     | the web fonts, as data (below)                                                                                                |
-| `font-fallbacks`                     | `theme-default.font-fallbacks`                            | local fonts scaled to the metrics of a web font, so text does not move when it arrives                                        |
-| `font-display`                       | `"swap"`                                                  | one value, or `("STIX Two Text": "optional", default: "swap")`                                                                |
-| `font-preload`                       | `()`                                                      | file names to preload on every page                                                                                           |
-| `font-files`                         | `()`                                                      | the files themselves, as `path(...)`: each serves the faces whose `file` has its name, and goes to `fonts/` with a `?v=` hash |
-| `font-base`, `font-version`          | `none`                                                    | or where you serve the files, and their `?v=`                                                                                 |
-| `font-cdn`                           | `false`                                                   | `true`: without a `font-base`, load thyme's fonts from jsDelivr. Otherwise the reader's own fonts are used.                   |
-| `font-faces`                         | `auto`                                                    | a `str` replaces every `@font-face` rule, `none` emits none                                                                   |
+| Key                             | Default                                                   | What it does                                                                                                              |
+| ------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `serif`, `sans`, `mono`, `math` | STIX Two Text, Helvetica Neue, Commit Mono, STIX Two Math | the font stacks, for HTML and PDF. In HTML each ends with its generic family, and a web font is followed by its fallback. |
+| `fonts`                         | below                                                     | the web fonts                                                                                                             |
+
+The keys of `fonts`:
+
+| Key               | Default                        | What it does                                                                                                                  |
+| ----------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `faces`           | STIX Two, Commit Mono          | the faces, as data (below); one of the preset's is emitted when a stack names its family                                      |
+| `fallbacks`       | Times New Roman, Menlo, scaled | local fonts scaled to the metrics of a web font, so text does not move when it arrives                                        |
+| `display`         | `"swap"`                       | one value, or `("STIX Two Text": "optional", default: "swap")`                                                                |
+| `preload`         | `()`                           | file names to preload on every page                                                                                           |
+| `files`           | `()`                           | the files themselves, as `path(...)`: each serves the faces whose `file` has its name, and goes to `fonts/` with a `?v=` hash |
+| `base`, `version` | `none`                         | or where you serve the files, and their `?v=`                                                                                 |
+| `cdn`             | `false`                        | `true`: without a `base`, load the preset's fonts from jsDelivr. Otherwise the reader's own fonts are used.                   |
 
 To serve the preset's own fonts from your repository:
 
 ```typst
-theme: (font-files: theme-default.fonts.map(f => path("fonts/" + f.file)))
+theme: (fonts: (files: theme-default.fonts.faces.map(f => path("fonts/" + f.file))))
 ```
 
 (Filter the list to self-host only some of them.)
 
-A face is a dictionary. `files` are names under `font-base`, URLs, or `path(...)`: a
-`path` is copied to `fonts/` in the bundle and linked with a `?v=` hash.
+A face is a dictionary. `files` are names under `base`, URLs, or `path(...)`: a `path` is
+copied to `fonts/` in the bundle and linked with a `?v=` hash.
 
 ```typst
 theme: (
   serif: ("Literata",),
-  font-display: "optional",
-  fonts: theme-default.fonts + (
-    (family: "Literata", files: (path("literata.woff2"),), weight: "400 700", preload: true),
-  ),
-  font-fallbacks: (
-    (family: "Literata Fallback", fallback-for: "Literata", local: "Georgia",
-     size-adjust: 103%, ascent-override: 92%),
+  fonts: (
+    display: "optional",
+    faces: theme-default.fonts.faces + (
+      (family: "Literata", files: (path("literata.woff2"),), weight: "400 700", preload: true),
+    ),
+    fallbacks: (
+      (family: "Literata Fallback", fallback-for: "Literata", local: "Georgia",
+       size-adjust: 103%, ascent-override: 92%),
+    ),
   ),
 )
 ```
@@ -90,13 +100,14 @@ family it stands in for.
 
 ### Light, dark, breakpoint, print
 
-| Key                 | Default                   | What it does                                                   |
-| ------------------- | ------------------------- | -------------------------------------------------------------- |
-| `mode`              | `auto`                    | `auto` follows the system, `"light"` and `"dark"` are fixed    |
-| `breakpoint`        | `"1100px"`                | below it the sidenotes fold into the text                      |
-| `section-numbering` | `"01"`                    | numbers of sections: `"01"`, `"1"`, `"I"`, `"i"`, `"A"`, `"a"` |
-| `mermaid`           | neutral, `#f1f1f1` labels | arguments for `@preview/merman`                                |
-| `print-margin`      | `"1.6cm 1.4cm"`           | the page margin on paper                                       |
+| Key                       | Default                   | What it does                                                   |
+| ------------------------- | ------------------------- | -------------------------------------------------------------- |
+| `mode`                    | `auto`                    | `auto` follows the system, `"light"` and `"dark"` are fixed    |
+| `breakpoint`              | `"1100px"`                | below it the sidenotes fold into the text                      |
+| `numbering`               | `"01"`                    | numbers of sections: `"01"`, `"1"`, `"I"`, `"i"`, `"A"`, `"a"` |
+| `mermaid`                 | neutral, `#f1f1f1` labels | arguments for `@preview/merman`                                |
+| `print`                   | `"1.6cm 1.4cm"`           | the page margin on paper                                       |
+| `width`, `margin`, `size` | `22cm`, …, `10.8pt`       | the page and the text size of paged output (PDF)               |
 
 `<html data-theme="dark">` (or `"light"`) wins over the system and over `mode`, so a
 switch of your own only has to set that attribute.
@@ -140,7 +151,7 @@ Set any of these on `:root` in your stylesheet. The defaults are thyme's look.
 | `--page-title-size`                                                 | `--step-3`                         | every other `h1` (posts, pages, tags)    |
 | `--entry-title-size`, `--entry-summary-size`, `--entry-image-ratio` | `--step-0`, `0.96rem`, `16 / 9`    | entry cards                              |
 | `--section-rule`                                                    | `1px solid var(--line)`            | the rule under `h2` (`none` removes it)  |
-| `--section-counter`                                                 | from `theme.section-numbering`     | the CSS counter style of section numbers |
+| `--section-counter`                                                 | from `theme.numbering`             | the CSS counter style of section numbers |
 
 ### Space
 
@@ -230,14 +241,14 @@ CHANGELOG entry.
 ## 4. Less or no thyme CSS
 
 The stylesheet has five parts: `"fonts"`, `"tokens"`, `"base"`, `"components"` and
-`"print"`. `blog.site(base-stylesheet: ("fonts", "tokens"))` emits only those, for a site
-that keeps the tokens and writes its own rules.
+`"print"`. `blog.site(stylesheet: ("fonts", "tokens"))` emits only those, for a site that
+keeps the tokens and writes its own rules.
 
-`base-stylesheet: false` emits no `css/style.css` and links only your `stylesheets`. The
+`stylesheet: false` emits no `css/style.css` and links only your `stylesheets`. The
 HTML stays the same, so the class names above are your hooks. (To change the HTML, use
 `slots`: [`api.md`](api.md).) Paged output (PDF) is not
 affected; it never used the stylesheet.
 
-The language switcher has its own CSS, only on pages in several languages. `i18n-css: false`
-drops it; then your stylesheet has to hide the languages that are not chosen. A core `site`
-also has a few rules for its top bar: `topbar-css: false`.
+The language switcher has its own CSS, only on pages in several languages, and a core `site`
+without a preset has a few rules for its top bar. `css: false` drops both; then your
+stylesheet has to hide the languages that are not chosen.

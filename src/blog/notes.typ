@@ -99,10 +99,13 @@
         class: "margin-toggle",
         "aria-label": ui-string(if numbered { "aria-sidenote" } else { "aria-marginnote" }) + " " + n,
       ))
-      html.span(class: if numbered { "sidenote" } else { "marginnote" }, {
-        show par: it => it.body + html.br()
-        body
-      })
+      html.span(
+        class: if numbered { "sidenote" } else { "marginnote" },
+        {
+          show par: it => it.body + html.br()
+          body
+        },
+      )
     } else {
       let t = active-theme()
       show link: it => {
