@@ -53,7 +53,7 @@ for path in EVERY_PAGE:
     )
 has("posts/eins/index.html", 'href="../../fonts/probe.woff2?v=393e4605" crossorigin')
 has(
-    "assets/look.css",
+    "css/style.css",
     'src: url("../fonts/probe.woff2?v=393e4605") format("woff2");',
     "font-display: optional;",
     "font-display: fallback;",
@@ -63,13 +63,13 @@ has(
     "size-adjust: 101.5%;",
     '--serif: "Probe Serif", "Probe Fallback", "Libertinus Serif", ui-serif, serif;',
 )
-lacks("assets/look.css", "font-display: swap;", '"STIX Two Text"')
+lacks("css/style.css", "font-display: swap;", '"STIX Two Text"')
 if not (base / "fonts/probe.woff2").is_file():
     raise SystemExit("::error::tests/options: a path(...) font is not in the bundle")
 
 # vars, and a post theme that emits only what it changes
 has(
-    "assets/look.css",
+    "css/style.css",
     "--radius: 5pt;",
     "--accent: light-dark(oklch(50% 0.1 20deg), gold);",
 )
@@ -85,7 +85,7 @@ has("posts/eins/index.html", "--measure-ratio: 0.7;")
 
 # stylesheet modules, mode, breakpoint, section numbers
 has(
-    "assets/look.css",
+    "css/style.css",
     "@layer thyme.tokens, thyme.base, thyme.components, thyme.print;",
     "color-scheme: light;",
     ':root:where([data-theme="dark"])',
@@ -93,7 +93,7 @@ has(
     "--section-counter: upper-roman;",
 )
 lacks(
-    "assets/look.css",
+    "css/style.css",
     "@layer thyme.print {",
     "@media print",
     "__",
@@ -153,11 +153,9 @@ has("n/index.html", "Notiz</a>", 'data-page="collection"')
 lacks("atom.xml", "Notiz")
 has("index.html", 'href="n/notiz/index.html"')
 lacks("index.html", "my copy script")
-if (base / "css").exists():
-    raise SystemExit("::error::tests/options: stylesheet-path was ignored")
 
 # a wide diagram keeps its proportions although Typst writes the height of the svg inline
-has("assets/look.css", "  max-width: 100%;\n  height: auto !important;")
+has("css/style.css", "  max-width: 100%;\n  height: auto !important;")
 has("posts/zwei-sprachen/index.html", '<svg style="overflow: visible; width:')
 
 # names of environments switch with the page; in a branch of `tr` there is one
@@ -177,7 +175,7 @@ has(
     '<span class="code-scroll"><code>typst compile --features html,bundle site.typ</code></span>',
     " and <code>short</code>.",
 )
-has("assets/look.css", ".code-scroll:not(td *, th *)")
+has("css/style.css", ".code-scroll:not(td *, th *)")
 
 # several authors: one of each tag per person, a JSON-LD array, one Atom author each
 has(
@@ -204,9 +202,9 @@ lacks("posts/two/index.html", "thyme-lang-switch", 'class="thyme-tr"')
 has("atom.xml", "Hello / Hallo")
 
 # font-files: a preset face from the repository, with a hash
-has("assets/look.css", 'src: url("../fonts/CommitMono-700-Italic.woff2?v=393e4605")')
+has("css/style.css", 'src: url("../fonts/CommitMono-700-Italic.woff2?v=393e4605")')
 if not (base / "fonts/CommitMono-700-Italic.woff2").is_file():
     raise SystemExit("::error::tests/options: a font-files file is not in the bundle")
 
 # the badge row on a narrow screen, and Mermaid in the theme's serif
-has("assets/look.css", "padding-top: var(--code-badge-row);")
+has("css/style.css", "padding-top: var(--code-badge-row);")

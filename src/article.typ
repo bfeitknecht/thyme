@@ -12,7 +12,7 @@
 // The value of one property, or `none` when the article has none.
 #let _value(key, a) = {
   let time(d, iso) = if iso != none {
-    let shown = ui-date(d, iso, fmt: a.date-format, lang: a.langs.first())
+    let shown = ui-date(d, iso, fmt: a.dates, lang: a.langs.first())
     if target() == "html" { html.elem("time", attrs: (datetime: iso), shown) } else { shown }
   }
   let words() = query-body-words(a.meta.base-words, doc-el: a.doc)
@@ -39,7 +39,7 @@
       let linked = a.path != none and tags-linked(a.meta.collection)
       for t in a.meta.tags.map(str) {
         if linked {
-          let to = join-path(config("tags-dir", default: "tags"), tag-slug(t), "index.html")
+          let to = join-path(config("tags"), tag-slug(t), "index.html")
           html.a(class: "prop-tag", href: rel-href(a.path, to), sym + t)
         } else {
           html.span(class: "prop-tag", sym + t)
@@ -56,7 +56,7 @@
 /// `context`.
 /// -> array
 #let article-props(
-  /// `meta` (the page record), `authors`, `monograph`, `langs`, `path`, `doc`, `date-format`.
+  /// `meta` (the page record), `authors`, `monograph`, `langs`, `path`, `doc`, `dates`.
   /// -> dictionary
   a,
   /// -> array

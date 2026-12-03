@@ -11,7 +11,7 @@
 #import "../labels.typ": ui-label, ui-symbol
 #import "../pages.typ": (
   backlinks as render-backlinks, extract-page-meta, lookup-source-href, mount, page-asset, page-meta-record,
-  post-nav as render-post-nav, query-doc-tr-codes,
+  pager as render-pager, query-doc-tr-codes,
 )
 #import "../paths.typ": find-doc-containing, with-html-headings, with-smart-refs
 #import "../shell.typ": render-top-bar
@@ -31,7 +31,7 @@
 #let style-paged-article(
   theme-config,
   lang: "en",
-  numbered-headings: true,
+  numbered: true,
   body,
 ) = {
   set text(
@@ -81,7 +81,7 @@
     fill: theme-config.text.light,
   )
   show heading.where(level: 1): it => {
-    if numbered-headings {
+    if numbered {
       _paged-sec-counter.step()
     }
     block(
@@ -91,7 +91,7 @@
       inset: (bottom: 0.38em),
       stroke: (bottom: 0.55pt + theme-config.border.light),
       context {
-        if numbered-headings {
+        if numbered {
           let n = _paged-sec-counter.get().first()
           let pad = numbering(theme-config.numbering, n)
           text(
@@ -208,12 +208,9 @@
   /// Optional `.typ` source override when mounting via `include` instead of `path(...)`.
   /// -> path | str | none
   src: none,
-  /// Backlink label at the top-left of HTML post pages (`auto`: the `home` label; omitted in PDF and print).
-  /// -> auto | content | str | none
-  home-text: auto,
-  /// How dates read on this post's page (`auto`: `site(date-format: ..)`).
+  /// How dates read on this post's page (`auto`: `site(dates: ..)`).
   /// -> auto | str | dictionary | function
-  date-format: auto,
+  dates: auto,
   /// Words-per-minute reading speed used to compute `reading` minutes (`auto`: `site(wpm: ..)`).
   /// -> auto | int
   wpm: auto,
@@ -229,44 +226,44 @@
   unlisted: false,
   /// Prefix top-level `=` sections with `01`, `02`, ... in `Commit Mono`.
   /// -> bool
-  numbered-headings: true,
+  numbered: true,
   /// Append `§` hover permalinks on section headings (`auto` inherits from `site`).
   /// -> auto | bool
-  heading-permalinks: auto,
+  permalinks: auto,
   /// Automatically route standard `#footnote[...]` calls into the right margin.
   /// -> bool
-  footnotes-as-sidenotes: true,
+  footnotes: true,
   /// Automatically route normal `@bib` bibliography citations into right-margin sidenotes.
   /// -> bool
-  citations-as-sidenotes: false,
+  citations: false,
   /// The pages that link here, at the end of the post (`auto` inherits from `site`).
   /// -> auto | bool
   backlinks: auto,
   /// Links to the older and the newer post (`auto` inherits from `site`).
   /// -> auto | bool
-  post-nav: auto,
-  /// Copy-button script (`auto`: `site(copy-button: ...)`; `str`: a script in its place).
+  pager: auto,
+  /// Copy-button script (`auto`: `site(copy: ...)`; `str`: a script in its place).
   /// -> auto | bool | str
-  copy-button: auto,
+  copy: auto,
   /// Structured data: `auto` inherits from `site`, `true`, `false` or a function
   /// `(page, default) => dictionary`.
   /// -> auto | bool | function
-  json-ld: auto,
+  schema: auto,
   /// Emit OpenGraph `<meta property="og:*">` tags (`auto` inherits from `site`).
   /// -> auto | bool
-  open-graph: auto,
+  opengraph: auto,
   /// Emit Google Scholar Highwire `<meta name="citation_*">` tags (`auto` inherits from `site`).
   /// -> auto | bool
-  scholar-meta: auto,
+  scholar: auto,
   /// Additional `<head>` elements injected into this post's HTML document.
   /// -> content | none
   head: none,
   /// Per-post theme overrides layered onto the active site theme.
   /// -> dictionary
   theme: (:),
-  /// Paged preview width override (`auto` uses `theme.width`).
+  /// Page width in paged output (`auto`: `theme.width`).
   /// -> auto | length
-  page-width: auto,
+  width: auto,
   /// Paged preview margin override (`auto` uses `theme.margin`).
   /// -> auto | dictionary
   margin: auto,
@@ -335,14 +332,14 @@
   reset-sidenotes()
   _paged-sec-counter.update(0)
 
-  set footnote.entry(separator: if footnotes-as-sidenotes { none } else {
+  set footnote.entry(separator: if footnotes { none } else {
     line(length: 30%, stroke: 0.5pt)
   })
-  show footnote.entry: it => if footnotes-as-sidenotes { none } else { it }
-  show footnote: fn => if footnotes-as-sidenotes { sidenote(fn.body) } else {
+  show footnote.entry: it => if footnotes { none } else { it }
+  show footnote: fn => if footnotes { sidenote(fn.body) } else {
     fn
   }
-  show cite.where(form: "normal"): it => if citations-as-sidenotes {
+  show cite.where(form: "normal"): it => if citations {
     sidenote({
       cite(it.key, form: "full")
       if it.supplement != none { [, ] + it.supplement }
@@ -372,12 +369,12 @@
     assert-complete-translations((title, subtitle, summary, body), langs)
     let primary-lang = langs.first()
     let authors = if authors != none { authors } else { cfg.at("authors", default: none) }
-    let heading-permalinks = inherit(heading-permalinks, "heading-permalinks", default: false)
+    let permalinks = inherit(permalinks, "permalinks", default: false)
     let backlinks = inherit(backlinks, "backlinks", default: false)
-    let post-nav = inherit(post-nav, "post-nav", default: false)
-    let copy-button = inherit(copy-button, "copy-button", default: auto)
-    let open-graph = inherit(open-graph, "open-graph", default: false)
-    let scholar-meta = inherit(scholar-meta, "scholar-meta", default: false)
+    let pager = inherit(pager, "pager", default: false)
+    let copy = inherit(copy, "copy", default: auto)
+    let opengraph = inherit(opengraph, "opengraph", default: false)
+    let scholar = inherit(scholar, "scholar", default: false)
     let rows = {
       let site-props = cfg.at("props", default: auto)
       let names = if props != auto { props } else if site-props != auto { site-props } else { default-props }
@@ -389,23 +386,15 @@
           langs: langs,
           path: doc-path,
           doc: enc-doc,
-          date-format: date-format,
+          dates: dates,
         ),
         props: names,
       )
     }
     if target() == "html" {
       let home-docs = query(<site>)
-      let home-text = if home-text == auto { ui-label("home", lang: primary-lang) } else { home-text }
-      let back-node = if home-text != none {
-        if home-docs.len() > 0 {
-          link(home-docs.first().location(), home-text)
-        } else {
-          home-text
-        }
-      } else {
-        none
-      }
+      let home = ui-label("home", lang: primary-lang)
+      let back-node = if home-docs.len() > 0 { link(home-docs.first().location(), home) } else { home }
       let src-label = cfg.at("source-label", default: none)
       let src-href = if src-label != none {
         lookup-source-href(doc-path)
@@ -435,7 +424,7 @@
         theme-config: merged-theme,
         // The article has the top bar.
         render-topbar: false,
-        copy-button: copy-button,
+        copy: copy,
         include-feeds: false,
         created: created,
         modified: modified,
@@ -444,14 +433,14 @@
         is-article: true,
         kind: "post",
         image: meta-payload.image,
-        json-ld: json-ld,
+        schema: schema,
         page-class: class,
-        open-graph: open-graph,
-        scholar-meta: scholar-meta,
+        opengraph: opengraph,
+        scholar: scholar,
         extra-head: head,
         {
           html.article(
-            ..if numbered-headings { (class: "numbered-sections") } else {
+            ..if numbered { (class: "numbered-sections") } else {
               (:)
             },
             {
@@ -475,7 +464,7 @@
 
               show: with-html-headings.with(
                 shift: 1,
-                permalinks: heading-permalinks,
+                permalinks: permalinks,
               )
               set text(lang: primary-lang)
               // Wrap each table in a scroll container. Wide tables scroll and do not squeeze.
@@ -488,23 +477,18 @@
               if backlinks {
                 render-backlinks()
               }
-              if post-nav {
-                render-post-nav()
+              if pager {
+                render-pager()
               }
             },
           )
         },
       )
     } else {
-      let page-width = if page-width == auto {
-        merged-theme.width
-      } else { page-width }
-      let margin = if margin == auto { merged-theme.margin } else { margin }
-
       set page(
-        width: page-width,
+        width: if width == auto { merged-theme.width } else { width },
         height: auto,
-        margin: margin,
+        margin: if margin == auto { merged-theme.margin } else { margin },
         fill: merged-theme.paper.light,
       )
       show: zebraw-init
@@ -542,7 +526,7 @@
       show: style-paged-article.with(
         merged-theme,
         lang: primary-lang,
-        numbered-headings: numbered-headings,
+        numbered: numbered,
       )
 
       block(width: 100%, below: 1.65em, {
@@ -596,8 +580,8 @@
       if backlinks {
         render-backlinks()
       }
-      if post-nav {
-        render-post-nav()
+      if pager {
+        render-pager()
       }
 
       sidenote-bottom-guard()

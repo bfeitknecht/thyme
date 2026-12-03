@@ -298,7 +298,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   alternates: none,
   stylesheet-paths: (),
   inline-styles: (),
-  include-core-topbar-css: true,
+  topbar: true,
   favicon-href: none,
   favicon-type: none,
   source-href: none,
@@ -306,28 +306,28 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   back-content: none,
   render-topbar: true,
   include-feeds: false,
-  rss-path: none,
-  atom-path: none,
+  rss: none,
+  atom: none,
   created: none,
   modified: none,
   monograph: none,
   tags: (),
   is-article: false,
-  open-graph: false,
-  scholar-meta: false,
+  opengraph: false,
+  scholar: false,
   extra-head: none,
   body-wrapper: none,
-  wrap-main: true,
-  /// `<meta name="theme-color">`: a colour, `(light:, dark:)`, or `auto` for the site's.
+  wrap: true,
+  /// `<meta name="theme-color">`: a colour, `(light:, dark:)`, or `auto` for the preset's.
   /// Browsers only honour sRGB there, so a colour is printed as hex.
   /// -> auto | color | str | dictionary | none
-  theme-color: auto,
+  tint: auto,
   /// Image of the page, as `page-meta-record` has it; `none` uses the site's.
   /// -> dictionary | none
   image: none,
   /// Structured data (`auto`: the site's setting).
   /// -> auto | bool | function
-  json-ld: auto,
+  schema: auto,
   /// Class of `<body>`, next to `site(class: ...)`.
   /// -> str | none
   page-class: none,
@@ -362,7 +362,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     to-plain-text(site-title, lang: primary-lang)
   } else { none }
   let page-title-str = if site-str != none and title-str != site-str {
-    title-str + to-plain-text(ui-symbol("title-separator")) + site-str
+    title-str + to-plain-text(ui-symbol("separator")) + site-str
   } else {
     title-str
   }
@@ -372,9 +372,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     none
   }
   let norm-alts = normalize-alternates(alternates, site-url: site-url)
-  let i18n-rules = if cfg.at("i18n-css", default: true) { i18n-css(langs) } else { "" }
+  let i18n-rules = if cfg.at("css", default: true) { i18n-css(langs) } else { "" }
   let style-blocks = (
-    ..if include-core-topbar-css and cfg.at("topbar-css", default: true) { (_core-topbar-css,) } else { () },
+    ..if topbar and cfg.at("topbar", default: true) { (_core-topbar-css,) } else { () },
     ..inline-styles.filter(s => s != none and s != ""),
     ..if i18n-rules != "" { (i18n-rules,) } else { () },
   )
@@ -443,14 +443,14 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         tags: tags,
         is-article: is-article,
         lang: primary-lang,
-        open-graph: open-graph,
-        scholar-meta: scholar-meta,
+        opengraph: opengraph,
+        scholar: scholar,
         image: page.image,
         image-alt: page.image-alt,
         twitter: if noindex { none } else { cfg.at("twitter", default: none) },
       )
       let ld = if noindex { none } else {
-        json-ld-data(page, if json-ld == auto { cfg.at("json-ld", default: false) } else { json-ld })
+        json-ld-data(page, if schema == auto { cfg.at("schema", default: false) } else { schema })
       }
       if ld != none {
         // `</` would end the script element early.
@@ -464,7 +464,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         )
       }
       let hex(c) = if type(c) == color { css-hex(c) } else { str(c) }
-      let tc = if theme-color == auto { cfg.at("theme-color", default: none) } else { theme-color }
+      let tc = if tint == auto { cfg.at("tint", default: none) } else { tint }
       if type(tc) == dictionary {
         for (scheme, c) in tc {
           html.meta(name: "theme-color", content: hex(c), media: "(prefers-color-scheme: " + scheme + ")")
@@ -473,7 +473,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         html.meta(name: "theme-color", content: hex(tc))
       }
       if in-bundle {
-        for f in cfg.at("font-preloads", default: ()) {
+        for f in cfg.at("preloads", default: ()) {
           let external = f.href.starts-with("/") or f.href.contains("://")
           html.elem("link", attrs: (
             rel: "preload",
@@ -508,20 +508,20 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         let label-base = if feed-title != auto {
           to-plain-text(feed-title, lang: primary-lang)
         } else if site-str != none { site-str } else { title-str }
-        if rss-path != none {
+        if rss != none {
           html.link(
             rel: "alternate",
             type: "application/rss+xml",
             title: label-base + " RSS",
-            href: root-prefix + str(rss-path).trim("/"),
+            href: root-prefix + str(rss).trim("/"),
           )
         }
-        if atom-path != none {
+        if atom != none {
           html.link(
             rel: "alternate",
             type: "application/atom+xml",
             title: label-base + " Atom",
-            href: root-prefix + str(atom-path).trim("/"),
+            href: root-prefix + str(atom).trim("/"),
           )
         }
       }
@@ -589,7 +589,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
           } else {
             []
           }
-          if wrap-main {
+          if wrap {
             // The homepage gets `main.home`, so a stylesheet can size its title.
             let cls = if main-class != auto { main-class } else if (
               doc-path != none and str(doc-path).trim("/") == "index.html"

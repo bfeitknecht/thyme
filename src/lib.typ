@@ -11,7 +11,7 @@
 
 // Building a site.
 #import "core.typ": site
-#import "pages.typ": backlinks, file, mount, post-nav, webpage
+#import "pages.typ": backlinks, file, mount, pager, webpage
 
 // Lists of its pages.
 #import "listing.typ": posts, tag-cloud

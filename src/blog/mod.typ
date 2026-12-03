@@ -7,7 +7,7 @@
 // Every `blog` module imports its real dependencies from `../core.typ`, `theme.typ` and
 // so on, so this file is a list of exports and nothing else.
 
-#import "../pages.typ": backlinks, file, mount, post-nav, webpage
+#import "../pages.typ": backlinks, file, mount, pager, webpage
 
 #import "theme.typ": theme-default
 
@@ -32,7 +32,7 @@
 //               recipe, remark, proof), note, tip, warning,
 //               important, epigraph, wide, diagram, kbd, hr, links, toc
 //   tables      tablem, booktab, crosstab, zebraw
-//   posts       post, posts, post-nav, tag-cloud
+//   posts       post, posts, pager, tag-cloud
 //
 // Applied for you, and therefore not exported: `post-asset` (a post's `assets:` parameter
 // does the same job), `with-html-math` (the page shell) and `mermaid-block` (every `mermaid`

@@ -85,21 +85,10 @@
 /// native syntax highlighting, line numbers, line highlights, and HTML copy button.
 /// -> content
 #let zebraw(
-  /// Code block and options forwarded to `@preview/zebraw`.
+  /// Code block and options forwarded to `@preview/zebraw`; its colours default to the
+  /// theme's surfaces.
   /// -> any
   ..args,
-  /// Highlighted line background (`auto` uses `theme.surface-2.light`).
-  /// -> auto | color
-  highlight-color: auto,
-  /// Code block background (`auto` uses `theme.surface-1.light`).
-  /// -> auto | color
-  background-color: auto,
-  /// Line-comment annotation fill (`auto` uses `theme.surface-2.light`).
-  /// -> auto | color
-  comment-color: auto,
-  /// Language badge fill (`auto` uses `theme.surface-2.light`).
-  /// -> auto | color
-  lang-color: auto,
 ) = {
   let pos-args = args.pos()
   if pos-args.len() > 0 {
@@ -113,18 +102,10 @@
   context {
     let t = active-theme()
     _zebraw(
-      highlight-color: if highlight-color == auto { t.surface-2.light } else {
-        highlight-color
-      },
-      background-color: if background-color == auto { t.surface-1.light } else {
-        background-color
-      },
-      comment-color: if comment-color == auto { t.surface-2.light } else {
-        comment-color
-      },
-      lang-color: if lang-color == auto { t.surface-2.light } else {
-        lang-color
-      },
+      highlight-color: t.surface-2.light,
+      background-color: t.surface-1.light,
+      comment-color: t.surface-2.light,
+      lang-color: t.surface-2.light,
       ..args,
     )
   }
@@ -182,7 +163,7 @@
   kind: none,
   /// Key of a label to use as the `kind`, so it follows the language (`"theorem"`).
   /// -> str | none
-  label-key: none,
+  key: none,
 ) = {
   let clean-title = _normalize-box-title(title)
   let parts = sections.pos()
@@ -190,14 +171,14 @@
     thyme-feed-node: true,
     kind: "sbox",
     label: if kind != none { to-plain-text(kind) },
-    label-key: label-key,
+    key: key,
     title: clean-title,
     body: parts.join(parbreak()),
   ))<thyme-feed-meta>]
   context {
     let t = active-theme()
-    let plain = if label-key != none { ui-label(label-key) } else { kind }
-    let kind = if label-key != none { _env-label(label-key) } else { kind }
+    let plain = if key != none { ui-label(key) } else { kind }
+    let kind = if key != none { _env-label(key) } else { kind }
     let has-title = (
       clean-title != none and to-plain-text(clean-title).trim().len() > 0
     )
@@ -298,7 +279,7 @@
   /// One or more body sections.
   /// -> content
   ..sections,
-) = sbox(title, ..sections.pos(), variant: "definition", label-key: "definition")
+) = sbox(title, ..sections.pos(), variant: "definition", key: "definition")
 
 /// Theorem environment (`THEOREM.`).
 ///
@@ -315,7 +296,7 @@
   /// One or more body sections.
   /// -> content
   ..sections,
-) = sbox(title, ..sections.pos(), variant: "theorem", label-key: "theorem")
+) = sbox(title, ..sections.pos(), variant: "theorem", key: "theorem")
 
 /// Lemma environment (`LEMMA.`).
 /// -> content
@@ -323,7 +304,7 @@
   title,
   ..sections.pos(),
   variant: "lemma",
-  label-key: "lemma",
+  key: "lemma",
 )
 
 /// Proposition environment (`PROPOSITION.`).
@@ -332,7 +313,7 @@
   title,
   ..sections.pos(),
   variant: "proposition",
-  label-key: "proposition",
+  key: "proposition",
 )
 
 /// Corollary environment (`COROLLARY.`).
@@ -341,7 +322,7 @@
   title,
   ..sections.pos(),
   variant: "theorem",
-  label-key: "corollary",
+  key: "corollary",
 )
 
 /// Example environment (`EXAMPLE.`).
@@ -350,7 +331,7 @@
   title,
   ..sections.pos(),
   variant: "example",
-  label-key: "example",
+  key: "example",
 )
 
 /// Recipe / procedure environment (`RECIPE.`).
@@ -359,7 +340,7 @@
   title,
   ..sections.pos(),
   variant: "recipe",
-  label-key: "recipe",
+  key: "recipe",
 )
 
 /// Remark environment (`REMARK.`).
@@ -368,7 +349,7 @@
   title,
   ..sections.pos(),
   variant: "recipe",
-  label-key: "remark",
+  key: "remark",
 )
 
 /// Proof block with subtle left rule and flush-right hollow Halmos square (`sym.square.stroked`).
@@ -391,7 +372,7 @@
     thyme-feed-node: true,
     kind: "proof",
     label: if title != auto { to-plain-text(title) },
-    label-key: if title == auto { "proof" },
+    key: if title == auto { "proof" },
     body: body,
   ))<thyme-feed-meta>]
   context {
@@ -445,7 +426,7 @@
     thyme-feed-node: true,
     kind: "callout",
     label: if title not in (auto, none) { to-plain-text(title) },
-    label-key: if title == auto { key },
+    key: if title == auto { key },
     body: body,
   ))<thyme-feed-meta>]
   context {
@@ -605,7 +586,7 @@
 }
 
 /// Render arbitrary Typst graphics natively in paged previews and as inline `<svg>` in HTML
-/// (automatically inverted in dark mode unless `invert-dark: false`).
+/// (automatically inverted in dark mode unless `invert: false`).
 /// -> content
 #let diagram(
   /// Optional figure caption.
@@ -613,7 +594,7 @@
   caption: none,
   /// Invert monochrome line-art `<svg>` automatically in dark mode (`false` preserves dark-native or multi-hue graphics).
   /// -> bool
-  invert-dark: true,
+  invert: true,
   /// Typst drawing or diagram content.
   /// -> content
   body,
@@ -624,7 +605,7 @@
       "figure",
       attrs: (
         class: "blog-diagram",
-        ..if not invert-dark { ("data-invert": "false") } else { (:) },
+        ..if not invert { ("data-invert": "false") } else { (:) },
       ),
       {
         html.frame(body)

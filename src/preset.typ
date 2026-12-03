@@ -37,19 +37,20 @@
   assets: (),
   /// Fonts to preload on every page: `(href:, type:)`.
   /// -> array
-  font-preloads: (),
-  /// `<meta name="theme-color">`: a colour, or `(light:, dark:)`.
+  preloads: (),
+  /// The browser's colour for the page (`<meta name="theme-color">`): a colour, or
+  /// `(light:, dark:)`.
   /// -> color | str | dictionary | none
-  theme-color: none,
+  tint: none,
   /// Keep the core's rules for the top bar.
   /// -> bool
-  topbar-css: false,
+  css: false,
   /// Keys for `kit.site-config()`, for the preset's own functions.
   /// -> dictionary
   config: (:),
   /// Fonts and colours of lists in paged output: `(mono: "...", muted: gray, rule: gray)`.
   /// -> dictionary
-  paged-style: (:),
+  style: (:),
   /// What `pdf`, `png` and `svg` output shows, `data => content` with `mounts`, `declared`,
   /// `lang`, `title`, `auto-title` and `body`. `none` is the homepage's markup.
   /// -> function | none
@@ -64,11 +65,11 @@
     collections: collections,
     stylesheets: stylesheets,
     assets: assets,
-    font-preloads: font-preloads,
-    theme-color: theme-color,
-    topbar-css: topbar-css,
+    preloads: preloads,
+    tint: tint,
+    css: css,
     config: config,
-    paged-style: paged-style,
+    style: style,
     paged: paged,
   )
 }
