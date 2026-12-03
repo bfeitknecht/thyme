@@ -84,8 +84,6 @@
   }
 }
 
-#let _join-strs(arr, sep: "") = if arr.len() > 0 { arr.join(sep) } else { "" }
-
 // Render a Typst `table` element into clean `<table><thead><tbody><tr><th><td>` feed HTML.
 #let _table-to-feed-html(tbl, render-cell) = {
   let cols-spec = tbl.at("columns", default: ())
@@ -110,14 +108,14 @@
         "<" + cell-tag + ">" + render-cell(body).trim() + "</" + cell-tag + ">",
       )
       if cur.len() >= ncols {
-        rows.push("<tr>" + _join-strs(cur) + "</tr>")
+        rows.push("<tr>" + cur.join() + "</tr>")
         cur = ()
       }
     }
     if cur.len() > 0 {
-      rows.push("<tr>" + _join-strs(cur) + "</tr>")
+      rows.push("<tr>" + cur.join() + "</tr>")
     }
-    _join-strs(rows)
+    rows.join(default: "")
   }
 
   let head-html = ""
@@ -280,7 +278,7 @@
       } else if n.has("text") and type(n.text) == str {
         _escape-html(n.text)
       } else if n.has("children") {
-        _join-strs(n.children.map(go-inline))
+        n.children.map(go-inline).join(default: "")
       } else if n.has("body") {
         go-inline(n.body)
       } else if n.has("child") {
@@ -299,228 +297,92 @@
     return if s != "" { "<p>" + s + "</p>" } else { "" }
   }
 
-  let flatten-seq(el) = {
-    if el.func() == [].func() and el.has("children") {
-      let acc = ()
-      for c in el.children {
-        acc += flatten-seq(c)
-      }
-      acc
-    } else {
-      (el,)
-    }
-  }
+  let flatten(el) = if el.func() == [].func() and el.has("children") {
+    el.children.map(flatten).flatten()
+  } else { (el,) }
 
-  let children = flatten-seq(node)
-
-  let out = ()
-  let para-buf = ()
-  let list-tag = none
-  let list-items = ()
-
-  for ch in children {
+  // One child as `(kind, html)`: `inline` goes into a paragraph, `ul` and `ol` into a list,
+  // `block` stands alone, `break` ends a paragraph, `skip` is nothing.
+  let part(ch) = {
     let fn = ch.func()
+    let is-block = ch.at("block", default: false)
+    let meta = if fn == metadata and type(ch.value) == dictionary { ch.value } else { (:) }
     if fn == parbreak {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
+      ("break", "")
     } else if fn == heading {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      let lvl = calc.min(6, ch.at("depth", default: 1) + 1)
-      out.push(
-        "<h" + str(lvl) + ">" + go-inline(ch.body) + "</h" + str(lvl) + ">",
-      )
-    } else if fn == list.item {
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      if list-tag != "ul" {
-        if list-tag != none and list-items.len() > 0 {
-          out.push(
-            "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-          )
-        }
-        list-tag = "ul"
-        list-items = ()
-      }
-      list-items.push("<li>" + go-inline(ch.body).trim() + "</li>")
-    } else if fn == enum.item {
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      if list-tag != "ol" {
-        if list-tag != none and list-items.len() > 0 {
-          out.push(
-            "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-          )
-        }
-        list-tag = "ol"
-        list-items = ()
-      }
-      list-items.push("<li>" + go-inline(ch.body).trim() + "</li>")
-    } else if fn == table {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      out.push(_table-to-feed-html(ch, go-inline))
-    } else if fn == raw and ch.at("block", default: false) {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      out.push(go-inline(ch))
-    } else if fn == quote and ch.at("block", default: false) {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      let attr = if ch.at("attribution", default: none) != none {
-        "<p><small>— " + go-inline(ch.attribution) + "</small></p>"
+      let level = str(calc.min(6, ch.at("depth", default: 1) + 1))
+      ("block", "<h" + level + ">" + go-inline(ch.body) + "</h" + level + ">")
+    } else if fn == list.item or fn == enum.item {
+      (if fn == list.item { "ul" } else { "ol" }, "<li>" + go-inline(ch.body).trim() + "</li>")
+    } else if fn == table or (fn in (raw, math.equation) and is-block) {
+      ("block", go-inline(ch))
+    } else if fn == quote and is-block {
+      let by = if ch.attribution != none { "<p><small>— " + go-inline(ch.attribution) + "</small></p>" } else { "" }
+      ("block", "<blockquote>" + recurse(ch.body) + by + "</blockquote>")
+    } else if meta.at("thyme-feed-node", default: false) {
+      let kind = meta.at("kind", default: "")
+      if kind in ("sidenote", "inline") {
+        ("inline", go-inline(ch))
+      } else if kind == "code" {
+        ("block", go-inline(meta.body))
+      } else if kind == "epigraph" {
+        let by = if meta.at("title", default: none) != none {
+          "<p><small>— " + go-inline(meta.title) + "</small></p>"
+        } else { "" }
+        ("block", "<blockquote>" + recurse(meta.body) + by + "</blockquote>")
+      } else if kind in ("sbox", "proof", "callout") {
+        let key = meta.at("label-key", default: none)
+        let name = if key != none {
+          to-plain-text(resolve-labels(if lang != none { lang } else { "en" }, overrides: labels).at(key))
+        } else { meta.at("label", default: none) }
+        let title = meta.at("title", default: none)
+        let head = (
+          if name != none { "<strong>" + _escape-html(str(name)) + ".</strong>" },
+          if title != none { "<em>" + go-inline(title) + "</em>" },
+        ).filter(x => x != none)
+        let head = if head.len() > 0 { "<p>" + head.join(" ") + "</p>" } else { "" }
+        let qed = if kind == "proof" { "<p>◻</p>" } else { "" }
+        ("block", "<blockquote>" + head + recurse(meta.body) + qed + "</blockquote>")
       } else {
-        ""
+        ("block", recurse(meta.body))
       }
-      out.push("<blockquote>" + recurse(ch.body) + attr + "</blockquote>")
-    } else if fn == math.equation and ch.at("block", default: false) {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      out.push(go-inline(ch))
-    } else if (
-      fn == metadata and type(ch.value) == dictionary and ch.value.at("thyme-feed-node", default: false)
-    ) {
-      let k = ch.value.at("kind", default: "")
-      if k in ("sidenote", "inline") {
-        para-buf.push(go-inline(ch))
-      } else {
-        if list-tag != none and list-items.len() > 0 {
-          out.push(
-            "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-          )
-        }
-        list-tag = none
-        list-items = ()
-        let txt = _join-strs(para-buf).trim()
-        if txt != "" { out.push("<p>" + txt + "</p>") }
-        para-buf = ()
-        if k == "code" {
-          out.push(go-inline(ch.value.body))
-        } else if k == "epigraph" {
-          let src = if ch.value.at("title", default: none) != none {
-            "<p><small>— " + go-inline(ch.value.title) + "</small></p>"
-          } else {
-            ""
-          }
-          out.push(
-            "<blockquote>" + recurse(ch.value.body) + src + "</blockquote>",
-          )
-        } else if k in ("sbox", "proof", "callout") {
-          let key = ch.value.at("label-key", default: none)
-          let label = if key != none {
-            to-plain-text(resolve-labels(if lang != none { lang } else { "en" }, overrides: labels).at(key))
-          } else { ch.value.at("label", default: none) }
-          let title = ch.value.at("title", default: none)
-          let head-parts = ()
-          if label != none {
-            head-parts.push(
-              "<strong>" + _escape-html(str(label)) + ".</strong>",
-            )
-          }
-          if title != none {
-            head-parts.push("<em>" + go-inline(title) + "</em>")
-          }
-          let head-html = if head-parts.len() > 0 {
-            "<p>" + _join-strs(head-parts, sep: " ") + "</p>"
-          } else { "" }
-          let qed = if k == "proof" { "<p>◻</p>" } else { "" }
-          out.push(
-            "<blockquote>" + head-html + recurse(ch.value.body) + qed + "</blockquote>",
-          )
-        } else {
-          out.push(recurse(ch.value.body))
-        }
-      }
+    } else if meta.at("thyme-tr", default: false) {
+      ("inline", go-inline(ch))
     } else if fn == metadata or repr(fn) == "context" {
-      if (
-        fn == metadata and type(ch.value) == dictionary and ch.value.at("thyme-tr", default: false)
-      ) {
-        para-buf.push(go-inline(ch))
-      }
+      ("skip", "")
     } else if fn == par or fn == block {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      let txt = _join-strs(para-buf).trim()
-      if txt != "" { out.push("<p>" + txt + "</p>") }
-      para-buf = ()
-      out.push(recurse(ch.body))
-    } else if list-tag != none and (ch == [ ] or fn == [ ].func()) {
-      // Preserve active `<ul>` / `<ol>` across inter-item newline spaces
+      ("block", recurse(ch.body))
     } else {
-      if list-tag != none and list-items.len() > 0 {
-        out.push(
-          "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-        )
-      }
-      list-tag = none
-      list-items = ()
-      para-buf.push(go-inline(ch))
+      ("inline", go-inline(ch))
     }
   }
 
-  if list-tag != none and list-items.len() > 0 {
-    out.push(
-      "<" + list-tag + ">" + _join-strs(list-items) + "</" + list-tag + ">",
-    )
+  // Group the parts: a run of inline parts is a paragraph, a run of items is a list.
+  let close(kind, run) = if kind == "inline" {
+    let text = run.join().trim()
+    if text != "" { "<p>" + text + "</p>" }
+  } else if kind in ("ul", "ol") {
+    "<" + kind + ">" + run.join() + "</" + kind + ">"
   }
-  let txt = _join-strs(para-buf).trim()
-  if txt != "" { out.push("<p>" + txt + "</p>") }
-  _join-strs(out, sep: "\n")
+  let out = ()
+  let run = ()
+  let open = none
+  for (kind, html) in flatten(node).map(part) + (("break", ""),) {
+    // The spaces between the items of a list do not end it.
+    if kind == "skip" or (kind == "inline" and open in ("ul", "ol") and html.trim() == "") { continue }
+    if kind != open and run.len() > 0 {
+      out.push(close(open, run))
+      run = ()
+    }
+    if kind in ("inline", "ul", "ol") {
+      run.push(html)
+      open = kind
+    } else {
+      if kind == "block" { out.push(html) }
+      open = none
+    }
+  }
+  out.filter(x => x != none).join("\n", default: "")
 }
 
 /// Absolute URL of an image: a URL as it is, `/x.png` from the site root, anything else next to
