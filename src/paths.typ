@@ -115,12 +115,6 @@
   clean
 }
 
-/// Canonical bundle HTML output path for a post (`posts/<slug>/index.html` by default).
-/// -> str
-#let post-html-path(slug, posts-dir: "posts") = {
-  join-path(posts-dir, slug, "index.html")
-}
-
 /// Convert a relative `.typ` page path into its canonical bundle HTML path
 /// (`"contact.typ"` -> `"contact/index.html"`, `"docs/intro/index.typ"` -> `"docs/intro/index.html"`).
 /// -> str
@@ -324,13 +318,6 @@
   }
   none
 }
-
-/// Find the enclosing `document` element in bundle mode for a metadata or body location.
-/// -> content | none
-#let find-enclosing-doc(
-  meta-loc,
-  meta-label: <thyme-page-meta>,
-) = find-doc-containing(meta-loc)
 
 /// Resolve a `<label>` across the bundle, preferring emitted `document` / `asset` / `heading`
 /// targets over mount-marker `metadata` nodes, while falling back to mounted-page
