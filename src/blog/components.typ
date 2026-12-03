@@ -11,6 +11,7 @@
 #import "../paths.typ": doc-page-meta, find-doc-containing, heading-anchor-id, resolve-abs-length
 #import "../text.typ": to-plain-text, word-hint
 #import "theme.typ": active-theme
+#import "../fonts.typ": paged-fonts
 
 // The name of an environment, in every language of the page. In a `#tr` branch of another
 // language than the first, only that language: the branch is switched as a whole. Needs
@@ -220,7 +221,7 @@
         block(below: 0.45em, {
           if kind != none {
             text(
-              font: t.sans-fonts,
+              font: paged-fonts(t.sans),
               size: 0.78em,
               weight: "bold",
               tracking: 0.05em,
@@ -411,7 +412,7 @@
           block(
             below: 0.48em,
             text(
-              font: t.sans-fonts,
+              font: paged-fonts(t.sans),
               size: 0.78em,
               weight: "bold",
               tracking: 0.05em,
@@ -481,7 +482,7 @@
             block(
               below: 0.4em,
               text(
-                font: t.sans-fonts,
+                font: paged-fonts(t.sans),
                 size: 0.78em,
                 weight: "bold",
                 tracking: 0.05em,
@@ -546,7 +547,7 @@
           if source != none {
             v(0.35em)
             align(right, text(
-              font: t.mono-fonts,
+              font: paged-fonts(t.monospace),
               size: 0.8em,
               fill: t.muted-light,
               ui-symbol("attribution") + source,
@@ -660,7 +661,15 @@
   /// -> raw
   it,
 ) = context {
-  let args = (theme-name: "neutral", background: "transparent") + active-theme().mermaid
+  let t = active-theme()
+  // The theme's serif, not Mermaid's Trebuchet. In HTML the diagram is an image, which loads
+  // no web font, so the reader sees an installed font from the stack.
+  let base = (
+    theme-name: "neutral",
+    background: "transparent",
+    typography: (font: paged-fonts(t.serif) + ("Times New Roman", "serif")),
+  )
+  let args = base + t.mermaid
   diagram(_mermaid(it.text, error-mode: "placeholder", ..args))
 }
 
@@ -685,7 +694,7 @@
       inset: (x: 0.34em, y: 0.13em),
       outset: (y: 0.12em),
       radius: 2pt,
-      text(size: 0.82em, font: t.mono-fonts, raw(if type(key) == str {
+      text(size: 0.82em, font: paged-fonts(t.monospace), raw(if type(key) == str {
         key
       } else { to-plain-text(key) })),
     )
@@ -729,12 +738,12 @@
   } else {
     if direction == "row" {
       block(above: 0.6em, below: 1.2em, {
-        set text(font: t.mono-fonts, size: 0.8em, fill: t.muted-light)
+        set text(font: paged-fonts(t.monospace), size: 0.8em, fill: t.muted-light)
         entries.join(" · ")
       })
     } else {
       block(above: 0.6em, below: 1.2em, {
-        set text(font: t.mono-fonts, size: 0.8em, fill: t.muted-light)
+        set text(font: paged-fonts(t.monospace), size: 0.8em, fill: t.muted-light)
         for item in entries {
           item
           v(0.2em)
@@ -837,7 +846,7 @@
           block(
             below: 0.4em,
             text(
-              font: t.sans-fonts,
+              font: paged-fonts(t.sans),
               size: 0.75em,
               weight: "bold",
               tracking: 0.05em,
@@ -859,7 +868,7 @@
           block(below: 0.28em, inset: (left: pad), {
             if num-str != none {
               text(
-                font: t.mono-fonts,
+                font: paged-fonts(t.monospace),
                 size: 0.78em,
                 fill: t.muted-light,
                 num-str,

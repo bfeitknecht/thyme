@@ -3,7 +3,7 @@
 #import "config.typ": config, tags-linked, use-slot
 #import "labels.typ": ui-date, ui-label-all, ui-symbol, ui-wpm
 #import "paths.typ": join-path, rel-href, tag-slug
-#import "text.typ": estimate-reading-minutes, query-body-words
+#import "text.typ": author-list, estimate-reading-minutes, query-body-words
 
 /// The properties an article can show, in their default order.
 /// -> array
@@ -16,7 +16,10 @@
     if target() == "html" { html.elem("time", attrs: (datetime: iso), shown) } else { shown }
   }
   let words() = query-body-words(a.meta.base-words, doc-el: a.doc)
-  if key in ("author", "monograph") {
+  if key == "author" {
+    let all = author-list(a.author)
+    if all.len() > 0 { all.join(", ") }
+  } else if key == "monograph" {
     a.at(key)
   } else if key == "created" {
     time(a.meta.created, a.meta.created-str)
@@ -73,7 +76,9 @@
     if value != none {
       rows.push((
         key: key,
-        label: if "label" in spec { spec.label } else { ui-label-all(key, a.langs) },
+        label: if "label" in spec { spec.label } else if key == "author" and author-list(a.author).len() > 1 {
+          ui-label-all("authors", a.langs)
+        } else { ui-label-all(key, a.langs) },
         value: value,
       ))
     }
