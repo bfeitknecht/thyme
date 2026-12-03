@@ -49,22 +49,30 @@ The theme dictionary sets the palette and the fonts for both HTML and paged outp
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `serif-fonts`, `sans-fonts`, `mono-fonts`, `math-fonts` | STIX Two, Helvetica Neue, Commit Mono | the families, for HTML and PDF |
-| `serif-tail`, `sans-tail`, `mono-tail`, `math-tail` | `("Georgia", "serif")`, … | the rest of the CSS stack, HTML only |
+| `serif`, `sans`, `monospace`, `math` | STIX Two Text, Helvetica Neue, Commit Mono, STIX Two Math | the font stacks, for HTML and PDF. In HTML each ends with its generic family, and a web font is followed by its fallback. |
 | `fonts` | `theme-default.fonts` | the web fonts, as data (below) |
 | `font-fallbacks` | `theme-default.font-fallbacks` | local fonts scaled to the metrics of a web font, so text does not move when it arrives |
 | `font-display` | `"swap"` | one value, or `("STIX Two Text": "optional", default: "swap")` |
 | `font-preload` | `()` | file names to preload on every page |
-| `font-base`, `font-version` | `none` | where you serve the files, and their `?v=` |
+| `font-files` | `()` | the files themselves, as `path(...)`: each serves the faces whose `file` has its name, and goes to `fonts/` with a `?v=` hash |
+| `font-base`, `font-version` | `none` | or where you serve the files, and their `?v=` |
 | `font-cdn` | `false` | `true`: without a `font-base`, load thyme's fonts from jsDelivr. Otherwise the reader's own fonts are used. |
 | `font-faces` | `auto` | a `str` replaces every `@font-face` rule, `none` emits none |
+
+To serve the preset's own fonts from your repository:
+
+```typst
+theme: (font-files: theme-default.fonts.map(f => path("fonts/" + f.file)))
+```
+
+(Filter the list to self-host only some of them.)
 
 A face is a dictionary. `files` are names under `font-base`, URLs, or `path(...)`: a
 `path` is copied to `fonts/` in the bundle and linked with a `?v=` hash.
 
 ```typst
 theme: (
-  serif-fonts: ("Literata",),
+  serif: ("Literata",),
   font-display: "optional",
   fonts: theme-default.fonts + (
     (family: "Literata", files: (path("literata.woff2"),), weight: "400 700", preload: true),
@@ -121,7 +129,7 @@ Set any of these on `:root` in your stylesheet. The defaults are thyme's look.
 
 | Token | Default | Controls |
 | --- | --- | --- |
-| `--serif`, `--sans`, `--mono`, `--math` | from `theme:` | font stacks |
+| `--serif`, `--sans`, `--monospace`, `--math` | from `theme:` | font stacks |
 | `--body-font`, `--body-size`, `--body-leading` | `--serif`, `--step-0`, `1.66` | running text |
 | `--step--2` … `--step-3` | fluid `clamp()` scale | the type scale every size uses |
 | `--heading-font`, `--heading-weight` | `--serif`, `600` | `h1` to `h6` and entry titles |
@@ -180,7 +188,7 @@ both.)
 | `--code-block-size`, `-leading`, `-bg`, `-border`, `-padding-x`, `-padding-y` | `0.83rem`, `1.52`, … | code blocks |
 | `--pre-size` | `0.84rem` | code blocks without `zebraw` |
 | `--code-gutter-size`, `-space`, `-rule` | `0.78rem`, … | line numbers |
-| `--code-badge-size` | `0.68rem` | language badge and copy button |
+| `--code-badge-size`, `--code-badge-row` | `0.68rem`, `2.1rem` | language badge and copy button; the row they get above the code |
 | `--code-highlight-bg`, `-color`, `-width` | `--surface-2`, `--fg`, `2.5px` | highlighted lines |
 | `--table-size` | `0.95rem` | tables |
 | `--print-size`, `--print-leading`, `--print-measure`, `--print-sidenote-width`, `-offset`, `-size`, `--print-wide-width` | `10.5pt`, … | paper |

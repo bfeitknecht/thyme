@@ -1,6 +1,6 @@
 // A preset and a site built only on the public names: collections, slots, scripts, images
 // and structured data on the plain core. `just check` builds it; `tests/preset.py` asserts.
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.5.0": *
 #import kit: shell, site-config, site-nav, ui-label
 
 #let plain = preset(

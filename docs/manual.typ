@@ -1,13 +1,14 @@
-// thyme v0.4.2 — Package Reference Manual (generated from source doc-comments via @preview/tidy)
+// thyme v0.5.0 — Package Reference Manual (generated from source doc-comments via @preview/tidy)
 #import "@preview/tidy:0.4.3"
-#import "@preview/thyme:0.4.2" as thyme
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.5.0" as thyme
+#import "@preview/thyme:0.5.0": *
 #import blog: kbd, sidenote, theme-default, wide, zebraw
 
 // `checklist` and `zebraw-init` are upstream packages that `blog` wraps. The manual
 // documents the wrapper, not the pass-through, so it imports them from the source.
 #import "../src/blog/components.typ": checklist, zebraw-init
 #import "../src/blog/notes.typ": is-sidenote-link
+#import "../src/fonts.typ": paged-fonts
 
 #let t = theme-default
 #let combined-scope = dictionary(thyme) + dictionary(thyme.blog)
@@ -23,14 +24,14 @@
   fill: t.paper-light,
   header: context {
     if here().page() > 1 {
-      set text(font: t.mono-fonts, size: 7.5pt, fill: t.muted-light)
-      [thyme v0.4.2 #h(1fr) Package Reference Manual]
+      set text(font: paged-fonts(t.monospace), size: 7.5pt, fill: t.muted-light)
+      [thyme v0.5.0 #h(1fr) Package Reference Manual]
       v(-0.45em)
       line(length: 100%, stroke: 0.45pt + t.border-light)
     }
   },
   footer: context {
-    set text(font: t.mono-fonts, size: 7.5pt, fill: t.muted-light)
+    set text(font: paged-fonts(t.monospace), size: 7.5pt, fill: t.muted-light)
     line(length: 100%, stroke: 0.45pt + t.border-light)
     v(-0.35em)
     [https://github.com/bfeitknecht/thyme #h(1fr) #counter(page).display(
@@ -40,10 +41,10 @@
   },
 )
 
-#set text(font: t.serif-fonts, size: 10pt, fill: t.text-light, lang: "en")
+#set text(font: paged-fonts(t.serif), size: 10pt, fill: t.text-light, lang: "en")
 #set par(leading: 0.68em, spacing: 1.15em, justify: false)
-#show math.equation: set text(font: t.math-fonts)
-#show raw: set text(font: t.mono-fonts, size: 0.84em)
+#show math.equation: set text(font: paged-fonts(t.math))
+#show raw: set text(font: paged-fonts(t.monospace), size: 0.84em)
 #show raw.where(block: false): box.with(
   fill: t.surface-1-light,
   stroke: 0.45pt + t.border-light,
@@ -85,7 +86,7 @@
   {
     if it.numbering != none {
       text(
-        font: t.mono-fonts,
+        font: paged-fonts(t.monospace),
         size: 0.78em,
         weight: "regular",
         fill: t.muted-light,
@@ -94,7 +95,7 @@
       h(0.55em)
     }
     show raw.where(block: false): r => text(
-      font: t.mono-fonts,
+      font: paged-fonts(t.monospace),
       size: 0.86em,
       r.text,
     )
@@ -110,7 +111,7 @@
   {
     if it.numbering != none {
       text(
-        font: t.mono-fonts,
+        font: paged-fonts(t.monospace),
         size: 0.78em,
         weight: "regular",
         fill: t.muted-light,
@@ -119,7 +120,7 @@
       h(0.5em)
     }
     show raw.where(block: false): r => text(
-      font: t.mono-fonts,
+      font: paged-fonts(t.monospace),
       size: 0.88em,
       r.text,
     )
@@ -135,7 +136,7 @@
     stroke: 0.45pt + t.border-light,
     inset: (x: 0.3em, y: 0.12em),
     radius: 2pt,
-    text(font: t.mono-fonts, size: 7.4pt, fill: t.muted-light, tp),
+    text(font: paged-fonts(t.monospace), size: 7.4pt, fill: t.muted-light, tp),
   )
 }
 
@@ -148,7 +149,7 @@
     radius: 2pt,
     breakable: false,
     {
-      set text(font: t.mono-fonts, size: 8.2pt, fill: t.text-light)
+      set text(font: paged-fonts(t.monospace), size: 8.2pt, fill: t.text-light)
       text(weight: "bold", fn.name)
       "("
       let inline-args = fn.args.len() <= 3
@@ -204,7 +205,7 @@
   {
     set par(leading: 0.56em, spacing: 0.55em)
     text(
-      font: t.mono-fonts,
+      font: paged-fonts(t.monospace),
       size: 8.3pt,
       weight: "bold",
       fill: t.text-light,
@@ -219,7 +220,7 @@
     }
     if show-default {
       h(0.45em)
-      text(font: t.mono-fonts, size: 7.6pt, fill: t.muted-light, "= " + default)
+      text(font: paged-fonts(t.monospace), size: 7.6pt, fill: t.muted-light, "= " + default)
     }
     linebreak()
     pad(left: 0.9em, text(size: 9.2pt, content))
@@ -304,7 +305,7 @@
         below: 0.25em,
         breakable: false,
         text(
-          font: t.sans-fonts,
+          font: paged-fonts(t.sans),
           size: 7.4pt,
           weight: "bold",
           tracking: 0.05em,
@@ -333,7 +334,7 @@
       breakable: false,
       {
         text(
-          font: t.mono-fonts,
+          font: paged-fonts(t.monospace),
           size: 8.2pt,
           weight: "bold",
           fill: t.text-light,
@@ -437,15 +438,15 @@
     fill: (_, y) => if y == 0 { t.surface-1-light } else { none },
     align: (left + horizon, left + horizon, right + horizon),
     table.header(
-      text(font: t.sans-fonts, size: 7.8pt, weight: "bold")[NAME],
-      text(font: t.sans-fonts, size: 7.8pt, weight: "bold")[PURPOSE],
-      text(font: t.sans-fonts, size: 7.8pt, weight: "bold")[GROUP],
+      text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[NAME],
+      text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[PURPOSE],
+      text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[GROUP],
     ),
     ..rows
       .map(((name, purpose, group)) => (
-        text(font: t.mono-fonts, size: 8.4pt, raw(name)),
+        text(font: paged-fonts(t.monospace), size: 8.4pt, raw(name)),
         purpose,
-        text(font: t.sans-fonts, size: 7.8pt, fill: t.muted-light, group),
+        text(font: paged-fonts(t.sans), size: 7.8pt, fill: t.muted-light, group),
       ))
       .flatten(),
   )
@@ -455,17 +456,17 @@
 
 #block(width: 100%, below: 1.5em, {
   text(
-    font: t.mono-fonts,
+    font: paged-fonts(t.monospace),
     size: 2.2em,
     weight: "bold",
     tracking: -0.03em,
   )[thyme]
   h(0.65em)
   text(
-    font: t.mono-fonts,
+    font: paged-fonts(t.monospace),
     size: 0.9em,
     fill: t.muted-light,
-  )[v0.4.2 · Typst >= 0.15.0]
+  )[v0.5.0 · Typst >= 0.15.0]
   v(0.35em)
   text(size: 1.14em, fill: t.muted-light, emph[
     Build static sites and blogs from Typst documents, with typed HTML, Tadi Web .typ source transparency, zero-JS CSS i18n, XML sitemaps & feeds, and a monochrome blog preset.
@@ -476,16 +477,16 @@
     stroke: (top: 0.55pt + t.border-light, bottom: 0.55pt + t.border-light),
     inset: (y: 0.48em),
     {
-      set text(font: t.mono-fonts, size: 8pt)
+      set text(font: paged-fonts(t.monospace), size: 8pt)
       grid(
         columns: (6.8em, 1fr),
         row-gutter: 0.34em,
         column-gutter: 0.9em,
-        text(fill: t.muted-light)[core ssg], [`#import "@preview/thyme:0.4.2": *`],
+        text(fill: t.muted-light)[core ssg], [`#import "@preview/thyme:0.5.0": *`],
 
         text(fill: t.muted-light)[blog preset], [`#import blog: *` or `blog.site.with(...)`],
 
-        text(fill: t.muted-light)[scaffold], [`typst init @preview/thyme:0.4.2 my-site`],
+        text(fill: t.muted-light)[scaffold], [`typst init @preview/thyme:0.5.0 my-site`],
 
         text(fill: t.muted-light)[dev / build], [`typst watch --features html,bundle -f bundle site.typ dist`],
 
@@ -517,12 +518,12 @@
     fill: (_, y) => if y == 0 { t.surface-1-light } else { none },
     align: (left + horizon, left + horizon, left + horizon),
     table.header(
-      text(font: t.sans-fonts, size: 7.8pt, weight: "bold")[LAYER],
-      text(font: t.sans-fonts, size: 7.8pt, weight: "bold")[IMPORT],
-      text(font: t.sans-fonts, size: 7.8pt, weight: "bold")[RESPONSIBILITIES],
+      text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[LAYER],
+      text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[IMPORT],
+      text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[RESPONSIBILITIES],
     ),
     [Core SSG],
-    [`#import "@preview/thyme:0.4.2": *`],
+    [`#import "@preview/thyme:0.5.0": *`],
     [Eleven names: `site`, `webpage`, `mount(path(...))`, `file`, `backlinks`, `posts`, `tag-cloud`, `post-nav`, `preset`, `#tr(...)` zero-JS CSS i18n + `hreflang` alternates, and `robots-txt`; and the module `kit` for presets. Markup beyond content uses Typst's own `html.elem`. `sitemap.xml`, OpenGraph/Scholar `<meta>`, and summary or full-HTML `rss.xml` / `atom.xml` are emitted for you.],
 
     [`blog` Preset],
@@ -549,7 +550,7 @@ Two small re-export lists are the public API. Everything a site file writes by h
 in one of them; everything else in `src/` is a module-level function that the engine and
 the presets call.
 
-== Core — `#import "@preview/thyme:0.4.2": *`
+== Core — `#import "@preview/thyme:0.5.0": *`
 
 #let core-surface = (
   (
@@ -591,7 +592,7 @@ Eleven names, and the module `kit` for presets and slots. Everything a `site` or
   `llms.txt` is copied byte for byte when you pass `path(...)`.
 - Per-page assets go in the page's `assets:` parameter.
 
-== `blog` — `#import "@preview/thyme:0.4.2": blog` then `#import blog: *`
+== `blog` — `#import "@preview/thyme:0.5.0": blog` then `#import blog: *`
 
 #let blog-surface = (
   ("site", [The core's `site` with the blog preset.], [Engine]),

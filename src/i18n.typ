@@ -5,7 +5,7 @@
 
 #import "labels.typ": ui-string, ui-symbol
 #import "paths.typ": canonical-page-url
-#import "text.typ": _tr-nonprimary-depth, to-plain-text
+#import "text.typ": _tr-nonprimary-depth, to-plain-text, word-hint
 #import "tree.typ": any-content, collect-content
 
 #let _block-funcs = (
@@ -283,6 +283,9 @@
 /// runtime cost via keyboard-accessible CSS radio inputs. In paged PDF export, renders the
 /// branch matching active `text.lang` (falling back to the primary declared branch).
 ///
+/// With `switch: false` every branch is shown at once, one after the other: a single
+/// bilingual example in a page of one language. Such a block adds no language to the page.
+///
 /// ```example
 /// #tr(en: [Programming languages], de: [Programmiersprachen])
 /// ```
@@ -291,6 +294,13 @@
   /// Optional `@preview/linguify`-compatible dictionary (`toml("lang.toml")`) when looking up a string key.
   /// -> dictionary | none
   from: none,
+  /// Switch with the page's language (`true`), or show every branch (`false`).
+  /// -> bool
+  switch: true,
+  /// Between the branches when `switch` is `false` (`auto`: a paragraph break for blocks,
+  /// ` / ` inline).
+  /// -> auto | content | str
+  separator: auto,
   /// Positional string key (when `from` is provided) or named language branches (`en: [...], de: [...]`).
   /// -> any
   ..branches,
@@ -311,6 +321,38 @@
   }
   let is-block = entries.values().any(_has-block-content)
   let first-pair = entries.pairs().first()
+
+  if not switch {
+    let sep = if separator != auto { separator } else if is-block { parbreak() } else { " / " }
+    let scoped = entries
+      .pairs()
+      .map(((code, val)) => (
+        code,
+        {
+          set text(lang: code)
+          val
+        },
+      ))
+    // No `thyme-tr` metadata: the page has no other language because of it.
+    // `return` keeps only what it returns, so the metadata goes with it.
+    let feed = [#metadata((
+      thyme-feed-node: true,
+      kind: if is-block { "block" } else { "inline" },
+      body: scoped.map(p => p.at(1)).join(sep),
+    ))<thyme-feed-meta>]
+    return (
+      feed
+        + context {
+          word-hint(..entries.values())
+          if target() == "html" {
+            let wrap = if is-block { html.div } else { html.span }
+            scoped.map(((code, val)) => wrap(lang: code, val)).join(sep)
+          } else {
+            scoped.map(p => p.at(1)).join(sep)
+          }
+        }
+    )
+  }
 
   [#metadata((thyme-tr: true, entries: entries))<thyme-tr-meta>]
   context {
