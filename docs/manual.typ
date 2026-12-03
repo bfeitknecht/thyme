@@ -21,18 +21,18 @@
 #set page(
   paper: "a4",
   margin: (top: 20mm, bottom: 20mm, left: 18mm, right: 66mm),
-  fill: t.paper-light,
+  fill: t.paper.light,
   header: context {
     if here().page() > 1 {
-      set text(font: paged-fonts(t.monospace), size: 7.5pt, fill: t.muted-light)
+      set text(font: paged-fonts(t.mono), size: 7.5pt, fill: t.muted.light)
       [thyme v0.5.0 #h(1fr) Package Reference Manual]
       v(-0.45em)
-      line(length: 100%, stroke: 0.45pt + t.border-light)
+      line(length: 100%, stroke: 0.45pt + t.border.light)
     }
   },
   footer: context {
-    set text(font: paged-fonts(t.monospace), size: 7.5pt, fill: t.muted-light)
-    line(length: 100%, stroke: 0.45pt + t.border-light)
+    set text(font: paged-fonts(t.mono), size: 7.5pt, fill: t.muted.light)
+    line(length: 100%, stroke: 0.45pt + t.border.light)
     v(-0.35em)
     [https://github.com/bfeitknecht/thyme #h(1fr) #counter(page).display(
         "1 / 1",
@@ -41,13 +41,13 @@
   },
 )
 
-#set text(font: paged-fonts(t.serif), size: 10pt, fill: t.text-light, lang: "en")
+#set text(font: paged-fonts(t.serif), size: 10pt, fill: t.text.light, lang: "en")
 #set par(leading: 0.68em, spacing: 1.15em, justify: false)
 #show math.equation: set text(font: paged-fonts(t.math))
-#show raw: set text(font: paged-fonts(t.monospace), size: 0.84em)
+#show raw: set text(font: paged-fonts(t.mono), size: 0.84em)
 #show raw.where(block: false): box.with(
-  fill: t.surface-1-light,
-  stroke: 0.45pt + t.border-light,
+  fill: t.surface-1.light,
+  stroke: 0.45pt + t.border.light,
   inset: (x: 0.3em, y: 0pt),
   outset: (y: 0.16em),
   radius: 2pt,
@@ -55,7 +55,7 @@
 #show link: it => {
   if not is-sidenote-link(it.body) {
     underline(
-      stroke: 0.5pt + t.muted-light,
+      stroke: 0.5pt + t.muted.light,
       offset: 1.8pt,
       it,
     )
@@ -68,12 +68,12 @@
   marker-map: (
     " ": move(dy: -0.08em, box(baseline: bottom, circle(
       radius: 0.22em,
-      stroke: 0.65pt + t.muted-light,
+      stroke: 0.65pt + t.muted.light,
     ))),
     "x": move(dy: -0.08em, box(baseline: bottom, circle(
       radius: 0.22em,
-      stroke: 0.65pt + t.text-light,
-      fill: t.text-light,
+      stroke: 0.65pt + t.text.light,
+      fill: t.text.light,
     ))),
   ),
 )
@@ -86,22 +86,22 @@
   {
     if it.numbering != none {
       text(
-        font: paged-fonts(t.monospace),
+        font: paged-fonts(t.mono),
         size: 0.78em,
         weight: "regular",
-        fill: t.muted-light,
+        fill: t.muted.light,
         counter(heading).display("01"),
       )
       h(0.55em)
     }
     show raw.where(block: false): r => text(
-      font: paged-fonts(t.monospace),
+      font: paged-fonts(t.mono),
       size: 0.86em,
       r.text,
     )
     text(size: 1.38em, weight: "semibold", it.body)
     v(0.28em)
-    line(length: 100%, stroke: 0.55pt + t.border-light)
+    line(length: 100%, stroke: 0.55pt + t.border.light)
   },
 )
 #show heading.where(level: 2): it => block(
@@ -111,16 +111,16 @@
   {
     if it.numbering != none {
       text(
-        font: paged-fonts(t.monospace),
+        font: paged-fonts(t.mono),
         size: 0.78em,
         weight: "regular",
-        fill: t.muted-light,
+        fill: t.muted.light,
         counter(heading).display(),
       )
       h(0.5em)
     }
     show raw.where(block: false): r => text(
-      font: paged-fonts(t.monospace),
+      font: paged-fonts(t.mono),
       size: 0.88em,
       r.text,
     )
@@ -132,24 +132,24 @@
 
 #let _show-type(tp, style-args: (:)) = {
   box(
-    fill: t.surface-2-light,
-    stroke: 0.45pt + t.border-light,
+    fill: t.surface-2.light,
+    stroke: 0.45pt + t.border.light,
     inset: (x: 0.3em, y: 0.12em),
     radius: 2pt,
-    text(font: paged-fonts(t.monospace), size: 7.4pt, fill: t.muted-light, tp),
+    text(font: paged-fonts(t.mono), size: 7.4pt, fill: t.muted.light, tp),
   )
 }
 
 #let _show-parameter-list(fn, style-args) = {
   block(
     width: 100%,
-    fill: t.surface-1-light,
-    stroke: 0.5pt + t.border-light,
+    fill: t.surface-1.light,
+    stroke: 0.5pt + t.border.light,
     inset: (x: 0.65em, y: 0.5em),
     radius: 2pt,
     breakable: false,
     {
-      set text(font: paged-fonts(t.monospace), size: 8.2pt, fill: t.text-light)
+      set text(font: paged-fonts(t.mono), size: 8.2pt, fill: t.text.light)
       text(weight: "bold", fn.name)
       "("
       let inline-args = fn.args.len() <= 3
@@ -160,7 +160,7 @@
           continue
         }
         let def-part = if "default" in info {
-          ": " + text(fill: t.muted-light, info.default)
+          ": " + text(fill: t.muted.light, info.default)
         } else {
           ""
         }
@@ -181,7 +181,7 @@
       ")"
       if fn.return-types != none {
         h(0.45em)
-        text(fill: t.muted-light)[->]
+        text(fill: t.muted.light)[->]
         h(0.35em)
         fn.return-types.map(tp => _show-type(tp)).join([ ])
       }
@@ -205,10 +205,10 @@
   {
     set par(leading: 0.56em, spacing: 0.55em)
     text(
-      font: paged-fonts(t.monospace),
+      font: paged-fonts(t.mono),
       size: 8.3pt,
       weight: "bold",
-      fill: t.text-light,
+      fill: t.text.light,
       name,
     )
     if function-name != none and style-args.enable-cross-references {
@@ -220,7 +220,7 @@
     }
     if show-default {
       h(0.45em)
-      text(font: paged-fonts(t.monospace), size: 7.6pt, fill: t.muted-light, "= " + default)
+      text(font: paged-fonts(t.mono), size: 7.6pt, fill: t.muted.light, "= " + default)
     }
     linebreak()
     pad(left: 0.9em, text(size: 9.2pt, content))
@@ -240,19 +240,19 @@
       spacing: 0pt,
       block(
         width: 100%,
-        fill: t.surface-1-light,
-        stroke: 0.5pt + t.border-light,
+        fill: t.surface-1.light,
+        stroke: 0.5pt + t.border.light,
         inset: (x: 0.65em, y: 0.48em),
         radius: (top: 2pt, bottom: 0pt),
         raw(code-str, lang: "typ", block: true),
       ),
       block(
         width: 100%,
-        fill: t.paper-light,
+        fill: t.paper.light,
         stroke: (
-          left: 0.5pt + t.border-light,
-          right: 0.5pt + t.border-light,
-          bottom: 0.5pt + t.border-light,
+          left: 0.5pt + t.border.light,
+          right: 0.5pt + t.border.light,
+          bottom: 0.5pt + t.border.light,
           top: none,
         ),
         inset: (x: 0.7em, y: 0.55em),
@@ -267,7 +267,7 @@
   width: 100%,
   above: 1.05em,
   below: 0.95em,
-  stroke: (left: 1.3pt + t.frame-light),
+  stroke: (left: 1.3pt + t.frame.light),
   inset: (left: 0.85em, y: 0.1em),
   breakable: true,
   {
@@ -309,7 +309,7 @@
           size: 7.4pt,
           weight: "bold",
           tracking: 0.05em,
-          fill: t.muted-light,
+          fill: t.muted.light,
         )[PARAMETERS.],
       )
       param-blocks.join()
@@ -321,23 +321,23 @@
   width: 100%,
   above: 1.0em,
   below: 0.9em,
-  stroke: (left: 1.3pt + t.frame-light),
+  stroke: (left: 1.3pt + t.frame.light),
   inset: (left: 0.85em, y: 0.1em),
   breakable: true,
   {
     block(
       width: 100%,
-      fill: t.surface-1-light,
-      stroke: 0.5pt + t.border-light,
+      fill: t.surface-1.light,
+      stroke: 0.5pt + t.border.light,
       inset: (x: 0.65em, y: 0.5em),
       radius: 2pt,
       breakable: false,
       {
         text(
-          font: paged-fonts(t.monospace),
+          font: paged-fonts(t.mono),
           size: 8.2pt,
           weight: "bold",
-          fill: t.text-light,
+          fill: t.text.light,
           var.name,
         )
         if style-args.enable-cross-references {
@@ -376,14 +376,14 @@
       scale-preview: 100%,
       col-spacing: 0.45em,
       code-block: block.with(
-        fill: t.surface-1-light,
-        stroke: 0.5pt + t.border-light,
+        fill: t.surface-1.light,
+        stroke: 0.5pt + t.border.light,
         inset: (x: 0.6em, y: 0.45em),
         radius: 2pt,
       ),
       preview-block: block.with(
-        fill: t.paper-light,
-        stroke: 0.5pt + t.border-light,
+        fill: t.paper.light,
+        stroke: 0.5pt + t.border.light,
         inset: (x: 0.65em, y: 0.5em),
         radius: 2pt,
       ),
@@ -427,15 +427,15 @@
   table(
     columns: (auto, 1fr, auto),
     stroke: (x, y) => (
-      top: if y == 0 { 0.65pt + t.frame-light } else {
-        0.45pt + t.border-light
+      top: if y == 0 { 0.65pt + t.frame.light } else {
+        0.45pt + t.border.light
       },
-      bottom: 0.5pt + t.border-light,
+      bottom: 0.5pt + t.border.light,
       left: none,
       right: none,
     ),
     inset: (x: 0.55em, y: 0.42em),
-    fill: (_, y) => if y == 0 { t.surface-1-light } else { none },
+    fill: (_, y) => if y == 0 { t.surface-1.light } else { none },
     align: (left + horizon, left + horizon, right + horizon),
     table.header(
       text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[NAME],
@@ -444,9 +444,9 @@
     ),
     ..rows
       .map(((name, purpose, group)) => (
-        text(font: paged-fonts(t.monospace), size: 8.4pt, raw(name)),
+        text(font: paged-fonts(t.mono), size: 8.4pt, raw(name)),
         purpose,
-        text(font: paged-fonts(t.sans), size: 7.8pt, fill: t.muted-light, group),
+        text(font: paged-fonts(t.sans), size: 7.8pt, fill: t.muted.light, group),
       ))
       .flatten(),
   )
@@ -456,41 +456,41 @@
 
 #block(width: 100%, below: 1.5em, {
   text(
-    font: paged-fonts(t.monospace),
+    font: paged-fonts(t.mono),
     size: 2.2em,
     weight: "bold",
     tracking: -0.03em,
   )[thyme]
   h(0.65em)
   text(
-    font: paged-fonts(t.monospace),
+    font: paged-fonts(t.mono),
     size: 0.9em,
-    fill: t.muted-light,
+    fill: t.muted.light,
   )[v0.5.0 · Typst >= 0.15.0]
   v(0.35em)
-  text(size: 1.14em, fill: t.muted-light, emph[
+  text(size: 1.14em, fill: t.muted.light, emph[
     Build static sites and blogs from Typst documents, with typed HTML, Tadi Web .typ source transparency, zero-JS CSS i18n, XML sitemaps & feeds, and a monochrome blog preset.
   ])
   v(0.75em)
   block(
     width: 100%,
-    stroke: (top: 0.55pt + t.border-light, bottom: 0.55pt + t.border-light),
+    stroke: (top: 0.55pt + t.border.light, bottom: 0.55pt + t.border.light),
     inset: (y: 0.48em),
     {
-      set text(font: paged-fonts(t.monospace), size: 8pt)
+      set text(font: paged-fonts(t.mono), size: 8pt)
       grid(
         columns: (6.8em, 1fr),
         row-gutter: 0.34em,
         column-gutter: 0.9em,
-        text(fill: t.muted-light)[core ssg], [`#import "@preview/thyme:0.5.0": *`],
+        text(fill: t.muted.light)[core ssg], [`#import "@preview/thyme:0.5.0": *`],
 
-        text(fill: t.muted-light)[blog preset], [`#import blog: *` or `blog.site.with(...)`],
+        text(fill: t.muted.light)[blog preset], [`#import blog: *` or `blog.site.with(...)`],
 
-        text(fill: t.muted-light)[scaffold], [`typst init @preview/thyme:0.5.0 my-site`],
+        text(fill: t.muted.light)[scaffold], [`typst init @preview/thyme:0.5.0 my-site`],
 
-        text(fill: t.muted-light)[dev / build], [`typst watch --features html,bundle -f bundle site.typ dist`],
+        text(fill: t.muted.light)[dev / build], [`typst watch --features html,bundle -f bundle site.typ dist`],
 
-        text(fill: t.muted-light)[license], [`MIT` (`src/`) · `MIT-0` (`template/`, `examples/`)],
+        text(fill: t.muted.light)[license], [`MIT` (`src/`) · `MIT-0` (`template/`, `examples/`)],
       )
     },
   )
@@ -507,15 +507,15 @@
   #table(
     columns: (auto, auto, 1fr),
     stroke: (x, y) => (
-      top: if y == 0 { 0.65pt + t.frame-light } else {
-        0.45pt + t.border-light
+      top: if y == 0 { 0.65pt + t.frame.light } else {
+        0.45pt + t.border.light
       },
-      bottom: 0.5pt + t.border-light,
+      bottom: 0.5pt + t.border.light,
       left: none,
       right: none,
     ),
     inset: (x: 0.55em, y: 0.46em),
-    fill: (_, y) => if y == 0 { t.surface-1-light } else { none },
+    fill: (_, y) => if y == 0 { t.surface-1.light } else { none },
     align: (left + horizon, left + horizon, left + horizon),
     table.header(
       text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[LAYER],

@@ -45,13 +45,13 @@ A wide table stays in the text column and scrolls sideways. A picture or figure 
     caption: [One Typst source tree compiling to HTML, raw .typ sources, sitemap.xml, and RSS / Atom feeds.],
   )[
     #set text(
-      font: theme-default.monospace,
+      font: theme-default.mono,
       size: 8.5pt,
-      fill: theme-default.text-light,
+      fill: theme-default.text.light,
     )
     #let node(lbl) = box(
-      fill: theme-default.surface-1-light,
-      stroke: 0.75pt + theme-default.frame-light,
+      fill: theme-default.surface-1.light,
+      stroke: 0.75pt + theme-default.frame.light,
       inset: (x: 0.75em, y: 0.48em),
       radius: 2.5pt,
       lbl,

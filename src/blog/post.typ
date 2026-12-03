@@ -36,8 +36,8 @@
 ) = {
   set text(
     font: paged-fonts(theme-config.serif),
-    size: theme-config.font-size,
-    fill: theme-config.text-light,
+    size: theme-config.size,
+    fill: theme-config.text.light,
     lang: lang,
   )
   set par(
@@ -47,18 +47,18 @@
   )
 
   show math.equation: set text(font: paged-fonts(theme-config.math))
-  show raw: set text(font: paged-fonts(theme-config.monospace), size: 0.84em)
+  show raw: set text(font: paged-fonts(theme-config.mono), size: 0.84em)
   show raw.where(block: false): box.with(
-    fill: theme-config.surface-1-light,
-    stroke: 0.45pt + theme-config.border-light,
+    fill: theme-config.surface-1.light,
+    stroke: 0.45pt + theme-config.border.light,
     inset: (x: 0.3em, y: 0.12em),
     outset: (y: 0.12em),
     radius: 2pt,
   )
   show raw.where(block: true): block.with(
     width: 100%,
-    fill: theme-config.surface-1-light,
-    stroke: 0.55pt + theme-config.border-light,
+    fill: theme-config.surface-1.light,
+    stroke: 0.55pt + theme-config.border.light,
     inset: (x: 0.9em, y: 0.75em),
     radius: 2.5pt,
   )
@@ -67,8 +67,8 @@
     if (
       type(it.dest) in (str, location, label) and not is-sidenote-link(it.body)
     ) {
-      underline(stroke: 0.5pt + theme-config.muted-light, offset: 2pt, text(
-        fill: theme-config.text-light,
+      underline(stroke: 0.5pt + theme-config.muted.light, offset: 2pt, text(
+        fill: theme-config.text.light,
         it,
       ))
     } else {
@@ -78,7 +78,7 @@
 
   show heading: set text(
     font: paged-fonts(theme-config.serif),
-    fill: theme-config.text-light,
+    fill: theme-config.text.light,
   )
   show heading.where(level: 1): it => {
     if numbered-headings {
@@ -89,16 +89,16 @@
       above: 1.85em,
       below: 0.78em,
       inset: (bottom: 0.38em),
-      stroke: (bottom: 0.55pt + theme-config.border-light),
+      stroke: (bottom: 0.55pt + theme-config.border.light),
       context {
         if numbered-headings {
           let n = _paged-sec-counter.get().first()
-          let pad = numbering(theme-config.section-numbering, n)
+          let pad = numbering(theme-config.numbering, n)
           text(
-            font: paged-fonts(theme-config.monospace),
+            font: paged-fonts(theme-config.mono),
             size: 0.78em,
             weight: "regular",
-            fill: theme-config.muted-light,
+            fill: theme-config.muted.light,
             pad,
           )
           h(0.55em)
@@ -117,17 +117,17 @@
   show quote.where(block: true): it => block(
     width: 100%,
     inset: (left: 1em, y: 0.2em),
-    stroke: (left: 1.5pt + theme-config.text-light),
+    stroke: (left: 1.5pt + theme-config.text.light),
     above: 1.1em,
     below: 1.1em,
     context {
-      emph(text(fill: theme-config.muted-light, it.body))
+      emph(text(fill: theme-config.muted.light, it.body))
       if it.attribution != none {
         v(0.3em)
         align(right, text(
-          font: paged-fonts(theme-config.monospace),
+          font: paged-fonts(theme-config.mono),
           size: 0.78em,
-          fill: theme-config.muted-light,
+          fill: theme-config.muted.light,
           ui-symbol("attribution") + it.attribution,
         ))
       }
@@ -136,10 +136,10 @@
 
   set table(
     stroke: (_, y) => (
-      top: if y == 0 { 1pt + theme-config.text-light } else if y == 1 {
-        0.6pt + theme-config.text-light
+      top: if y == 0 { 1pt + theme-config.text.light } else if y == 1 {
+        0.6pt + theme-config.text.light
       } else { none },
-      bottom: 1pt + theme-config.text-light,
+      bottom: 1pt + theme-config.text.light,
     ),
     inset: (x: 0.65em, y: 0.46em),
   )
@@ -264,7 +264,7 @@
   /// Per-post theme overrides layered onto the active site theme.
   /// -> dictionary
   theme: (:),
-  /// Paged preview width override (`auto` uses `theme.page-width`).
+  /// Paged preview width override (`auto` uses `theme.width`).
   /// -> auto | length
   page-width: auto,
   /// Paged preview margin override (`auto` uses `theme.margin`).
@@ -359,9 +359,7 @@
     let cfg = if cfg == none { (:) } else { cfg }
     let base-theme = cfg.at("theme", default: theme-default)
     let has-post-theme = theme != none and theme != (:)
-    let merged-theme = resolve-theme(
-      base-theme + (if has-post-theme { theme } else { (:) }),
-    )
+    let merged-theme = resolve-theme(if has-post-theme { theme }, base: base-theme)
     let site-title = cfg.at("title", default: none)
     let site-url = cfg.at("url", default: none)
     let site-lang = cfg.at("lang", default: "en")
@@ -499,7 +497,7 @@
       )
     } else {
       let page-width = if page-width == auto {
-        merged-theme.page-width
+        merged-theme.width
       } else { page-width }
       let margin = if margin == auto { merged-theme.margin } else { margin }
 
@@ -507,7 +505,7 @@
         width: page-width,
         height: auto,
         margin: margin,
-        fill: merged-theme.paper-light,
+        fill: merged-theme.paper.light,
       )
       show: zebraw-init
       show raw.where(lang: "mermaid"): mermaid-block
@@ -519,7 +517,7 @@
               baseline: bottom,
               circle(
                 radius: 0.22em,
-                stroke: 0.65pt + merged-theme.muted-light,
+                stroke: 0.65pt + merged-theme.muted.light,
                 fill: none,
               ),
             ),
@@ -530,16 +528,16 @@
               baseline: bottom,
               circle(
                 radius: 0.22em,
-                stroke: 0.65pt + merged-theme.text-light,
-                fill: merged-theme.text-light,
+                stroke: 0.65pt + merged-theme.text.light,
+                fill: merged-theme.text.light,
               ),
             ),
           ),
         ),
       )
       show: with-smart-refs.with(
-        ink: merged-theme.text-light,
-        muted: merged-theme.muted-light,
+        ink: merged-theme.text.light,
+        muted: merged-theme.muted.light,
       )
       show: style-paged-article.with(
         merged-theme,
@@ -551,33 +549,33 @@
         text(
           size: 2.0em,
           weight: "semibold",
-          fill: merged-theme.text-light,
+          fill: merged-theme.text.light,
           title,
         )
         if subtitle != none {
           v(0.36em)
-          text(size: 1.12em, fill: merged-theme.muted-light, emph(subtitle))
+          text(size: 1.12em, fill: merged-theme.muted.light, emph(subtitle))
         }
 
         if rows.len() > 0 {
           v(0.75em)
-          let muted = text.with(fill: merged-theme.muted-light)
+          let muted = text.with(fill: merged-theme.muted.light)
           let prop-cells = rows
             .map(row => (
               muted(row.label),
-              text(fill: if row.key == "tags" { merged-theme.muted-light } else { merged-theme.text-light }, row.value),
+              text(fill: if row.key == "tags" { merged-theme.muted.light } else { merged-theme.text.light }, row.value),
             ))
             .flatten()
 
           block(
             width: 100%,
             stroke: (
-              top: 0.55pt + merged-theme.border-light,
-              bottom: 0.55pt + merged-theme.border-light,
+              top: 0.55pt + merged-theme.border.light,
+              bottom: 0.55pt + merged-theme.border.light,
             ),
             inset: (y: 0.5em),
             {
-              set text(font: paged-fonts(merged-theme.monospace), size: 0.76em)
+              set text(font: paged-fonts(merged-theme.mono), size: 0.76em)
               grid(
                 columns: (5.8em, 1fr),
                 row-gutter: 0.38em,

@@ -91,20 +91,20 @@
 // `css-hex` must emit a well-formed lowercase #rrggbb for any theme colour.
 #assert.eq(css-hex(rgb("#f2f2f2")), "#f2f2f2")
 #assert.eq(css-hex(rgb("#000000")), "#000000")
-#assert.eq(css-hex(theme-default.paper-light), css-hex(
-  theme-default.paper-light,
+#assert.eq(css-hex(theme-default.paper.light), css-hex(
+  theme-default.paper.light,
 ))
-#assert.eq(css-hex(theme-default.text-light).len(), 7)
+#assert.eq(css-hex(theme-default.text.light).len(), 7)
 
 // `theme-color` must follow the *active* theme, not a pinned hex. A preset that resolves
 // its own theme and then drops it on the way to the shell would emit the default here.
 #let _probe-theme = (
-  theme-default + (paper-light: oklch(50%, 0, 0deg), paper-dark: oklch(30%, 0, 0deg))
+  theme-default + (paper: (light: oklch(50%, 0, 0deg), dark: oklch(30%, 0, 0deg)))
 )
-#assert.eq(css-hex(_probe-theme.paper-light), "#636363")
-#assert.eq(css-hex(_probe-theme.paper-dark), "#2e2e2e")
-#assert.ne(css-hex(_probe-theme.paper-light), css-hex(
-  theme-default.paper-light,
+#assert.eq(css-hex(_probe-theme.paper.light), "#636363")
+#assert.eq(css-hex(_probe-theme.paper.dark), "#2e2e2e")
+#assert.ne(css-hex(_probe-theme.paper.light), css-hex(
+  theme-default.paper.light,
 ))
 
 // `robots.txt` is a documented, exported feature; make sure it is actually emitted and
@@ -215,7 +215,7 @@
 #let orig = block[Hello *world*]
 #let untouched = map-containers(orig, _ => auto)
 #assert.eq(untouched, orig)
-#let override-css = theme-override-css((paper-light: oklch(97%, 0, 0deg)))
+#let override-css = theme-override-css((paper: (light: oklch(97%, 0, 0deg))))
 #assert(override-css.contains(":root {") and override-css.contains("oklch(97%"))
 // Only what the post changes, in thyme's layer.
 #assert(override-css.starts-with("@layer thyme.tokens {"))
@@ -283,18 +283,17 @@
   }
 }
 
-// 8. Deterministic `@font-face` rules (zero `local(...)` shadowing, `font-base` + `font-version`
+// 8. Deterministic `@font-face` rules (zero `local(...)` shadowing, `fonts.base` + `fonts.version`
 //    self-hosting), `with-html-math` AST normalizer, and OpenType small caps (`smcp` / `c2sc`)
 #assert.eq(default-woff2-files.len(), 11)
 #assert(not stylesheet-css().contains("jsdelivr"))
-#let cdn-css = stylesheet-css(theme: (font-cdn: true))
+#let cdn-css = stylesheet-css(theme: (fonts: (cdn: true)))
 // `local(...)` stands alone in a fallback face; it never comes before a downloaded file.
 #assert(not cdn-css.contains(regex("local\\([^;]*url\\(")))
 #assert(cdn-css.contains("font-family: \"STIX Two Text Fallback\";"))
 #assert(cdn-css.contains("commit-mono-latin-700-italic.woff2"))
 #let self-css = stylesheet-css(theme: (
-  font-base: "/fonts/",
-  font-version: "2.13b171-1.143",
+  fonts: (base: "/fonts/", version: "2.13b171-1.143"),
 ))
 #assert(not self-css.contains("jsdelivr"))
 #assert(self-css.contains("/fonts/STIXTwoText-Regular.woff2?v=2.13b171-1.143"))
@@ -303,8 +302,8 @@
   self-css.contains("/fonts/CommitMono-700-Italic.woff2?v=2.13b171-1.143"),
 )
 #assert.ne(
-  stylesheet-href(theme: (font-base: "/fonts/", font-version: "1")),
-  stylesheet-href(theme: (font-base: "/fonts/", font-version: "2")),
+  stylesheet-href(theme: (fonts: (base: "/fonts/", version: "1"))),
+  stylesheet-href(theme: (fonts: (base: "/fonts/", version: "2"))),
 )
 
 #with-html-math[

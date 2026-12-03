@@ -29,7 +29,7 @@
   size: size,
   weight: "bold",
   tracking: 0.05em,
-  fill: if fill == auto { t.text-light } else { fill },
+  fill: if fill == auto { t.text.light } else { fill },
   body,
 )
 
@@ -62,8 +62,8 @@
       render: (columns: auto, ..args) => table(
         columns: columns,
         stroke: (x, y) => (
-          left: if x > 0 { 0.5pt + t.muted-light } else { none },
-          top: if y > 0 { 0.5pt + t.muted-light } else { none },
+          left: if x > 0 { 0.5pt + t.muted.light } else { none },
+          top: if y > 0 { 0.5pt + t.muted.light } else { none },
           right: none,
           bottom: none,
         ),
@@ -88,16 +88,16 @@
   /// Code block and options forwarded to `@preview/zebraw`.
   /// -> any
   ..args,
-  /// Highlighted line background (`auto` uses `theme.surface-2-light`).
+  /// Highlighted line background (`auto` uses `theme.surface-2.light`).
   /// -> auto | color
   highlight-color: auto,
-  /// Code block background (`auto` uses `theme.surface-1-light`).
+  /// Code block background (`auto` uses `theme.surface-1.light`).
   /// -> auto | color
   background-color: auto,
-  /// Line-comment annotation fill (`auto` uses `theme.surface-2-light`).
+  /// Line-comment annotation fill (`auto` uses `theme.surface-2.light`).
   /// -> auto | color
   comment-color: auto,
-  /// Language badge fill (`auto` uses `theme.surface-2-light`).
+  /// Language badge fill (`auto` uses `theme.surface-2.light`).
   /// -> auto | color
   lang-color: auto,
 ) = {
@@ -113,16 +113,16 @@
   context {
     let t = active-theme()
     _zebraw(
-      highlight-color: if highlight-color == auto { t.surface-2-light } else {
+      highlight-color: if highlight-color == auto { t.surface-2.light } else {
         highlight-color
       },
-      background-color: if background-color == auto { t.surface-1-light } else {
+      background-color: if background-color == auto { t.surface-1.light } else {
         background-color
       },
-      comment-color: if comment-color == auto { t.surface-2-light } else {
+      comment-color: if comment-color == auto { t.surface-2.light } else {
         comment-color
       },
-      lang-color: if lang-color == auto { t.surface-2-light } else {
+      lang-color: if lang-color == auto { t.surface-2.light } else {
         lang-color
       },
       ..args,
@@ -146,11 +146,11 @@
 
 #let _sbox-paged-fill(variant, theme-config) = {
   if variant in ("definition", "theorem", "lemma", "proposition") {
-    theme-config.surface-2-light
+    theme-config.surface-2.light
   } else if variant == "example" {
-    theme-config.surface-1-light
+    theme-config.surface-1.light
   } else {
-    theme-config.paper-light
+    theme-config.paper.light
   }
 }
 
@@ -235,9 +235,9 @@
           }
           if has-title {
             underline(
-              stroke: 0.55pt + t.text-light,
+              stroke: 0.55pt + t.text.light,
               offset: 2pt,
-              text(weight: "semibold", fill: t.text-light, clean-title),
+              text(weight: "semibold", fill: t.text.light, clean-title),
             )
           }
         })
@@ -261,14 +261,14 @@
 
       showybox(
         frame: (
-          border-color: t.frame-light,
+          border-color: t.frame.light,
           body-color: _sbox-paged-fill(variant, t),
           thickness: 0.65pt,
           radius: 2pt,
           inset: (x: 0.88em, y: 0.72em),
         ),
         body-style: (
-          color: t.text-light,
+          color: t.text.light,
         ),
         sep: (
           thickness: 0.5pt,
@@ -407,7 +407,7 @@
     } else {
       block(
         width: 100%,
-        stroke: (left: 1.2pt + t.border-light),
+        stroke: (left: 1.2pt + t.border.light),
         inset: (left: 0.9em, y: 0.15em),
         above: 1em,
         below: 1.15em,
@@ -467,8 +467,8 @@
     } else {
       block(
         width: 100%,
-        fill: t.surface-1-light,
-        stroke: (left: 2.2pt + t.text-light),
+        fill: t.surface-1.light,
+        stroke: (left: 2.2pt + t.text.light),
         inset: (x: 0.95em, y: 0.72em),
         radius: (right: 2.5pt),
         above: 1.1em,
@@ -527,7 +527,7 @@
     } else {
       block(
         width: 92%,
-        stroke: (left: 1.2pt + t.border-light),
+        stroke: (left: 1.2pt + t.border.light),
         inset: (left: 0.95em, y: 0.2em),
         above: 1.1em,
         below: 1.35em,
@@ -536,9 +536,9 @@
           if source != none {
             v(0.35em)
             align(right, text(
-              font: paged-fonts(t.monospace),
+              font: paged-fonts(t.mono),
               size: 0.8em,
-              fill: t.muted-light,
+              fill: t.muted.light,
               ui-symbol("attribution") + source,
             ))
           }
@@ -678,12 +678,12 @@
     html.kbd(key)
   } else {
     box(
-      fill: t.surface-1-light,
-      stroke: 0.6pt + t.frame-light,
+      fill: t.surface-1.light,
+      stroke: 0.6pt + t.frame.light,
       inset: (x: 0.34em, y: 0.13em),
       outset: (y: 0.12em),
       radius: 2pt,
-      text(size: 0.82em, font: paged-fonts(t.monospace), raw(if type(key) == str {
+      text(size: 0.82em, font: paged-fonts(t.mono), raw(if type(key) == str {
         key
       } else { to-plain-text(key) })),
     )
@@ -698,7 +698,7 @@
     html.hr()
   } else {
     v(0.65em)
-    line(length: 100%, stroke: 0.55pt + t.border-light)
+    line(length: 100%, stroke: 0.55pt + t.border.light)
     v(0.65em)
   }
 }
@@ -727,12 +727,12 @@
   } else {
     if direction == "row" {
       block(above: 0.6em, below: 1.2em, {
-        set text(font: paged-fonts(t.monospace), size: 0.8em, fill: t.muted-light)
+        set text(font: paged-fonts(t.mono), size: 0.8em, fill: t.muted.light)
         entries.join(" · ")
       })
     } else {
       block(above: 0.6em, below: 1.2em, {
-        set text(font: paged-fonts(t.monospace), size: 0.8em, fill: t.muted-light)
+        set text(font: paged-fonts(t.mono), size: 0.8em, fill: t.muted.light)
         for item in entries {
           item
           v(0.2em)
@@ -752,7 +752,7 @@
   /// Maximum heading depth to include (`1` = top-level `=` sections, `2` = `=` + `==`, etc.).
   /// -> int
   depth: 2,
-  /// Prefix top-level `=` entries with their number (`theme.section-numbering`).
+  /// Prefix top-level `=` entries with their number (`theme.numbering`).
   /// -> bool
   numbered: true,
 ) = context {
@@ -804,7 +804,7 @@
               sec-idx += 1
             }
             let num-str = if numbered and h.level == 1 {
-              numbering(t.section-numbering, sec-idx)
+              numbering(t.numbering, sec-idx)
             } else {
               none
             }
@@ -826,7 +826,7 @@
     let sec-idx = 0
     block(
       width: 100%,
-      stroke: (left: 1.2pt + t.border-light),
+      stroke: (left: 1.2pt + t.border.light),
       inset: (left: 0.9em, y: 0.15em),
       above: 1em,
       below: 1.35em,
@@ -834,7 +834,7 @@
         if title != none {
           block(
             below: 0.4em,
-            _label(t, upper(to-plain-text(title)), size: 0.75em, fill: t.muted-light),
+            _label(t, upper(to-plain-text(title)), size: 0.75em, fill: t.muted.light),
           )
         }
         for h in entries {
@@ -843,16 +843,16 @@
           }
           let pad = (h.level - 1) * 1em
           let num-str = if numbered and h.level == 1 {
-            numbering(t.section-numbering, sec-idx)
+            numbering(t.numbering, sec-idx)
           } else {
             none
           }
           block(below: 0.28em, inset: (left: pad), {
             if num-str != none {
               text(
-                font: paged-fonts(t.monospace),
+                font: paged-fonts(t.mono),
                 size: 0.78em,
-                fill: t.muted-light,
+                fill: t.muted.light,
                 num-str,
               )
               std.h(0.45em)
