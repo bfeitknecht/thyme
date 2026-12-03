@@ -461,101 +461,65 @@
   image-alt: none,
   twitter: none,
 ) = {
-  let title-str = _plain-or-none(title, lang: lang)
-  let site-str = _plain-or-none(site-title, lang: lang)
-  let desc-str = _plain-or-none(description, lang: lang)
+  let title = _plain-or-none(title, lang: lang)
+  let site = _plain-or-none(site-title, lang: lang)
+  let description = _plain-or-none(description, lang: lang)
   let authors = author-names(author, lang: lang)
-  let created-iso = format-date(created)
-  let modified-iso = format-date(modified)
+  let created = format-date(created)
+  let modified = format-date(modified)
+  let alt = if image-alt != "" { image-alt }
+  let tags = tags.map(str)
+  let slashes(date) = if date != none { date.replace("-", "/") }
+
+  // `(attribute, name, value)` per tag: `none` is left out, an array is one tag per value.
+  let meta(attribute, rows) = for (name, value) in rows {
+    for v in if type(value) == array { value } else { (value,) } {
+      if v != none { html.elem("meta", attrs: ((attribute): name, content: v)) }
+    }
+  }
 
   if open-graph {
-    if title-str != none {
-      html.elem("meta", attrs: (property: "og:title", content: title-str))
-    }
-    html.elem("meta", attrs: (
-      property: "og:type",
-      content: if is-article { "article" } else { "website" },
+    meta("property", (
+      ("og:title", title),
+      ("og:type", if is-article { "article" } else { "website" }),
+      ("og:url", canonical-url),
+      ("og:description", description),
+      ("og:site_name", site),
+      ("og:image", image),
+      ("og:image:alt", if image != none { alt }),
     ))
-    if canonical-url != none {
-      html.elem("meta", attrs: (property: "og:url", content: canonical-url))
-    }
-    if desc-str != none {
-      html.elem("meta", attrs: (property: "og:description", content: desc-str))
-    }
-    if site-str != none {
-      html.elem("meta", attrs: (property: "og:site_name", content: site-str))
-    }
-    if image != none {
-      html.elem("meta", attrs: (property: "og:image", content: image))
-      if image-alt not in (none, "") {
-        html.elem("meta", attrs: (property: "og:image:alt", content: image-alt))
-      }
-    }
     if is-article {
-      if created-iso != none {
-        html.elem("meta", attrs: (
-          property: "article:published_time",
-          content: created-iso,
-        ))
-      }
-      if modified-iso != none {
-        html.elem("meta", attrs: (
-          property: "article:modified_time",
-          content: modified-iso,
-        ))
-      }
-      for name in authors {
-        html.elem("meta", attrs: (property: "article:author", content: name))
-      }
-      for t in tags {
-        html.elem("meta", attrs: (property: "article:tag", content: str(t)))
-      }
+      meta("property", (
+        ("article:published_time", created),
+        ("article:modified_time", modified),
+        ("article:author", authors),
+        ("article:tag", tags),
+      ))
     }
   }
 
   if twitter != none {
-    let card = twitter.at("card", default: if image != none { "summary_large_image" } else { "summary" })
-    html.meta(name: "twitter:card", content: card)
-    for k in ("site", "creator") {
-      if k in twitter { html.meta(name: "twitter:" + k, content: twitter.at(k)) }
-    }
-    if title-str != none { html.meta(name: "twitter:title", content: title-str) }
-    if desc-str != none { html.meta(name: "twitter:description", content: desc-str) }
-    if image != none { html.meta(name: "twitter:image", content: image) }
-    if image-alt not in (none, "") { html.meta(name: "twitter:image:alt", content: image-alt) }
+    meta("name", (
+      ("twitter:card", twitter.at("card", default: if image != none { "summary_large_image" } else { "summary" })),
+      ("twitter:site", twitter.at("site", default: none)),
+      ("twitter:creator", twitter.at("creator", default: none)),
+      ("twitter:title", title),
+      ("twitter:description", description),
+      ("twitter:image", image),
+      ("twitter:image:alt", alt),
+    ))
   }
 
   if scholar-meta and is-article {
-    if title-str != none {
-      html.meta(name: "citation_title", content: title-str)
-    }
-    for name in authors {
-      html.meta(name: "citation_author", content: name)
-    }
-    if created-iso != none {
-      html.meta(name: "citation_publication_date", content: created-iso.replace(
-        "-",
-        "/",
-      ))
-    }
-    if modified-iso != none {
-      html.meta(name: "citation_online_date", content: modified-iso.replace(
-        "-",
-        "/",
-      ))
-    }
-    if monograph != none {
-      html.meta(
-        name: "citation_technical_report_number",
-        content: to-plain-text(monograph, lang: lang),
-      )
-    }
-    if tags.len() > 0 {
-      html.meta(name: "citation_keywords", content: tags.map(str).join("; "))
-    }
-    if canonical-url != none {
-      html.meta(name: "citation_public_url", content: canonical-url)
-    }
+    meta("name", (
+      ("citation_title", title),
+      ("citation_author", authors),
+      ("citation_publication_date", slashes(created)),
+      ("citation_online_date", slashes(modified)),
+      ("citation_technical_report_number", if monograph != none { to-plain-text(monograph, lang: lang) }),
+      ("citation_keywords", if tags.len() > 0 { tags.join("; ") }),
+      ("citation_public_url", canonical-url),
+    ))
   }
 }
 
