@@ -502,147 +502,38 @@
   }
 
   show ref: it => {
-    // Only emitted `document`/`asset` elements produce a real anchor. A mount marker
-    // (`#post(...)`) is plain `metadata` and cannot be linked in HTML mode, so fall
-    // back to unlinked text instead of failing with "failed to determine link anchor".
     let el = resolve-bundle-label(it.target)
-    if el != none and el.func() == metadata and target() != "bundle" {
-      el = none
-    }
-    let custom-text = if it.supplement != auto and it.supplement != none {
-      it.supplement
-    } else {
-      none
+    // A mount marker is plain metadata: outside a bundle it has no anchor to link to.
+    if el != none and el.func() == metadata and target() != "bundle" { el = none }
+    let given = if it.supplement not in (auto, none) { it.supplement }
+    let name = humanize-slug(it.target)
+
+    if el == none {
+      // A citation, when this document has a bibliography; otherwise a label that is nowhere.
+      let doc = find-doc-containing(here())
+      let bib = if doc != none { selector(bibliography).within(doc.location()) } else { bibliography }
+      if query(bib).len() > 0 { return it }
+      let shown = if given != none { given } else { name }
+      return if target() == "html" {
+        html.span(class: "thyme-unresolved-ref", title: "@" + str(it.target), shown)
+      } else {
+        underline(stroke: (paint: muted, thickness: 0.6pt, dash: "dashed"), offset: 2pt, text(fill: ink, shown))
+      }
     }
 
-    if el != none {
-      let func = el.func()
-      let func-name = repr(func)
-      if func-name == "document" or func-name == "asset" {
-        [#metadata((target: str(it.target)))<thyme-outbound-ref>]
-        let label-text = if custom-text != none {
-          custom-text
-        } else if func-name == "document" {
-          let pm = doc-page-meta(el)
-          if pm != none and pm.title != none {
-            pm.title
-          } else if el.title != none {
-            el.title
-          } else {
-            humanize-slug(it.target)
-          }
-        } else {
-          humanize-slug(it.target)
-        }
-        link(el.location(), label-text)
-      } else if (
-        func == metadata
-          and type(el.value) == dictionary
-          and (
-            el.value.at("thyme-mounted", default: false) or el.value.at("thyme-paged-ref", default: false)
-          )
-      ) {
-        [#metadata((target: str(it.target)))<thyme-outbound-ref>]
-        let pm = el.value.at("meta", default: none)
-        let label-text = if custom-text != none {
-          custom-text
-        } else if pm != none and pm.at("title", default: none) != none {
-          pm.title
-        } else {
-          humanize-slug(it.target)
-        }
-        // Bundle mode: the mounted page's own `<document>` carries this label, so the
-        // marker's location resolves to that anchor.
-        link(el.location(), label-text)
-      } else if func == heading and el.numbering == none {
-        let label-text = if custom-text != none {
-          custom-text
-        } else {
-          el.body
-        }
-        link(el.location(), label-text)
-      } else {
-        it
-      }
-    } else {
-      let enc-doc = find-doc-containing(here())
-      let has-local-bib = if enc-doc != none {
-        query(selector(bibliography).within(enc-doc.location())).len() > 0
-      } else {
-        query(bibliography).len() > 0
-      }
-      if not has-local-bib {
-        let fallback = if custom-text != none {
-          custom-text
-        } else {
-          humanize-slug(it.target)
-        }
-        if target() == "html" {
-          html.span(
-            class: "thyme-unresolved-ref",
-            title: "@" + str(it.target),
-            fallback,
-          )
-        } else {
-          underline(
-            stroke: (paint: muted, thickness: 0.6pt, dash: "dashed"),
-            offset: 2pt,
-            text(fill: ink, fallback),
-          )
-        }
-      } else {
-        it
-      }
+    let kind = repr(el.func())
+    if kind == "heading" {
+      return if el.numbering == none { link(el.location(), if given != none { given } else { el.body }) } else { it }
     }
+    // A page, a file, or the marker of a mounted page: link it, with the title of the page.
+    let meta = if kind == "document" { doc-page-meta(el) } else if kind == "metadata" and type(el.value) == dictionary {
+      el.value.at("meta", default: none)
+    }
+    if kind not in ("document", "asset") and meta == none { return it }
+    let title = if meta != none { meta.at("title", default: none) } else if kind == "document" { el.title }
+    [#metadata((target: str(it.target)))<thyme-outbound-ref>]
+    link(el.location(), if given != none { given } else if title != none { title } else { name })
   }
 
   body
-}
-
-/// Query all public (non-draft, non-unlisted) pages/posts in the bundle that reference
-/// `target-slug` via `@slug` or `link(<slug>)`, sorted newest-first.
-/// Must be called inside `context`.
-/// -> array
-#let query-backlinks(
-  /// Target page/post slug or label name (e.g. `"rabbit-holes"`).
-  /// -> str
-  target-slug,
-  /// Optional current document path to exclude self-references.
-  /// -> str | none
-  exclude-doc-path: none,
-) = {
-  let clean-target = str(target-slug)
-  let clean-excl = if exclude-doc-path != none {
-    str(exclude-doc-path).trim("/")
-  } else { none }
-  let hits = ()
-  for d in query(document) {
-    let dp = if d.path != none { str(d.path).trim("/") } else { "" }
-    if (
-      dp.ends-with(".html") and dp != "404.html" and dp != "index.html" and dp != clean-excl
-    ) {
-      let metas = query(selector(<thyme-page-meta>).within(d.location()))
-      if metas.len() > 0 {
-        let m = metas.first().value
-        if (
-          not m.at("draft", default: false) and not m.at("unlisted", default: false)
-        ) {
-          let refs = query(selector(<thyme-outbound-ref>).within(d.location()))
-          if refs.any(r => r.value.target == clean-target) {
-            let derived-slug = if m.slug != none { m.slug } else {
-              slug-from-path(dp)
-            }
-            hits.push((
-              ..m,
-              slug: derived-slug,
-              doc-loc: d.location(),
-              doc-path: dp,
-              html-path: dp,
-            ))
-          }
-        }
-      }
-    }
-  }
-  hits.sorted(key: p => p.sort-key).rev()
 }
