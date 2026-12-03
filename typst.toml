@@ -7,7 +7,17 @@ license = "MIT AND MIT-0"
 description = "Build static sites and blogs from plain markup."
 repository = "https://github.com/bfeitknecht/thyme"
 compiler = "0.15.0"
-keywords = ["ssg", "html", "bundle", "website", "blog", "sitemap", "rss", "i18n", "sidenotes"]
+keywords = [
+  "ssg",
+  "html",
+  "bundle",
+  "website",
+  "blog",
+  "sitemap",
+  "rss",
+  "i18n",
+  "sidenotes",
+]
 categories = ["layout", "components", "model"]
 disciplines = ["computer-science", "mathematics"]
 exclude = [

@@ -4,12 +4,12 @@ thyme ships one look, but it is a default, not a lock-in. There are four levels 
 customization. Each one goes further than the one before, and you only need the
 first that does the job.
 
-| Level | What you change | Where |
-| --- | --- | --- |
-| 1. `theme:` | palette (light and dark), font stacks, self-hosted fonts, PDF page | `blog.site(theme: (...))` |
-| 2. Design tokens | type scale, measure, spacing, radius, links, code chips | CSS variables in your stylesheet |
-| 3. Your own rules | anything, on the stable class names below | your stylesheet |
-| 4. Less or no thyme CSS | parts of the design, or all of it | `blog.site(base-stylesheet: ...)` |
+| Level                   | What you change                                                    | Where                             |
+| ----------------------- | ------------------------------------------------------------------ | --------------------------------- |
+| 1. `theme:`             | palette (light and dark), font stacks, self-hosted fonts, PDF page | `blog.site(theme: (...))`         |
+| 2. Design tokens        | type scale, measure, spacing, radius, links, code chips            | CSS variables in your stylesheet  |
+| 3. Your own rules       | anything, on the stable class names below                          | your stylesheet                   |
+| 4. Less or no thyme CSS | parts of the design, or all of it                                  | `blog.site(base-stylesheet: ...)` |
 
 Add your stylesheet with `blog.site(stylesheets: (path("site.css"),))`. It is copied
 into the bundle and linked on every page, after thyme's.
@@ -47,17 +47,17 @@ The theme dictionary sets the palette and the fonts for both HTML and paged outp
 
 ### Fonts
 
-| Key | Default | What it does |
-| --- | --- | --- |
-| `serif`, `sans`, `monospace`, `math` | STIX Two Text, Helvetica Neue, Commit Mono, STIX Two Math | the font stacks, for HTML and PDF. In HTML each ends with its generic family, and a web font is followed by its fallback. |
-| `fonts` | `theme-default.fonts` | the web fonts, as data (below) |
-| `font-fallbacks` | `theme-default.font-fallbacks` | local fonts scaled to the metrics of a web font, so text does not move when it arrives |
-| `font-display` | `"swap"` | one value, or `("STIX Two Text": "optional", default: "swap")` |
-| `font-preload` | `()` | file names to preload on every page |
-| `font-files` | `()` | the files themselves, as `path(...)`: each serves the faces whose `file` has its name, and goes to `fonts/` with a `?v=` hash |
-| `font-base`, `font-version` | `none` | or where you serve the files, and their `?v=` |
-| `font-cdn` | `false` | `true`: without a `font-base`, load thyme's fonts from jsDelivr. Otherwise the reader's own fonts are used. |
-| `font-faces` | `auto` | a `str` replaces every `@font-face` rule, `none` emits none |
+| Key                                  | Default                                                   | What it does                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `serif`, `sans`, `monospace`, `math` | STIX Two Text, Helvetica Neue, Commit Mono, STIX Two Math | the font stacks, for HTML and PDF. In HTML each ends with its generic family, and a web font is followed by its fallback.     |
+| `fonts`                              | `theme-default.fonts`                                     | the web fonts, as data (below)                                                                                                |
+| `font-fallbacks`                     | `theme-default.font-fallbacks`                            | local fonts scaled to the metrics of a web font, so text does not move when it arrives                                        |
+| `font-display`                       | `"swap"`                                                  | one value, or `("STIX Two Text": "optional", default: "swap")`                                                                |
+| `font-preload`                       | `()`                                                      | file names to preload on every page                                                                                           |
+| `font-files`                         | `()`                                                      | the files themselves, as `path(...)`: each serves the faces whose `file` has its name, and goes to `fonts/` with a `?v=` hash |
+| `font-base`, `font-version`          | `none`                                                    | or where you serve the files, and their `?v=`                                                                                 |
+| `font-cdn`                           | `false`                                                   | `true`: without a `font-base`, load thyme's fonts from jsDelivr. Otherwise the reader's own fonts are used.                   |
+| `font-faces`                         | `auto`                                                    | a `str` replaces every `@font-face` rule, `none` emits none                                                                   |
 
 To serve the preset's own fonts from your repository:
 
@@ -90,13 +90,13 @@ family it stands in for.
 
 ### Light, dark, breakpoint, print
 
-| Key | Default | What it does |
-| --- | --- | --- |
-| `mode` | `auto` | `auto` follows the system, `"light"` and `"dark"` are fixed |
-| `breakpoint` | `"1100px"` | below it the sidenotes fold into the text |
-| `section-numbering` | `"01"` | numbers of sections: `"01"`, `"1"`, `"I"`, `"i"`, `"A"`, `"a"` |
-| `mermaid` | neutral, `#f1f1f1` labels | arguments for `@preview/merman` |
-| `print-margin` | `"1.6cm 1.4cm"` | the page margin on paper |
+| Key                 | Default                   | What it does                                                   |
+| ------------------- | ------------------------- | -------------------------------------------------------------- |
+| `mode`              | `auto`                    | `auto` follows the system, `"light"` and `"dark"` are fixed    |
+| `breakpoint`        | `"1100px"`                | below it the sidenotes fold into the text                      |
+| `section-numbering` | `"01"`                    | numbers of sections: `"01"`, `"1"`, `"I"`, `"i"`, `"A"`, `"a"` |
+| `mermaid`           | neutral, `#f1f1f1` labels | arguments for `@preview/merman`                                |
+| `print-margin`      | `"1.6cm 1.4cm"`           | the page margin on paper                                       |
 
 `<html data-theme="dark">` (or `"light"`) wins over the system and over `mode`, so a
 switch of your own only has to set that attribute.
@@ -114,33 +114,33 @@ Set any of these on `:root` in your stylesheet. The defaults are thyme's look.
 
 ### Colours
 
-| Token | Default | Controls |
-| --- | --- | --- |
-| `--bg`, `--fg`, `--muted`, `--line`, `--frame`, `--surface-1`, `--surface-2` | from `theme:` | the palette (light and dark resolved for you) |
-| `--accent` | `var(--fg)` | focus ring, hover, callouts |
-| `--link`, `--link-hover` | `inherit`, `var(--accent)` | links |
-| `--link-underline`, `--link-thickness`, `--link-offset` | 42 % of `--fg`, `1px`, `0.2em` | their underline |
-| `--selection` | 22 % of `--fg` | selected text |
-| `--callout-note`, `-tip`, `-warning`, `-important` | `var(--accent)` | bar and title of each callout |
-| `--callout-bg`, `--quote-color` | `--surface-1`, `--muted` | callouts, quotations |
-| `--code-filter-dark`, `--diagram-filter-dark` | brighten, invert | code colours and diagrams in dark mode (`none` turns it off) |
+| Token                                                                        | Default                        | Controls                                                     |
+| ---------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| `--bg`, `--fg`, `--muted`, `--line`, `--frame`, `--surface-1`, `--surface-2` | from `theme:`                  | the palette (light and dark resolved for you)                |
+| `--accent`                                                                   | `var(--fg)`                    | focus ring, hover, callouts                                  |
+| `--link`, `--link-hover`                                                     | `inherit`, `var(--accent)`     | links                                                        |
+| `--link-underline`, `--link-thickness`, `--link-offset`                      | 42 % of `--fg`, `1px`, `0.2em` | their underline                                              |
+| `--selection`                                                                | 22 % of `--fg`                 | selected text                                                |
+| `--callout-note`, `-tip`, `-warning`, `-important`                           | `var(--accent)`                | bar and title of each callout                                |
+| `--callout-bg`, `--quote-color`                                              | `--surface-1`, `--muted`       | callouts, quotations                                         |
+| `--code-filter-dark`, `--diagram-filter-dark`                                | brighten, invert               | code colours and diagrams in dark mode (`none` turns it off) |
 
 ### Type and headings
 
-| Token | Default | Controls |
-| --- | --- | --- |
-| `--serif`, `--sans`, `--mono`, `--math` | from `theme:` | font stacks |
-| `--body-font`, `--body-size`, `--body-leading` | `--serif`, `--step-0`, `1.66` | running text |
-| `--step--2` … `--step-3` | fluid `clamp()` scale | the type scale every size uses |
-| `--heading-font`, `--heading-weight` | `--serif`, `600` | `h1` to `h6` and entry titles |
-| `--heading-leading`, `--heading-tracking` | `1.18`, `-0.015em` | every level, unless it has its own |
-| `--h1-leading`, `--h1-tracking`, `--h1-margin`, … `--h4-*` | the two above; per level | one level |
-| `--h2-size`, `--h3-size`, `--h4-size` | `--step-2`, `--step-1`, `--step-0` | one level |
-| `--title-size`, `--title-leading`, `--title-tracking` | `--step-3`, `1`, `-0.03em` | the homepage title (`main.home > h1`) |
-| `--page-title-size` | `--step-3` | every other `h1` (posts, pages, tags) |
-| `--entry-title-size`, `--entry-summary-size`, `--entry-image-ratio` | `--step-0`, `0.96rem`, `16 / 9` | entry cards |
-| `--section-rule` | `1px solid var(--line)` | the rule under `h2` (`none` removes it) |
-| `--section-counter` | from `theme.section-numbering` | the CSS counter style of section numbers |
+| Token                                                               | Default                            | Controls                                 |
+| ------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| `--serif`, `--sans`, `--mono`, `--math`                             | from `theme:`                      | font stacks                              |
+| `--body-font`, `--body-size`, `--body-leading`                      | `--serif`, `--step-0`, `1.66`      | running text                             |
+| `--step--2` … `--step-3`                                            | fluid `clamp()` scale              | the type scale every size uses           |
+| `--heading-font`, `--heading-weight`                                | `--serif`, `600`                   | `h1` to `h6` and entry titles            |
+| `--heading-leading`, `--heading-tracking`                           | `1.18`, `-0.015em`                 | every level, unless it has its own       |
+| `--h1-leading`, `--h1-tracking`, `--h1-margin`, … `--h4-*`          | the two above; per level           | one level                                |
+| `--h2-size`, `--h3-size`, `--h4-size`                               | `--step-2`, `--step-1`, `--step-0` | one level                                |
+| `--title-size`, `--title-leading`, `--title-tracking`               | `--step-3`, `1`, `-0.03em`         | the homepage title (`main.home > h1`)    |
+| `--page-title-size`                                                 | `--step-3`                         | every other `h1` (posts, pages, tags)    |
+| `--entry-title-size`, `--entry-summary-size`, `--entry-image-ratio` | `--step-0`, `0.96rem`, `16 / 9`    | entry cards                              |
+| `--section-rule`                                                    | `1px solid var(--line)`            | the rule under `h2` (`none` removes it)  |
+| `--section-counter`                                                 | from `theme.section-numbering`     | the CSS counter style of section numbers |
 
 ### Space
 
@@ -152,16 +152,16 @@ of their own: `--flow-space` (paragraphs), `--quote-space`, `--callout-space`,
 
 ### Page and sidenotes
 
-| Token | Default | Controls |
-| --- | --- | --- |
-| `--page-max`, `--page-padding` | `76rem`, fluid | the page, sidenote margin included |
-| `--measure-ratio` | `0.62` | the column as a share of the page; sidenotes and wide blocks follow |
-| `--sidenote-width`, `--sidenote-gap` | shares of the free margin | the sidenote column |
-| `--sidenote-size`, `--sidenote-leading`, `--sidenote-space` | `0.88rem`, `1.46`, 1.05 × `--space` | sidenotes |
-| `--sidenote-offset`, `--wide-width` | from the above | where notes hang, how wide `wide` is |
-| `--page-padding-narrow`, `--measure-narrow` | `2rem 1.25rem 3.5rem`, `44rem` | the same below the breakpoint |
-| `--code-scroll-fade` | `1.5rem` | the same for long inline code on a narrow screen |
-| `--scroll-fade` | `3rem` | how far a wide table fades out at the edge where more of it is |
+| Token                                                       | Default                             | Controls                                                            |
+| ----------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
+| `--page-max`, `--page-padding`                              | `76rem`, fluid                      | the page, sidenote margin included                                  |
+| `--measure-ratio`                                           | `0.62`                              | the column as a share of the page; sidenotes and wide blocks follow |
+| `--sidenote-width`, `--sidenote-gap`                        | shares of the free margin           | the sidenote column                                                 |
+| `--sidenote-size`, `--sidenote-leading`, `--sidenote-space` | `0.88rem`, `1.46`, 1.05 × `--space` | sidenotes                                                           |
+| `--sidenote-offset`, `--wide-width`                         | from the above                      | where notes hang, how wide `wide` is                                |
+| `--page-padding-narrow`, `--measure-narrow`                 | `2rem 1.25rem 3.5rem`, `44rem`      | the same below the breakpoint                                       |
+| `--code-scroll-fade`                                        | `1.5rem`                            | the same for long inline code on a narrow screen                    |
+| `--scroll-fade`                                             | `3rem`                              | how far a wide table fades out at the edge where more of it is      |
 
 Set `--measure-ratio`, not `--measure`: CSS cannot divide two percentages, so the
 sidenotes cannot follow a `--measure` in percent. (`theme: (vars: (measure: 70%))` sets
@@ -169,29 +169,29 @@ both.)
 
 ### Rules, corners, motion
 
-| Token | Default | Controls |
-| --- | --- | --- |
-| `--rule-width`, `--rule-hair` | `1px`, `0.75px` | hairlines |
-| `--rule`, `--frame-rule`, `--side-rule` | `--rule-width` in `--line`, in `--frame`; `1.5px` | separators, boxes, the bar of proofs and the table of contents |
-| `--quote-bar`, `--callout-bar` | `2px solid var(--fg)`, `2.5px` | quotations, callouts |
-| `--table-rule`, `--table-head-rule`, `--table-row-rule` | `1.5px`, `1px`, `--rule` | tables |
-| `--focus-ring`, `--focus-offset` | `1.5px solid var(--accent)`, `3px` | keyboard focus |
-| `--radius`, `--radius-small` | `3px`, `2px` | corners |
-| `--transition-duration`, `--transition`, `--scroll-behavior` | `0.15s`, `… ease`, `smooth` | motion (off when the reader asks for less) |
-| `--link-separator` | `"·"` | between the links of `links(...)` |
+| Token                                                        | Default                                           | Controls                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------- |
+| `--rule-width`, `--rule-hair`                                | `1px`, `0.75px`                                   | hairlines                                                      |
+| `--rule`, `--frame-rule`, `--side-rule`                      | `--rule-width` in `--line`, in `--frame`; `1.5px` | separators, boxes, the bar of proofs and the table of contents |
+| `--quote-bar`, `--callout-bar`                               | `2px solid var(--fg)`, `2.5px`                    | quotations, callouts                                           |
+| `--table-rule`, `--table-head-rule`, `--table-row-rule`      | `1.5px`, `1px`, `--rule`                          | tables                                                         |
+| `--focus-ring`, `--focus-offset`                             | `1.5px solid var(--accent)`, `3px`                | keyboard focus                                                 |
+| `--radius`, `--radius-small`                                 | `3px`, `2px`                                      | corners                                                        |
+| `--transition-duration`, `--transition`, `--scroll-behavior` | `0.15s`, `… ease`, `smooth`                       | motion (off when the reader asks for less)                     |
+| `--link-separator`                                           | `"·"`                                             | between the links of `links(...)`                              |
 
 ### Code, tables, print
 
-| Token | Default | Controls |
-| --- | --- | --- |
-| `--code-size`, `--code-bg`, `--code-border`, `--code-padding` | `0.84em`, … | inline code chips |
-| `--code-block-size`, `-leading`, `-bg`, `-border`, `-padding-x`, `-padding-y` | `0.83rem`, `1.52`, … | code blocks |
-| `--pre-size` | `0.84rem` | code blocks without `zebraw` |
-| `--code-gutter-size`, `-space`, `-rule` | `0.78rem`, … | line numbers |
-| `--code-badge-size`, `--code-badge-row` | `0.68rem`, `2.1rem` | language badge and copy button; the row they get above the code |
-| `--code-highlight-bg`, `-color`, `-width` | `--surface-2`, `--fg`, `2.5px` | highlighted lines |
-| `--table-size` | `0.95rem` | tables |
-| `--print-size`, `--print-leading`, `--print-measure`, `--print-sidenote-width`, `-offset`, `-size`, `--print-wide-width` | `10.5pt`, … | paper |
+| Token                                                                                                                    | Default                        | Controls                                                        |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------ | --------------------------------------------------------------- |
+| `--code-size`, `--code-bg`, `--code-border`, `--code-padding`                                                            | `0.84em`, …                    | inline code chips                                               |
+| `--code-block-size`, `-leading`, `-bg`, `-border`, `-padding-x`, `-padding-y`                                            | `0.83rem`, `1.52`, …           | code blocks                                                     |
+| `--pre-size`                                                                                                             | `0.84rem`                      | code blocks without `zebraw`                                    |
+| `--code-gutter-size`, `-space`, `-rule`                                                                                  | `0.78rem`, …                   | line numbers                                                    |
+| `--code-badge-size`, `--code-badge-row`                                                                                  | `0.68rem`, `2.1rem`            | language badge and copy button; the row they get above the code |
+| `--code-highlight-bg`, `-color`, `-width`                                                                                | `--surface-2`, `--fg`, `2.5px` | highlighted lines                                               |
+| `--table-size`                                                                                                           | `0.95rem`                      | tables                                                          |
+| `--print-size`, `--print-leading`, `--print-measure`, `--print-sidenote-width`, `-offset`, `-size`, `--print-wide-width` | `10.5pt`, …                    | paper                                                           |
 
 Example, a sans-serif site with a wider column and no heading rules:
 
@@ -210,22 +210,22 @@ Example, a sans-serif site with a wider column and no heading rules:
 These names are part of the API. They change only with a minor version and a
 CHANGELOG entry.
 
-| Selector | What it is |
-| --- | --- |
-| `body[data-page]` | the kind of the page: `home`, `post`, `page`, `collection`, `tags`, `tag`, `not-found`; `class:` on `site`, `post` and `webpage` adds a class |
-| `main.home` | the homepage `main` (its first `h1` is the site title) |
-| `nav.back-home`, `.site-nav`, `.top-actions`, `.source-link` | the top bar: backlink or `nav:` links, language switch, `.typ` link |
-| `footer.site-footer`, `ul.links` | `blog.site(footer: ...)`, `links(...)` |
-| `ul.entries`, `.entry`, `.entry-head`, `.entry-title`, `.reading`, `time.when`, `.entry-summary`, `.entry-tags`, `.entry-image` | entry cards (`#post(...)`, `#posts()`, tag pages) |
-| `header.article-header`, `.article-subtitle`, `dl.post-props`, `.prop-tag` | the head of a post |
-| `article.numbered-sections` | a post with numbered `h2` |
-| `.sidenote`, `.sidenote-number`, `.margin-toggle` | sidenotes |
-| `ul.tag-cloud`, `.tag-count` | `/tags/` |
-| `.blog-wide`, `.blog-table`, `.blog-crosstab` | wide blocks and tables (a wide table scrolls sideways) |
-| `.expressive-code`, `.ec-line`, `.gutter`, `.ln`, `.code`, `.code-lang`, `.copy-button` | code blocks |
-| `.blog-toc`, `.blog-post-nav` | table of contents, older/newer links |
-| `.blog-proof`, `.blog-qed`, `.blog-sbox` | proofs and statement boxes |
-| `.blog-diagram` | diagrams |
+| Selector                                                                                                                        | What it is                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `body[data-page]`                                                                                                               | the kind of the page: `home`, `post`, `page`, `collection`, `tags`, `tag`, `not-found`; `class:` on `site`, `post` and `webpage` adds a class |
+| `main.home`                                                                                                                     | the homepage `main` (its first `h1` is the site title)                                                                                        |
+| `nav.back-home`, `.site-nav`, `.top-actions`, `.source-link`                                                                    | the top bar: backlink or `nav:` links, language switch, `.typ` link                                                                           |
+| `footer.site-footer`, `ul.links`                                                                                                | `blog.site(footer: ...)`, `links(...)`                                                                                                        |
+| `ul.entries`, `.entry`, `.entry-head`, `.entry-title`, `.reading`, `time.when`, `.entry-summary`, `.entry-tags`, `.entry-image` | entry cards (`#post(...)`, `#posts()`, tag pages)                                                                                             |
+| `header.article-header`, `.article-subtitle`, `dl.post-props`, `.prop-tag`                                                      | the head of a post                                                                                                                            |
+| `article.numbered-sections`                                                                                                     | a post with numbered `h2`                                                                                                                     |
+| `.sidenote`, `.sidenote-number`, `.margin-toggle`                                                                               | sidenotes                                                                                                                                     |
+| `ul.tag-cloud`, `.tag-count`                                                                                                    | `/tags/`                                                                                                                                      |
+| `.blog-wide`, `.blog-table`, `.blog-crosstab`                                                                                   | wide blocks and tables (a wide table scrolls sideways)                                                                                        |
+| `.expressive-code`, `.ec-line`, `.gutter`, `.ln`, `.code`, `.code-lang`, `.copy-button`                                         | code blocks                                                                                                                                   |
+| `.blog-toc`, `.blog-post-nav`                                                                                                   | table of contents, older/newer links                                                                                                          |
+| `.blog-proof`, `.blog-qed`, `.blog-sbox`                                                                                        | proofs and statement boxes                                                                                                                    |
+| `.blog-diagram`                                                                                                                 | diagrams                                                                                                                                      |
 
 ## 4. Less or no thyme CSS
 

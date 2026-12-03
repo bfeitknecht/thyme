@@ -447,7 +447,15 @@
   let module(m) = {
     let css = (read("css/" + m + ".css"),)
     for (part, op) in media.at(m, default: ()) {
-      css.push("@media only screen and (width " + op + " " + breakpoint + ") {\n" + read("css/" + m + "." + part + ".css") + "}")
+      css.push(
+        "@media only screen and (width "
+          + op
+          + " "
+          + breakpoint
+          + ") {\n"
+          + read("css/" + m + "." + part + ".css")
+          + "}",
+      )
     }
     if m == "print" { css.push("@page {\n  margin: " + css-value(t.print-margin) + ";\n}") }
     css.map(str.trim).join("\n\n")

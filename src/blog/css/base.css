@@ -66,7 +66,9 @@ a {
   text-decoration-thickness: var(--link-thickness);
   text-decoration-color: var(--link-underline);
   text-underline-offset: var(--link-offset);
-  transition: color var(--transition), text-decoration-color var(--transition);
+  transition:
+    color var(--transition),
+    text-decoration-color var(--transition);
 }
 
 a:hover {
@@ -119,7 +121,8 @@ h4 {
   margin: var(--h4-margin);
 }
 
-ul, ol {
+ul,
+ol {
   margin: calc(var(--space) * 0.4) 0 calc(var(--space) * 1.15) 0;
   padding-left: var(--list-indent);
 }
@@ -143,7 +146,8 @@ li > ol {
 
 blockquote {
   margin: var(--quote-space) 0;
-  padding: calc(var(--space) * 0.15) 0 calc(var(--space) * 0.15) calc(var(--space) * 1.1);
+  padding: calc(var(--space) * 0.15) 0 calc(var(--space) * 0.15)
+    calc(var(--space) * 1.1);
   border-left: var(--quote-bar);
   color: var(--quote-color);
   font-style: italic;
@@ -156,7 +160,10 @@ hr {
 }
 
 /* Inline Code & Keyboard Shortcuts */
-code, pre, kbd, samp {
+code,
+pre,
+kbd,
+samp {
   font-family: var(--mono);
   font-feature-settings: "liga" 0;
 }
@@ -210,7 +217,8 @@ table {
   border-bottom: var(--table-rule);
 }
 
-th, td {
+th,
+td {
   padding: var(--table-padding);
   text-align: left;
   border-bottom: var(--table-row-rule);
