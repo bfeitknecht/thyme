@@ -7,7 +7,7 @@
 #import "labels.typ": ui-string, ui-symbol
 #import "paths.typ": canonical-page-url, rel-root, with-smart-refs
 #import "seo.typ": render-seo-meta
-#import "text.typ": author-names, to-plain-text
+#import "text.typ": people, to-plain-text
 
 // Site navigation for the top bar: `nav` is an array of site-root paths
 // (`("/", "/posts/", "/tags/")`), each shown as its own label, or
@@ -291,7 +291,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   title: [Site],
   site-title: none,
   description: none,
-  author: none,
+  authors: none,
   site-url: none,
   doc-path: none,
   langs: ("en",),
@@ -390,8 +390,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     site-title: site-str,
     site-url: site-url,
     description: if description != none { to-plain-text(description, lang: primary-lang) },
-    author: if author != none { author-names(author, lang: primary-lang).join(", ") },
-    authors: author-names(author, lang: primary-lang),
+    authors: people(authors).map(a => to-plain-text(a, lang: primary-lang)),
     path: doc-path,
     url: canon-url,
     lang: primary-lang,
@@ -422,7 +421,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         ))
       }
       // One per person (WHATWG: "a free-form string giving the name of one of the page's authors").
-      for name in author-names(author, lang: primary-lang) {
+      for name in page.authors {
         html.meta(name: "author", content: name)
       }
       html.title(page-title-str)
@@ -436,7 +435,7 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         title: title,
         site-title: site-title,
         description: description,
-        author: author,
+        authors: authors,
         canonical-url: canon-url,
         created: created,
         modified: modified,

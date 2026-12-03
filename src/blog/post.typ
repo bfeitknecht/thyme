@@ -150,7 +150,7 @@
 
 /// Dual-purpose scholarly post template and inline capability-path mounter:
 /// - In a post file (`posts/foo.typ` or `posts/foo/site.typ`):
-///   `#show: post.with(title: [...], author: "...", created: ..., modified: ...)`
+///   `#show: post.with(title: [...], authors: "...", created: ..., modified: ...)`
 /// - In `site.typ`:
 ///   `#post(path("posts/foo.typ")) <foo>` (evaluates the post AND exposes `/posts/foo.typ` as Tadi Web plaintext source; `include "posts/foo.typ"` is also accepted).
 /// -> content
@@ -174,10 +174,10 @@
   /// Optional `hreflang` alternate URLs (`(de: "de/posts/foo/index.html")`).
   /// -> dictionary | array | none
   alternates: none,
-  /// Author, or several: `("Ada Lovelace", "Charles Babbage")`. Falls back to `site(author: ...)`.
-  /// -> content | str | array | none
-  author: none,
-  /// Optional EWD-style monograph code (e.g. `"EWD-02"`) rendered right beneath `author` in post frontmatter.
+  /// Who wrote it: `("Ada Lovelace", "Grace Hopper")`, or one name. Falls back to `site(authors: ...)`.
+  /// -> array | content | str | none
+  authors: none,
+  /// Optional EWD-style monograph code (e.g. `"EWD-02"`) rendered right beneath `authors` in post frontmatter.
   /// -> content | str | none
   monograph: none,
   /// Plain `#tag` strings rendered in `Commit Mono` and exported as RSS / Atom `<category>`.
@@ -315,7 +315,7 @@
     summary: summary,
     created: created,
     modified: modified,
-    author: author,
+    authors: authors,
     monograph: monograph,
     tags: tags,
     alternates: alternates,
@@ -373,7 +373,7 @@
     )
     assert-complete-translations((title, subtitle, summary, body), langs)
     let primary-lang = langs.first()
-    let author = if author != none { author } else { cfg.at("author", default: none) }
+    let authors = if authors != none { authors } else { cfg.at("authors", default: none) }
     let heading-permalinks = inherit(heading-permalinks, "heading-permalinks", default: false)
     let backlinks = inherit(backlinks, "backlinks", default: false)
     let post-nav = inherit(post-nav, "post-nav", default: false)
@@ -386,7 +386,7 @@
       article-props(
         (
           meta: meta-payload,
-          author: author,
+          authors: authors,
           monograph: monograph,
           langs: langs,
           path: doc-path,
@@ -423,7 +423,7 @@
         title: title,
         site-title: site-title,
         description: if summary != none { summary } else { subtitle },
-        author: author,
+        authors: authors,
         site-url: site-url,
         doc-path: doc-path,
         langs: langs,

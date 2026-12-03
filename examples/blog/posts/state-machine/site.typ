@@ -5,7 +5,7 @@
   slug: "state-machine",
   title: [Parity Automata & Co-Located Assets],
   subtitle: [Folder-based posts emitting directly into posts/state-machine/],
-  author: "Emmy Noether",
+  authors: "Emmy Noether",
   created: datetime(year: 2026, month: 10, day: 21),
   modified: datetime(year: 2026, month: 10, day: 26),
   summary: [Keeping vector diagrams next to their post source while emitting flat `/posts/<slug>/` bundles.],

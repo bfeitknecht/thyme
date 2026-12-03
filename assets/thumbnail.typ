@@ -8,7 +8,7 @@
 #show: post.with(
   title: [Kleene on One Page],
   subtitle: [The `blog` preset in miniature],
-  author: "Ada Lovelace",
+  authors: "Ada Lovelace",
   monograph: "EWD-02",
   created: datetime(year: 2026, month: 10, day: 20),
   summary: [A one-page tour of the `blog` preset: sidenotes, theorem environments, native MathML, and styled code.],

@@ -56,9 +56,9 @@
   /// Canonical site origin URL (without trailing slash) for canonical links, `sitemap.xml`, and feeds.
   /// -> str
   url: "https://example.com",
-  /// Author of the site, or several: `("Ada Lovelace", "Charles Babbage")`. Pages inherit it.
-  /// -> content | str | array | none
-  author: none,
+  /// Who writes the site: `("Ada Lovelace", "Grace Hopper")`, or one name. Pages inherit it.
+  /// -> array | content | str | none
+  authors: none,
   /// Default site language (`"en"` or `("en", "de")`).
   /// -> str | array
   lang: "en",
@@ -121,7 +121,7 @@
   /// -> bool
   wrap-main: true,
   /// Additional `<head>` elements for every page: content, or a function that gets the page
-  /// (`kind`, `title`, `path`, `url`, `lang`, `description`, `author`, `created`,
+  /// (`kind`, `title`, `path`, `url`, `lang`, `description`, `authors`, `created`,
   /// `modified`, `tags`) and returns content.
   /// -> content | function | none
   head: none,
@@ -332,7 +332,7 @@
     title: resolved-title,
     description: description,
     url: url,
-    author: author,
+    authors: authors,
     lang: lang,
     stylesheet-paths: sheet-hrefs,
     favicon-href: norm-fav.at("path", default: none),
@@ -455,7 +455,7 @@
     // What every page passes to the shell.
     let page-args = (
       site-title: resolved-title,
-      author: author,
+      authors: authors,
       site-url: url,
       langs: (home-langs.first(),),
       stylesheet-paths: sheet-hrefs,
@@ -746,7 +746,7 @@
             site-title: title,
             site-subtitle: description,
             site-url: url,
-            author: author,
+            authors: authors,
             atom-path: atom,
             feed-content: feed-content,
             feed-epoch: feed-epoch,

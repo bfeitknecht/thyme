@@ -21,6 +21,7 @@ The names a site writes are meant to stay from here to 1.0.
   generic family by itself (`serif`, `sans-serif`, `ui-monospace, monospace`, `math`).
 - The monospace stack lost `"Commit Mono"`, which came after DejaVu Sans Mono and was never
   reached.
+- `author` is `authors`, on `site`, `webpage`, `post` and in `props`.
 - One name per option: `post(backlinks:, post-nav:)` and `webpage(backlinks:, post-nav:)`
   (were `show-backlinks`, `show-post-nav`), `post(route:)` (was `path`).
 - Removed, as it said the same as another option: `post(date:, updated:)` (`created`,
@@ -31,9 +32,10 @@ The names a site writes are meant to stay from here to 1.0.
 
 ### Added
 
-- **Several authors.** `author` on `site`, `webpage` and `post` takes an array: one
-  `<meta name="author">`, `citation_author`, `article:author` and Atom `<author>` per person,
-  a JSON-LD array, and the row `authors`.
+- **Several authors.** `authors` on `site`, `webpage` and `post` takes a list, `("Ada
+Lovelace", "Grace Hopper")`, or one name: one `<meta name="author">`, `citation_author`,
+  `article:author` and Atom `<author>` per person, and a JSON-LD array. The row of a post's
+  head is `authors`; its label says "author" for one person.
 - **`theme.font-files`.** The font files themselves, as `path(...)`: each serves the faces whose
   `file` has its name and goes into the bundle with a `?v=` hash.
   `font-files: theme-default.fonts.map(f => path("fonts/" + f.file))` self-hosts the

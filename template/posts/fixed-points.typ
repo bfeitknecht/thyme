@@ -4,7 +4,7 @@
 #show: post.with(
   title: [Fixed Points in Program Semantics],
   subtitle: [Monotone operators on pointed lattices and the denotation of loops],
-  author: "Ada Lovelace",
+  authors: "Ada Lovelace",
   monograph: "EWD-02",
   created: datetime(year: 2026, month: 10, day: 20),
   modified: datetime(year: 2026, month: 10, day: 27),

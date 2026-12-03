@@ -28,7 +28,7 @@ doc-comment for _behaviour_.
 | `tr`         | Declare a document's text once per language: `tr(en: [...], de: [...])`. `switch: false` shows every language at once. |
 | `robots-txt` | Build a `robots.txt` string, as a starting point you then own.                                                         |
 
-The options of `site`, beyond title, url, author, language and feeds:
+The options of `site`, beyond title, url, authors, language and feeds:
 
 | Option                                                      | What it does                                                                                                                                                       |
 | :---------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +43,7 @@ The options of `site`, beyond title, url, author, language and feeds:
 | `head`                                                      | Content for every page's `<head>`, or a function of the page.                                                                                                      |
 | `scripts`                                                   | `path("x.js")`, a URL, or `(path:, data:, type:, defer:, async:)`.                                                                                                 |
 | `class`                                                     | Class of `<body>`, or a function of the page. `<body data-page>` is always the kind of the page: `home`, `post`, `page`, `collection`, `tags`, `tag`, `not-found`. |
-| `author`                                                    | One author, or several: `("Ada Lovelace", "Grace Hopper")`. Pages inherit it.                                                                                      |
+| `authors`                                                   | Who writes the site: `("Ada Lovelace", "Grace Hopper")`, or one name. Pages inherit it.                                                                            |
 | `labels`, `symbols`, `date-format`, `wpm`                   | Every word, sign, date and reading time thyme writes (English, German and French are built in: `src/labels.typ`).                                                  |
 | `image`, `open-graph`, `twitter`, `json-ld`, `scholar-meta` | Metadata. A page has its own `image` and `json-ld`; a `json-ld` function gets `(page, default)`.                                                                   |
 | `theme-color`                                               | A colour or `(light:, dark:)`. The core has none of its own.                                                                                                       |
