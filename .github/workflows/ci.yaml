@@ -18,9 +18,10 @@ jobs:
     name: Format
     runs-on: ubuntu-latest
     steps:
+      # treefmt from the flake: the same formatters as `just fmt` and Zed
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
-      - run: just fmt --check
+      - uses: cachix/install-nix-action@v32
+      - run: nix fmt -- --ci
 
   lint:
     name: Lint

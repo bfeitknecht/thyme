@@ -70,8 +70,12 @@ jobs:
       - name: Run full check suite
         run: |
           just check
-          just fmt --check
           just lint
+
+      # treefmt from the flake: the same formatters as `just fmt` and Zed
+      - uses: cachix/install-nix-action@v32
+      - name: Format check
+        run: nix fmt -- --ci
 
   github-release:
     name: Publish GitHub release
