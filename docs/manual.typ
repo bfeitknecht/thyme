@@ -1,7 +1,7 @@
-// thyme v0.5.0 — Package Reference Manual (generated from source doc-comments via @preview/tidy)
+// thyme v0.6.0 — Package Reference Manual (generated from source doc-comments via @preview/tidy)
 #import "@preview/tidy:0.4.3"
-#import "@preview/thyme:0.5.0" as thyme
-#import "@preview/thyme:0.5.0": *
+#import "@preview/thyme:0.6.0" as thyme
+#import "@preview/thyme:0.6.0": *
 #import blog: kbd, sidenote, theme-default, wide, zebraw
 
 // `checklist` and `zebraw-init` are upstream packages that `blog` wraps. The manual
@@ -25,7 +25,7 @@
   header: context {
     if here().page() > 1 {
       set text(font: paged-fonts(t.mono), size: 7.5pt, fill: t.muted.light)
-      [thyme v0.5.0 #h(1fr) Package Reference Manual]
+      [thyme v0.6.0 #h(1fr) Package Reference Manual]
       v(-0.45em)
       line(length: 100%, stroke: 0.45pt + t.border.light)
     }
@@ -466,7 +466,7 @@
     font: paged-fonts(t.mono),
     size: 0.9em,
     fill: t.muted.light,
-  )[v0.5.0 · Typst >= 0.15.0]
+  )[v0.6.0 · Typst >= 0.15.0]
   v(0.35em)
   text(size: 1.14em, fill: t.muted.light, emph[
     Build static sites and blogs from Typst documents, with typed HTML, Tadi Web .typ source transparency, zero-JS CSS i18n, XML sitemaps & feeds, and a monochrome blog preset.
@@ -482,11 +482,11 @@
         columns: (6.8em, 1fr),
         row-gutter: 0.34em,
         column-gutter: 0.9em,
-        text(fill: t.muted.light)[core ssg], [`#import "@preview/thyme:0.5.0": *`],
+        text(fill: t.muted.light)[core ssg], [`#import "@preview/thyme:0.6.0": *`],
 
         text(fill: t.muted.light)[blog preset], [`#import blog: *` or `blog.site.with(...)`],
 
-        text(fill: t.muted.light)[scaffold], [`typst init @preview/thyme:0.5.0 my-site`],
+        text(fill: t.muted.light)[scaffold], [`typst init @preview/thyme:0.6.0 my-site`],
 
         text(fill: t.muted.light)[dev / build], [`typst watch --features html,bundle -f bundle site.typ dist`],
 
@@ -523,7 +523,7 @@
       text(font: paged-fonts(t.sans), size: 7.8pt, weight: "bold")[RESPONSIBILITIES],
     ),
     [Core SSG],
-    [`#import "@preview/thyme:0.5.0": *`],
+    [`#import "@preview/thyme:0.6.0": *`],
     [Eleven names: `site`, `webpage`, `mount(path(...))`, `file`, `backlinks`, `posts`, `tag-cloud`, `pager`, `preset`, `#tr(...)` zero-JS CSS i18n + `hreflang` alternates, and `robots-txt`; and the module `kit` for presets. Markup beyond content uses Typst's own `html.elem`. `sitemap.xml`, OpenGraph/Scholar `<meta>`, and summary or full-HTML `rss.xml` / `atom.xml` are emitted for you.],
 
     [`blog` Preset],
@@ -550,7 +550,7 @@ Two small re-export lists are the public API. Everything a site file writes by h
 in one of them; everything else in `src/` is a module-level function that the engine and
 the presets call.
 
-== Core — `#import "@preview/thyme:0.5.0": *`
+== Core — `#import "@preview/thyme:0.6.0": *`
 
 #let core-surface = (
   (
@@ -592,7 +592,7 @@ Eleven names, and the module `kit` for presets and slots. Everything a `site` or
   `llms.txt` is copied byte for byte when you pass `path(...)`.
 - Per-page assets go in the page's `assets:` parameter.
 
-== `blog` — `#import "@preview/thyme:0.5.0": blog` then `#import blog: *`
+== `blog` — `#import "@preview/thyme:0.6.0": blog` then `#import blog: *`
 
 #let blog-surface = (
   ("site", [The core's `site` with the blog preset.], [Engine]),

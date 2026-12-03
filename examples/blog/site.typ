@@ -1,5 +1,5 @@
-#import "@preview/thyme:0.5.0": *
-#import "@preview/thyme:0.5.0": blog
+#import "@preview/thyme:0.6.0": *
+#import "@preview/thyme:0.6.0": blog
 
 #show: blog.site.with(
   description: "Algebraic invariants, automata, and bilingual static notes.",
