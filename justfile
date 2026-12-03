@@ -18,20 +18,9 @@ _link-pkg dir=".tmp-pkg":
     mkdir -p "{{dir}}/preview/$name"
     ln -s "$(pwd)" "{{dir}}/preview/$name/$version"
 
-# Format every .typ file (`just fmt --check` verifies without writing)
-fmt args="--inplace":
-    #!/usr/bin/env sh
-    set -eu
-    # The Typst CLI has no `fmt` subcommand (0.15.x ships compile/watch/init/query/
-    # eval/fonts/update/completions/info); `typstyle` is the community formatter. It
-    # takes paths positionally and has no `--output`, only `--inplace`/`--check`/`--diff`.
-    # The line width is pinned alongside the version: typstyle reads no config file,
-    # so the flag is the only way local and CI formatting stay identical.
-    if ! command -v typstyle >/dev/null 2>&1; then
-        echo "typstyle not found — install it with: cargo install typstyle --version 0.15.2 --locked" >&2
-        exit 1
-    fi
-    typstyle --line-width 120 {{args}} $(find src template examples tests docs -name '*.typ' 2>/dev/null)
+# Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
+fmt *flags:
+    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
 # Lint Typst files and Python scripts
 lint:
