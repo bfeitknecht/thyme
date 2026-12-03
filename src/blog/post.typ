@@ -27,119 +27,74 @@
 /// -> content
 #let post-asset = page-asset
 
-// Apply theme-driven `oklch` monochrome typography to paged previews.
-#let style-paged-article(
-  theme-config,
-  lang: "en",
-  numbered: true,
-  body,
-) = {
-  set text(
-    font: paged-fonts(theme-config.serif),
-    size: theme-config.size,
-    fill: theme-config.text.light,
-    lang: lang,
-  )
-  set par(
-    leading: 0.68em,
-    spacing: 1.12em,
-    justify: false,
-  )
+// The look of a post in paged output (PDF, PNG, SVG), from its theme `t`.
+#let _paged-style(t, lang: "en", numbered: true, body) = {
+  let ink = t.text.light
+  let muted = t.muted.light
+  let rule = t.border.light
+  let mono = paged-fonts(t.mono)
+  // A task list ticks as a circle: hollow when open, filled when done.
+  let marker(fill) = move(dy: -0.08em, box(baseline: bottom, circle(
+    radius: 0.22em,
+    stroke: 0.65pt + if fill == none { muted } else { ink },
+    fill: fill,
+  )))
 
-  show math.equation: set text(font: paged-fonts(theme-config.math))
-  show raw: set text(font: paged-fonts(theme-config.mono), size: 0.84em)
-  show raw.where(block: false): box.with(
-    fill: theme-config.surface-1.light,
-    stroke: 0.45pt + theme-config.border.light,
-    inset: (x: 0.3em, y: 0.12em),
-    outset: (y: 0.12em),
-    radius: 2pt,
-  )
-  show raw.where(block: true): block.with(
-    width: 100%,
-    fill: theme-config.surface-1.light,
-    stroke: 0.55pt + theme-config.border.light,
-    inset: (x: 0.9em, y: 0.75em),
-    radius: 2.5pt,
-  )
+  set text(font: paged-fonts(t.serif), size: t.size, fill: ink, lang: lang)
+  set par(leading: 0.68em, spacing: 1.12em, justify: false)
+  show: zebraw-init
+  show raw.where(lang: "mermaid"): mermaid-block
+  show: checklist.with(marker-map: (" ": marker(none), "x": marker(ink)))
+  show: with-smart-refs.with(ink: ink, muted: muted)
 
-  show link: it => {
-    if (
-      type(it.dest) in (str, location, label) and not is-sidenote-link(it.body)
-    ) {
-      underline(stroke: 0.5pt + theme-config.muted.light, offset: 2pt, text(
-        fill: theme-config.text.light,
-        it,
-      ))
-    } else {
-      it
-    }
-  }
+  show math.equation: set text(font: paged-fonts(t.math))
+  show raw: set text(font: mono, size: 0.84em)
+  let code = (fill: t.surface-1.light, radius: 2pt)
+  show raw.where(block: false): box.with(..code, stroke: 0.45pt + rule, inset: (x: 0.3em, y: 0.12em), outset: (
+    y: 0.12em,
+  ))
+  show raw.where(block: true): block.with(..code, width: 100%, stroke: 0.55pt + rule, inset: (x: 0.9em, y: 0.75em), radius: 2.5pt)
 
-  show heading: set text(
-    font: paged-fonts(theme-config.serif),
-    fill: theme-config.text.light,
-  )
+  show link: it => if type(it.dest) in (str, location, label) and not is-sidenote-link(it.body) {
+    underline(stroke: 0.5pt + muted, offset: 2pt, text(fill: ink, it))
+  } else { it }
+
+  show heading: set text(font: paged-fonts(t.serif), fill: ink)
   show heading.where(level: 1): it => {
-    if numbered {
-      _paged-sec-counter.step()
-    }
-    block(
-      width: 100%,
-      above: 1.85em,
-      below: 0.78em,
-      inset: (bottom: 0.38em),
-      stroke: (bottom: 0.55pt + theme-config.border.light),
-      context {
-        if numbered {
-          let n = _paged-sec-counter.get().first()
-          let pad = numbering(theme-config.numbering, n)
-          text(
-            font: paged-fonts(theme-config.mono),
-            size: 0.78em,
-            weight: "regular",
-            fill: theme-config.muted.light,
-            pad,
-          )
-          h(0.55em)
-        }
-        text(size: 1.38em, weight: "semibold", it.body)
-      },
-    )
+    if numbered { _paged-sec-counter.step() }
+    block(width: 100%, above: 1.85em, below: 0.78em, inset: (bottom: 0.38em), stroke: (bottom: 0.55pt + rule), context {
+      if numbered {
+        text(font: mono, size: 0.78em, weight: "regular", fill: muted, numbering(t.numbering, _paged-sec-counter.get().first()))
+        h(0.55em)
+      }
+      text(size: 1.38em, weight: "semibold", it.body)
+    })
   }
-  show heading.where(level: 2): it => block(above: 1.35em, below: 0.55em, {
-    text(size: 1.14em, weight: "semibold", it.body)
-  })
-  show heading.where(level: 3): it => block(above: 1.1em, below: 0.45em, {
-    text(size: 1.02em, weight: "semibold", emph(it.body))
-  })
+  show heading.where(level: 2): it => block(above: 1.35em, below: 0.55em, text(size: 1.14em, weight: "semibold", it.body))
+  show heading.where(level: 3): it => block(above: 1.1em, below: 0.45em, text(size: 1.02em, weight: "semibold", emph(
+    it.body,
+  )))
 
   show quote.where(block: true): it => block(
     width: 100%,
     inset: (left: 1em, y: 0.2em),
-    stroke: (left: 1.5pt + theme-config.text.light),
+    stroke: (left: 1.5pt + ink),
     above: 1.1em,
     below: 1.1em,
     context {
-      emph(text(fill: theme-config.muted.light, it.body))
+      emph(text(fill: muted, it.body))
       if it.attribution != none {
         v(0.3em)
-        align(right, text(
-          font: paged-fonts(theme-config.mono),
-          size: 0.78em,
-          fill: theme-config.muted.light,
-          ui-symbol("attribution") + it.attribution,
-        ))
+        align(right, text(font: mono, size: 0.78em, fill: muted, ui-symbol("attribution") + it.attribution))
       }
     },
   )
 
+  // Booktabs: a rule on top, under the header and at the bottom.
   set table(
     stroke: (_, y) => (
-      top: if y == 0 { 1pt + theme-config.text.light } else if y == 1 {
-        0.6pt + theme-config.text.light
-      } else { none },
-      bottom: 1pt + theme-config.text.light,
+      top: if y == 0 { 1pt + ink } else if y == 1 { 0.6pt + ink },
+      bottom: 1pt + ink,
     ),
     inset: (x: 0.65em, y: 0.46em),
   )
@@ -147,6 +102,34 @@
 
   body
 }
+
+// The head of a post in paged output: title, subtitle, and the rows of `article-props`.
+#let _paged-head(t, title, subtitle, rows) = block(width: 100%, below: 1.65em, {
+  text(size: 2.0em, weight: "semibold", fill: t.text.light, title)
+  if subtitle != none {
+    v(0.36em)
+    text(size: 1.12em, fill: t.muted.light, emph(subtitle))
+  }
+  if rows.len() > 0 {
+    v(0.75em)
+    let rule = 0.55pt + t.border.light
+    block(width: 100%, stroke: (top: rule, bottom: rule), inset: (y: 0.5em), {
+      set text(font: paged-fonts(t.mono), size: 0.76em)
+      grid(
+        columns: (5.8em, 1fr),
+        row-gutter: 0.38em,
+        column-gutter: 0.9em,
+        align: left + horizon,
+        ..rows
+          .map(row => (
+            text(fill: t.muted.light, row.label),
+            text(fill: if row.key == "tags" { t.muted.light } else { t.text.light }, row.value),
+          ))
+          .flatten(),
+      )
+    })
+  }
+})
 
 /// Dual-purpose scholarly post template and inline capability-path mounter:
 /// - In a post file (`posts/foo.typ` or `posts/foo/site.typ`):
@@ -491,86 +474,8 @@
         margin: if margin == auto { merged-theme.margin } else { margin },
         fill: merged-theme.paper.light,
       )
-      show: zebraw-init
-      show raw.where(lang: "mermaid"): mermaid-block
-      show: checklist.with(
-        marker-map: (
-          " ": move(
-            dy: -0.08em,
-            box(
-              baseline: bottom,
-              circle(
-                radius: 0.22em,
-                stroke: 0.65pt + merged-theme.muted.light,
-                fill: none,
-              ),
-            ),
-          ),
-          "x": move(
-            dy: -0.08em,
-            box(
-              baseline: bottom,
-              circle(
-                radius: 0.22em,
-                stroke: 0.65pt + merged-theme.text.light,
-                fill: merged-theme.text.light,
-              ),
-            ),
-          ),
-        ),
-      )
-      show: with-smart-refs.with(
-        ink: merged-theme.text.light,
-        muted: merged-theme.muted.light,
-      )
-      show: style-paged-article.with(
-        merged-theme,
-        lang: primary-lang,
-        numbered: numbered,
-      )
-
-      block(width: 100%, below: 1.65em, {
-        text(
-          size: 2.0em,
-          weight: "semibold",
-          fill: merged-theme.text.light,
-          title,
-        )
-        if subtitle != none {
-          v(0.36em)
-          text(size: 1.12em, fill: merged-theme.muted.light, emph(subtitle))
-        }
-
-        if rows.len() > 0 {
-          v(0.75em)
-          let muted = text.with(fill: merged-theme.muted.light)
-          let prop-cells = rows
-            .map(row => (
-              muted(row.label),
-              text(fill: if row.key == "tags" { merged-theme.muted.light } else { merged-theme.text.light }, row.value),
-            ))
-            .flatten()
-
-          block(
-            width: 100%,
-            stroke: (
-              top: 0.55pt + merged-theme.border.light,
-              bottom: 0.55pt + merged-theme.border.light,
-            ),
-            inset: (y: 0.5em),
-            {
-              set text(font: paged-fonts(merged-theme.mono), size: 0.76em)
-              grid(
-                columns: (5.8em, 1fr),
-                row-gutter: 0.38em,
-                column-gutter: 0.9em,
-                align: (left + horizon, left + horizon),
-                ..prop-cells,
-              )
-            },
-          )
-        }
-      })
+      show: _paged-style.with(merged-theme, lang: primary-lang, numbered: numbered)
+      _paged-head(merged-theme, title, subtitle, rows)
 
       [#metadata(if has-post-theme { theme } else { (:) })<blog-post-theme>]
       [#metadata(none)<thyme-body-start>]
