@@ -6,7 +6,7 @@
 #import "@preview/zebraw:0.6.3": zebraw-init
 #import "components.typ": mermaid-block
 #import "../article.typ": article-header, article-props, default-props
-#import "../config.typ": site-config
+#import "../config.typ": inherit, site-config
 #import "../i18n.typ": assert-complete-translations, resolve-page-langs
 #import "../labels.typ": ui-label, ui-symbol
 #import "../pages.typ": (
@@ -301,8 +301,6 @@
 
   let title = if title == auto { [Untitled] } else { title }
   let explicit-slug = if slug == auto { none } else { slug }
-  let eff-created = created
-  let eff-modified = modified
   let initial-langs = resolve-page-langs(lang, scan-nodes: (
     title,
     subtitle,
@@ -315,8 +313,8 @@
     subtitle: subtitle,
     description: if summary != none { summary } else { subtitle },
     summary: summary,
-    created: eff-created,
-    modified: eff-modified,
+    created: created,
+    modified: modified,
     author: author,
     monograph: monograph,
     tags: tags,
@@ -357,84 +355,40 @@
     let enc-doc = find-doc-containing(here())
     let doc-path = if enc-doc != none { enc-doc.path } else { none }
     // Merged preset + core site metadata (preset keys win).
-    let site-config = site-config()
-    let base-theme = if site-config != none { site-config.theme } else {
-      theme-default
-    }
+    let cfg = site-config()
+    let cfg = if cfg == none { (:) } else { cfg }
+    let base-theme = cfg.at("theme", default: theme-default)
     let has-post-theme = theme != none and theme != (:)
     let merged-theme = resolve-theme(
       base-theme + (if has-post-theme { theme } else { (:) }),
     )
-    let site-title = if site-config != none { site-config.title } else { none }
-    let site-url = if site-config != none { site-config.url } else { none }
-    let site-lang = if site-config != none { site-config.lang } else { "en" }
-    let eff-langs = resolve-page-langs(
+    let site-title = cfg.at("title", default: none)
+    let site-url = cfg.at("url", default: none)
+    let site-lang = cfg.at("lang", default: "en")
+    let langs = resolve-page-langs(
       lang,
       default-lang: site-lang,
       scan-nodes: (title, subtitle, summary, body),
       queried-codes: query-doc-tr-codes(enc-doc),
     )
-    assert-complete-translations((title, subtitle, summary, body), eff-langs)
-    let primary-lang = eff-langs.first()
-    let eff-author = if author != none {
-      author
-    } else if site-config != none {
-      site-config.at("author", default: none)
-    } else {
-      none
-    }
-    let eff-permalinks = if heading-permalinks != auto {
-      heading-permalinks == true
-    } else if site-config != none {
-      site-config.at("heading-permalinks", default: false)
-    } else {
-      false
-    }
-    let eff-backlinks = if backlinks != auto {
-      backlinks == true
-    } else if site-config != none {
-      site-config.at("backlinks", default: false)
-    } else {
-      false
-    }
-    let eff-post-nav = if post-nav != auto {
-      post-nav == true
-    } else if site-config != none {
-      site-config.at("post-nav", default: false)
-    } else {
-      false
-    }
-    let eff-copy = if copy-button != auto {
-      copy-button
-    } else if site-config != none {
-      site-config.at("copy-button", default: auto)
-    } else {
-      auto
-    }
-    let eff-og = if open-graph != auto {
-      open-graph == true
-    } else if site-config != none {
-      site-config.at("open-graph", default: false)
-    } else {
-      false
-    }
-    let eff-scholar = if scholar-meta != auto {
-      scholar-meta == true
-    } else if site-config != none {
-      site-config.at("scholar-meta", default: false)
-    } else {
-      false
-    }
-    let cfg-of(key, default) = if site-config == none { default } else { site-config.at(key, default: default) }
+    assert-complete-translations((title, subtitle, summary, body), langs)
+    let primary-lang = langs.first()
+    let author = if author != none { author } else { cfg.at("author", default: none) }
+    let heading-permalinks = inherit(heading-permalinks, "heading-permalinks", default: false)
+    let backlinks = inherit(backlinks, "backlinks", default: false)
+    let post-nav = inherit(post-nav, "post-nav", default: false)
+    let copy-button = inherit(copy-button, "copy-button", default: auto)
+    let open-graph = inherit(open-graph, "open-graph", default: false)
+    let scholar-meta = inherit(scholar-meta, "scholar-meta", default: false)
     let rows = {
-      let site-props = cfg-of("props", auto)
+      let site-props = cfg.at("props", default: auto)
       let names = if props != auto { props } else if site-props != auto { site-props } else { default-props }
       article-props(
         (
           meta: meta-payload,
-          author: eff-author,
+          author: author,
           monograph: monograph,
-          langs: eff-langs,
+          langs: langs,
           path: doc-path,
           doc: enc-doc,
           date-format: date-format,
@@ -454,17 +408,11 @@
       } else {
         none
       }
-      let src-label = if site-config != none {
-        site-config.at("source-label", default: none)
-      } else { none }
+      let src-label = cfg.at("source-label", default: none)
       let src-href = if src-label != none {
         lookup-source-href(doc-path)
       } else { none }
-      let sheet-paths = if site-config != none {
-        site-config.at("stylesheet-paths", default: auto)
-      } else {
-        auto
-      }
+      let sheet-paths = cfg.at("stylesheet-paths", default: auto)
       let theme-override-css = if doc-path != none and has-post-theme {
         theme-override-css(theme, base: base-theme)
       } else {
@@ -475,28 +423,24 @@
         title: title,
         site-title: site-title,
         description: if summary != none { summary } else { subtitle },
-        author: eff-author,
+        author: author,
         site-url: site-url,
         doc-path: doc-path,
-        langs: eff-langs,
+        langs: langs,
         alternates: alternates,
         stylesheet-paths: sheet-paths,
         theme-override-css: theme-override-css,
-        favicon-href: if site-config != none {
-          site-config.at("favicon-href", default: none)
-        } else { none },
-        favicon-type: if site-config != none {
-          site-config.at("favicon-type", default: none)
-        } else { none },
+        favicon-href: cfg.at("favicon-href", default: none),
+        favicon-type: cfg.at("favicon-type", default: none),
         source-href: src-href,
         source-label: src-label,
         theme-config: merged-theme,
         // The article has the top bar.
         render-topbar: false,
-        copy-button: eff-copy,
+        copy-button: copy-button,
         include-feeds: false,
-        created: eff-created,
-        modified: eff-modified,
+        created: created,
+        modified: modified,
         monograph: monograph,
         tags: tags,
         is-article: true,
@@ -504,8 +448,8 @@
         image: meta-payload.image,
         json-ld: json-ld,
         page-class: class,
-        open-graph: eff-og,
-        scholar-meta: eff-scholar,
+        open-graph: open-graph,
+        scholar-meta: scholar-meta,
         extra-head: head,
         {
           html.article(
@@ -515,10 +459,10 @@
             {
               render-top-bar(
                 back-content: back-node,
-                langs: eff-langs,
+                langs: langs,
                 source-href: src-href,
                 source-label: src-label,
-                nav: if site-config != none { site-config.at("nav", default: none) },
+                nav: cfg.at("nav", default: none),
                 doc-path: doc-path,
                 kind: "post",
               )
@@ -528,12 +472,12 @@
                 subtitle: subtitle,
                 props: rows,
                 meta: meta-payload,
-                langs: eff-langs,
+                langs: langs,
               ))
 
               show: with-html-headings.with(
                 shift: 1,
-                permalinks: eff-permalinks,
+                permalinks: heading-permalinks,
               )
               set text(lang: primary-lang)
               // Wrap each table in a scroll container. Wide tables scroll and do not squeeze.
@@ -543,10 +487,10 @@
               body
               [#metadata(none)<thyme-body-end>]
 
-              if eff-backlinks {
+              if backlinks {
                 render-backlinks()
               }
-              if eff-post-nav {
+              if post-nav {
                 render-post-nav()
               }
             },
@@ -554,15 +498,15 @@
         },
       )
     } else {
-      let eff-page-width = if page-width == auto {
+      let page-width = if page-width == auto {
         merged-theme.page-width
       } else { page-width }
-      let eff-margin = if margin == auto { merged-theme.margin } else { margin }
+      let margin = if margin == auto { merged-theme.margin } else { margin }
 
       set page(
-        width: eff-page-width,
+        width: page-width,
         height: auto,
-        margin: eff-margin,
+        margin: margin,
         fill: merged-theme.paper-light,
       )
       show: zebraw-init
@@ -651,10 +595,10 @@
       body
       [#metadata(none)<thyme-body-end>]
 
-      if eff-backlinks {
+      if backlinks {
         render-backlinks()
       }
-      if eff-post-nav {
+      if post-nav {
         render-post-nav()
       }
 
