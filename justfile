@@ -11,12 +11,12 @@ _link-pkg dir=".tmp-pkg":
     # @preview import resolves from the OS package cache.
     name="$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml", "rb"))["package"]["name"])')"
     version="$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml", "rb"))["package"]["version"])')"
-    # Only this package's own directory is replaced. Removing `{{dir}}` itself would
+    # Only this package's own directory is replaced. Removing `{{ dir }}` itself would
     # delete an unrelated package path the caller pointed at, or the whole typst data
     # directory if someone passed one.
-    rm -rf "{{dir}}/preview/$name"
-    mkdir -p "{{dir}}/preview/$name"
-    ln -s "$(pwd)" "{{dir}}/preview/$name/$version"
+    rm -rf "{{ dir }}/preview/$name"
+    mkdir -p "{{ dir }}/preview/$name"
+    ln -s "$(pwd)" "{{ dir }}/preview/$name/$version"
 
 # Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
 fmt *flags:
@@ -384,7 +384,7 @@ _stage out name version:
     #!/usr/bin/env python3
     import pathlib, shutil, subprocess, sys
 
-    name, version = "{{name}}", "{{version}}"
+    name, version = "{{ name }}", "{{ version }}"
 
     # Every @preview/<name>:<version> import must name the version being staged.
     expected = f"@preview/{name}:{version}"
@@ -397,7 +397,7 @@ _stage out name version:
     if wrong:
         sys.exit(f"stage: imports do not name {expected}:" + chr(10) + wrong)
 
-    dest = pathlib.Path("{{out}}") / "packages" / "preview" / name / version
+    dest = pathlib.Path("{{ out }}") / "packages" / "preview" / name / version
     shutil.rmtree(dest, ignore_errors=True)
     (dest / "docs").mkdir(parents=True)
     (dest / "assets").mkdir()
@@ -420,7 +420,7 @@ _stage out name version:
 bump version:
     #!/usr/bin/env python3
     import pathlib, re, tomllib
-    new_ver = "{{version}}".lstrip("v")
+    new_ver = "{{ version }}".lstrip("v")
     if not re.fullmatch(r"\d+\.\d+\.\d+", new_ver):
         raise SystemExit(f"invalid semver: {new_ver!r}")
     toml = pathlib.Path("typst.toml")
@@ -451,8 +451,8 @@ release *args:
     version = package["version"]
     changelog = pathlib.Path("CHANGELOG.md").read_text()
 
-    flags = [a for a in "{{args}}".split() if a.startswith("--")]
-    positional = [a for a in "{{args}}".split() if not a.startswith("--")]
+    flags = [a for a in "{{ args }}".split() if a.startswith("--")]
+    positional = [a for a in "{{ args }}".split() if not a.startswith("--")]
     unknown = [f for f in flags if f not in ("--check", "--notes")]
     if unknown:
         sys.exit(f"release: unknown flag {unknown[0]} (expected --check or --notes)")

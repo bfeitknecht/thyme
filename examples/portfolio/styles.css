@@ -6,7 +6,9 @@
   --rule: light-dark(oklch(47% 0 0), oklch(70% 0 0));
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   max-width: 44rem;
@@ -14,7 +16,10 @@ body {
   padding: 2.5rem 1.5rem 4rem;
   background: var(--bg);
   color: var(--fg);
-  font: 1rem/1.65 "Helvetica Neue", system-ui, sans-serif;
+  font:
+    1rem/1.65 "Helvetica Neue",
+    system-ui,
+    sans-serif;
 }
 
 a {
@@ -37,8 +42,16 @@ a {
   margin: 0 0 0.4rem;
 }
 
-h1 { font-size: 1.85rem; margin: 0 0 0.5rem; }
-h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 2rem 0 0.75rem; }
+h1 {
+  font-size: 1.85rem;
+  margin: 0 0 0.5rem;
+}
+h2 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 2rem 0 0.75rem;
+}
 
 .meta-links {
   display: flex;

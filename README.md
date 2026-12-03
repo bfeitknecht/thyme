@@ -25,16 +25,16 @@ flowchart LR
 
 ## Features
 
-| Area | What you get |
-| --- | --- |
-| Source | each page is published with its `.typ` file |
-| Markup | Typst's own typed `html.*`; no second HTML builder |
-| Languages | `#tr(en: [...], de: [...])`, CSS switcher, `hreflang`; labels in English, German, French |
-| Syndication | `sitemap.xml`, RSS, Atom, summary or full HTML |
-| Metadata | OpenGraph, Twitter, JSON-LD and Google Scholar, opt-in |
-| Structure | collections, tag archives, feeds per collection, slots for every part of a page |
-| Styling | all rules in `@layer thyme`; design tokens; parts of the stylesheet, or none |
-| `blog` | MathML, sidenotes, margin citations, tags, backlinks, proofs, Mermaid, print |
+| Area        | What you get                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| Source      | each page is published with its `.typ` file                                              |
+| Markup      | Typst's own typed `html.*`; no second HTML builder                                       |
+| Languages   | `#tr(en: [...], de: [...])`, CSS switcher, `hreflang`; labels in English, German, French |
+| Syndication | `sitemap.xml`, RSS, Atom, summary or full HTML                                           |
+| Metadata    | OpenGraph, Twitter, JSON-LD and Google Scholar, opt-in                                   |
+| Structure   | collections, tag archives, feeds per collection, slots for every part of a page          |
+| Styling     | all rules in `@layer thyme`; design tokens; parts of the stylesheet, or none             |
+| `blog`      | MathML, sidenotes, margin citations, tags, backlinks, proofs, Mermaid, print             |
 
 ## Quick Start
 
@@ -145,8 +145,8 @@ What the version number promises:
 | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
 | Names re-exported by `#import "@preview/thyme:0.5.0": *`                                                                                                                 | **Stable** across `0.x` patch releases; renamed only in a minor release, with the old name gone (no deprecation aliases; see below). |
 | Names re-exported by `#import blog: *`                                                                                                                                   | Same as above.                                                                                                                       |
-| Names in `kit` | Same as above. |
-| Design tokens (CSS variables) and class names listed in `docs/styling.md` | Same as above: renamed only in a minor release, with a CHANGELOG entry. |
+| Names in `kit`                                                                                                                                                           | Same as above.                                                                                                                       |
+| Design tokens (CSS variables) and class names listed in `docs/styling.md`                                                                                                | Same as above: renamed only in a minor release, with a CHANGELOG entry.                                                              |
 | Everything else in `src/` (module-level functions)                                                                                                                       | **Not public.** Importable, and the module paths are stable, but the names change whenever the engine or a preset needs them to.     |
 | Named arguments of `site`, `blog.site`, `webpage`, `post`, `mount`, `file`                                                                                               | **Stable** across patch releases. Additive parameters are non-breaking.                                                              |
 | Emitted file layout (`index.html`, `404.html`, `.typ` siblings, `sitemap.xml`, `rss.xml`, `atom.xml`, `tags/`, plus `robots.txt` / `llms.txt` when you pass `path(...)`) | **Stable**; new optional outputs only behind opt-in options.                                                                         |

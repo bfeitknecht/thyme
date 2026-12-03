@@ -3,7 +3,18 @@
 /* Long inline code scrolls in its line instead of widening the page. The box has the height of
    the line, so `bottom` keeps the code on the baseline. It fades out at the edge where more of
    it is, like a wide table. */
-:is(p, li, dd, blockquote, .sidenote, .marginnote, .blog-callout, .blog-proof, .blog-sbox-part) .code-scroll:not(td *, th *) {
+:is(
+    p,
+    li,
+    dd,
+    blockquote,
+    .sidenote,
+    .marginnote,
+    .blog-callout,
+    .blog-proof,
+    .blog-sbox-part
+  )
+  .code-scroll:not(td *, th *) {
   --fade: var(--code-scroll-fade);
   display: inline-block;
   max-width: 100%;

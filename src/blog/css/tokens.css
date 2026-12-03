@@ -20,12 +20,12 @@
   --heading-font: var(--serif);
   --body-size: var(--step-0);
   --body-leading: 1.66;
-  --step--2: clamp(0.75rem, 0.73rem + 0.10vw, 0.81rem);
+  --step--2: clamp(0.75rem, 0.73rem + 0.1vw, 0.81rem);
   --step--1: clamp(0.84rem, 0.81rem + 0.14vw, 0.92rem);
   --step-0: clamp(1.07rem, 1.02rem + 0.22vw, 1.17rem);
   --step-1: clamp(1.24rem, 1.14rem + 0.42vw, 1.46rem);
-  --step-2: clamp(1.54rem, 1.38rem + 0.75vw, 1.90rem);
-  --step-3: clamp(2.05rem, 1.72rem + 1.50vw, 2.75rem);
+  --step-2: clamp(1.54rem, 1.38rem + 0.75vw, 1.9rem);
+  --step-3: clamp(2.05rem, 1.72rem + 1.5vw, 2.75rem);
 
   /* Space: one unit scales every margin, padding and gap. */
   --space: 1rem;
@@ -73,7 +73,8 @@
 
   /* Page. The column is a share of the page; sidenotes and wide blocks follow it. */
   --page-max: 76rem;
-  --page-padding: clamp(2.75rem, 6.5vw, 5rem) clamp(1.25rem, 4vw, 2.5rem) clamp(4rem, 8vw, 6.5rem) clamp(1.5rem, 8vw, 7rem);
+  --page-padding: clamp(2.75rem, 6.5vw, 5rem) clamp(1.25rem, 4vw, 2.5rem)
+    clamp(4rem, 8vw, 6.5rem) clamp(1.5rem, 8vw, 7rem);
   --page-padding-narrow: 2rem 1.25rem 3.5rem 1.25rem;
   --measure-ratio: 0.62;
   --measure: calc(var(--measure-ratio) * 100%);

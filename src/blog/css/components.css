@@ -85,7 +85,9 @@ a.heading-anchor {
   color: var(--muted);
   text-decoration: none;
   opacity: 0;
-  transition: opacity var(--transition), color var(--transition);
+  transition:
+    opacity var(--transition),
+    color var(--transition);
 }
 
 :is(h2, h3, h4, h5, h6):hover > a.heading-anchor,
@@ -184,7 +186,7 @@ li > input[type="checkbox"]:first-child:not(.margin-toggle) {
   appearance: none;
   width: 0.48em;
   height: 0.48em;
-  margin: 0 0.60em 0.19em -1.08em !important;
+  margin: 0 0.6em 0.19em -1.08em !important;
   vertical-align: middle !important;
   border: var(--rule-width) solid var(--fg);
   border-radius: 50%;
