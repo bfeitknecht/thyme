@@ -19,9 +19,6 @@
     --code-filter: none;
     --diagram-filter: none;
   }
-  @page {
-    margin: __PRINT_MARGIN__;
-  }
   body {
     padding: 0;
     max-width: none;

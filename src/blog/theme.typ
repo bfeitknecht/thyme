@@ -437,8 +437,21 @@
       + ";\n}",
     _scheme(t),
   )
-  // A media query and `@page` cannot read a custom property, so these two are written in.
-  let fill(css) = css.replace("__BREAKPOINT__", css-value(t.breakpoint)).replace("__PRINT_MARGIN__", css-value(t.print-margin))
+  // A media query and `@page` cannot read a custom property, so Typst writes them. The rules
+  // for either side of the breakpoint are in files of their own.
+  let breakpoint = css-value(t.breakpoint)
+  let media = (
+    base: (("narrow", "<="),),
+    components: (("narrow", "<="), ("wide", ">")),
+  )
+  let module(m) = {
+    let css = (read("css/" + m + ".css"),)
+    for (part, op) in media.at(m, default: ()) {
+      css.push("@media only screen and (width " + op + " " + breakpoint + ") {\n" + read("css/" + m + "." + part + ".css") + "}")
+    }
+    if m == "print" { css.push("@page {\n  margin: " + css-value(t.print-margin) + ";\n}") }
+    css.map(str.trim).join("\n\n")
+  }
   let parts = ()
   if "fonts" in which {
     let faces = _resolve-font-faces(t, sheet: sheet)
@@ -450,7 +463,7 @@
   }
   for m in stylesheet-modules.slice(1) {
     if m in which {
-      let css = fill(read("css/" + m + ".css")).trim()
+      let css = module(m)
       // The theme's tokens before the static ones, `vars` after them so that they win.
       if m == "tokens" { css = (..tokens, css, _vars-css(t.vars)).filter(s => s != "").join("\n\n") }
       parts.push("@layer thyme." + m + " {\n" + css + "\n}")
