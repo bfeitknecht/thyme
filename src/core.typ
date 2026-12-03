@@ -20,7 +20,7 @@
 #import "shell.typ": render-core-shell, render-site-nav, render-top-bar, with-html-math
 #import "text.typ": short-hash
 
-// Run `f` on a file option: `path(...)`, `(path:, data:, ..)` or, where allowed, a URL.
+// A file option, `path(...)` or `(path:, data:)`, as `(path:, data:)` in the bundle.
 #let _file-of(spec, fallback, site-typ-path) = {
   if type(spec) == path {
     let rel = relative-typ-path(unwrap-typ-path(spec), site-path: site-typ-path)
@@ -321,33 +321,11 @@
     n
   }
 
-  // Normalize optional favicon
-  let norm-fav = if favicon == none {
-    none
-  } else if type(favicon) == path {
-    let rel = relative-typ-path(
-      unwrap-typ-path(favicon),
-      site-path: site-typ-path,
-    )
-    let out-p = if rel != none { rel } else { "favicon.svg" }
-    (
-      path: out-p,
-      data: read(favicon, encoding: none),
-      mime: if out-p.ends-with(".svg") { "image/svg+xml" } else { none },
-    )
-  } else if type(favicon) == dictionary {
-    let out-p = str(favicon.path).trim("/")
-    (
-      path: out-p,
-      data: if type(favicon.data) == path {
-        read(favicon.data, encoding: none)
-      } else { favicon.data },
-      mime: favicon.at("type", default: if out-p.ends-with(".svg") {
-        "image/svg+xml"
-      } else { none }),
-    )
-  } else {
-    none
+  // The favicon as `(path, data, mime)`, or `(:)`.
+  let norm-fav = if favicon == none { (:) } else {
+    let f = _file-of(favicon, "favicon.svg", site-typ-path)
+    let svg = if f.path.ends-with(".svg") { "image/svg+xml" }
+    f + (mime: if type(favicon) == dictionary { favicon.at("type", default: svg) } else { svg })
   }
 
   let site-config = (
@@ -357,8 +335,8 @@
     author: author,
     lang: lang,
     stylesheet-paths: sheet-hrefs,
-    favicon-href: if norm-fav != none { norm-fav.path } else { none },
-    favicon-type: if norm-fav != none { norm-fav.mime } else { none },
+    favicon-href: norm-fav.at("path", default: none),
+    favicon-type: norm-fav.at("mime", default: none),
     source-label: source-label,
     rss-path: rss-path,
     atom-path: atom-path,
@@ -481,8 +459,8 @@
       site-url: url,
       langs: (home-langs.first(),),
       stylesheet-paths: sheet-hrefs,
-      favicon-href: if norm-fav != none { norm-fav.path } else { none },
-      favicon-type: if norm-fav != none { norm-fav.mime } else { none },
+      favicon-href: norm-fav.at("path", default: none),
+      favicon-type: norm-fav.at("mime", default: none),
     )
 
     let home-doc-content = {
@@ -642,7 +620,7 @@
       for s in norm-sheets {
         emit-bundle-asset(s.path, s.data, lbl: s.label)
       }
-      if norm-fav != none {
+      if "path" in norm-fav {
         emit-bundle-asset(norm-fav.path, norm-fav.data)
       }
 

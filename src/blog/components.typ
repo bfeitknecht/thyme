@@ -23,6 +23,16 @@
   if langs.len() > 1 and text.lang == langs.first() { ui-label-all(key, langs) } else { ui-label(key) }
 }
 
+// The name of an environment in paged output: bold, spaced, upper case, in the sans.
+#let _label(t, body, size: 0.78em, fill: auto) = text(
+  font: paged-fonts(t.sans),
+  size: size,
+  weight: "bold",
+  tracking: 0.05em,
+  fill: if fill == auto { t.text-light } else { fill },
+  body,
+)
+
 /// Markdown-like pipe table (`@preview/tablem:0.3.0`).
 /// -> function
 #let tablem = _tablem
@@ -220,14 +230,7 @@
       let head-line = if kind != none or has-title {
         block(below: 0.45em, {
           if kind != none {
-            text(
-              font: paged-fonts(t.sans),
-              size: 0.78em,
-              weight: "bold",
-              tracking: 0.05em,
-              fill: t.text-light,
-              upper(kind) + ".",
-            )
+            _label(t, upper(kind) + ".")
             if has-title { h(0.45em) }
           }
           if has-title {
@@ -411,14 +414,7 @@
         {
           block(
             below: 0.48em,
-            text(
-              font: paged-fonts(t.sans),
-              size: 0.78em,
-              weight: "bold",
-              tracking: 0.05em,
-              fill: t.text-light,
-              upper(to-plain-text(title)),
-            ),
+            _label(t, upper(to-plain-text(title))),
           )
           body
           h(1fr) + sym.square.stroked
@@ -481,14 +477,7 @@
           if heading-text != none {
             block(
               below: 0.4em,
-              text(
-                font: paged-fonts(t.sans),
-                size: 0.78em,
-                weight: "bold",
-                tracking: 0.05em,
-                fill: t.text-light,
-                upper(to-plain-text(heading-text)),
-              ),
+              _label(t, upper(to-plain-text(heading-text))),
             )
           }
           body
@@ -845,14 +834,7 @@
         if title != none {
           block(
             below: 0.4em,
-            text(
-              font: paged-fonts(t.sans),
-              size: 0.75em,
-              weight: "bold",
-              tracking: 0.05em,
-              fill: t.muted-light,
-              upper(to-plain-text(title)),
-            ),
+            _label(t, upper(to-plain-text(title)), size: 0.75em, fill: t.muted-light),
           )
         }
         for h in entries {
