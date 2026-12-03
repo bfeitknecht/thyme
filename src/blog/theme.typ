@@ -127,29 +127,13 @@
   frame-dark: oklch(95%, 0, 0deg),
   surface-1-dark: oklch(17%, 0, 0deg),
   surface-2-dark: oklch(27%, 0, 0deg),
-  serif-fonts: (
-    "STIX Two Text",
-    "Libertinus Serif",
-  ),
-  math-fonts: (
-    "STIX Two Math",
-    "New Computer Modern Math",
-  ),
-  sans-fonts: (
-    "Helvetica Neue",
-    "Helvetica",
-    "Arial",
-    "DejaVu Sans",
-  ),
-  mono-fonts: (
-    "CommitMono",
-    "DejaVu Sans Mono",
-  ),
-  // The rest of each CSS stack, for HTML only (`*-fonts` is also what paged output uses).
-  serif-tail: ("Georgia", "serif"),
-  math-tail: ("math",),
-  sans-tail: ("sans-serif",),
-  mono-tail: ("Commit Mono", "ui-monospace", "monospace"),
+  // The four font stacks, for HTML and for paged output. In HTML each ends with its generic
+  // family (`serif`, `sans-serif`, `ui-monospace, monospace`, `math`), and a web font is
+  // followed by its metric-matched fallback.
+  serif: ("STIX Two Text", "Libertinus Serif"),
+  sans: ("Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"),
+  monospace: ("CommitMono", "DejaVu Sans Mono"),
+  math: ("STIX Two Math", "New Computer Modern Math"),
   // Web fonts as data (`src/fonts.typ`), and local stand-ins with the same metrics.
   fonts: default-fonts,
   font-fallbacks: default-font-fallbacks,
@@ -159,9 +143,13 @@
   font-preload: (),
   // Where the files of the preset's fonts are: your server (`font-base: "/fonts/"`), or
   // jsDelivr (`font-cdn: true`).
+  // Or the files themselves: `font-files: (path("fonts/STIXTwoText-Regular.woff2"), ...)`.
+  // A file goes to `fonts/` in the bundle, with a `?v=` hash, and serves every face (the
+  // preset's or yours) whose `file` has its name.
   font-base: none,
   font-version: none,
   font-cdn: false,
+  font-files: (),
   // `auto`: rules from `fonts`. A `str` replaces them all, `none` emits none.
   font-faces: auto,
   // `auto` follows the system; `"light"` and `"dark"` are fixed. `<html data-theme="dark">`
@@ -230,6 +218,7 @@
 // Options for `src/fonts.typ` from a resolved theme.
 #let _font-opts(t, sheet: stylesheet-asset-path) = (
   base: t.font-base,
+  files: t.font-files,
   version: t.font-version,
   cdn: t.font-cdn,
   display: t.font-display,
@@ -241,7 +230,7 @@
 // only when a stack names them, every face the site adds itself.
 #let _used-faces(t) = {
   let names(x) = if type(x) == array { x } else { (x,) }
-  let used = names(t.serif-fonts) + names(t.math-fonts) + names(t.sans-fonts) + names(t.mono-fonts)
+  let used = ("serif", "sans", "monospace", "math").map(k => names(t.at(k))).flatten()
   let faces = t.fonts.filter(f => "cdn" not in f or f.family in used)
   (faces: faces, fallbacks: t.font-fallbacks.filter(f => f.at("fallback-for", default: none) in used))
 }
@@ -273,9 +262,11 @@
   font-assets(_used-faces(theme).faces, opts: _font-opts(theme, sheet: sheet))
 }
 
+#let _generic = (serif: ("serif",), sans: ("sans-serif",), monospace: ("ui-monospace", "monospace"), math: ("math",))
+
 #let _stack(t, kind) = css-font-stack(
-  t.at(kind + "-fonts"),
-  tail: t.at(kind + "-tail"),
+  t.at(kind),
+  tail: _generic.at(kind),
   fallbacks: if t.font-faces == auto { t.font-fallbacks } else { () },
 )
 
@@ -438,7 +429,7 @@
     "__FONT_SERIF__": _stack(t, "serif"),
     "__FONT_MATH__": _stack(t, "math"),
     "__FONT_SANS__": _stack(t, "sans"),
-    "__FONT_MONO__": _stack(t, "mono"),
+    "__FONT_MONO__": _stack(t, "monospace"),
     "__SECTION_COUNTER__": counter,
     "__SCHEME__": _scheme(t),
     "__VARS__": _vars-css(t.vars),
@@ -471,8 +462,8 @@
   let css = ()
 
   let root = ()
-  for kind in ("serif", "math", "sans", "mono") {
-    if (kind + "-fonts", kind + "-tail", "font-fallbacks").any(k => k in o) {
+  for kind in ("serif", "math", "sans", "monospace") {
+    if (kind, "font-fallbacks").any(k => k in o) {
       root.push("--" + kind + ": " + _stack(t, kind) + ";")
     }
   }
@@ -484,7 +475,9 @@
   if scheme != "" { css.push(scheme) }
   let vars = _vars-css(o.at("vars", default: (:)))
   if vars != "" { css.push(vars) }
-  let faces = if ("fonts", "font-fallbacks", "font-faces").any(k => k in o) { _resolve-font-faces(t) } else { "" }
+  let faces = if ("fonts", "font-fallbacks", "font-faces", "font-files").any(k => k in o) {
+    _resolve-font-faces(t)
+  } else { "" }
   let layered = if css.len() > 0 { "@layer thyme.tokens {\n" + css.join("\n") + "\n}" } else { "" }
   let out = (faces, layered).filter(s => s != "")
   if out.len() == 0 { none } else { out.join("\n") }

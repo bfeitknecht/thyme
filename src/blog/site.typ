@@ -6,6 +6,7 @@
 #import "../preset.typ": preset
 #import "../text.typ": short-hash
 #import "html.typ": render-html-shell
+#import "../fonts.typ": paged-fonts
 #import "theme.typ": (
   resolve-theme, stylesheet-asset-path, stylesheet-css, theme-color-of, theme-font-assets, theme-font-preloads,
 )
@@ -62,7 +63,7 @@
     font-preloads: if with-fonts { theme-font-preloads(t, sheet: stylesheet-path) } else { () },
     theme-color: theme-color-of(t),
     config: (theme: t, copy-button: script),
-    paged-style: (mono: t.mono-fonts, muted: t.muted-light, rule: t.border-light),
+    paged-style: (mono: paged-fonts(t.monospace), muted: t.muted-light, rule: t.border-light),
     paged: _paged,
   )
 }
@@ -92,10 +93,6 @@
   /// Output directory of posts (`posts/<slug>/index.html`).
   /// -> str
   posts-dir: "posts",
-  /// Show an estimated reading time beside the title on every entry card
-  /// (`entries: (reading: true)`).
-  /// -> bool
-  show-reading: false,
   /// Copy-button script: `auto` injects it only on pages with `#zebraw` code blocks; a `str`
   /// or `path(...)` is a script of yours in its place.
   /// -> auto | bool | str | path
@@ -137,7 +134,7 @@
     tag-pages: tag-pages,
     rss-path: rss-path,
     atom-path: atom-path,
-    entries: (reading: show-reading) + entries,
+    entries: entries,
     ..options,
     body,
   )

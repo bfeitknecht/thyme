@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.5.0": *
 #import blog: *
 
 #show: post.with(
@@ -45,7 +45,7 @@ A wide table stays in the text column and scrolls sideways. A picture or figure 
     caption: [One Typst source tree compiling to HTML, raw .typ sources, sitemap.xml, and RSS / Atom feeds.],
   )[
     #set text(
-      font: theme-default.mono-fonts,
+      font: theme-default.monospace,
       size: 8.5pt,
       fill: theme-default.text-light,
     )

@@ -527,6 +527,10 @@
   }
 }
 
+// `webpage` has options of the same names.
+#let _backlinks = backlinks
+#let _post-nav = post-nav
+
 /// Render one standalone HTML page (`#show: webpage.with(title: ..., ...)`).
 ///
 /// Records the page metadata (`title`, `description`, `created`, `modified`, `lang`,
@@ -552,8 +556,8 @@
   /// Optional `hreflang` alternate URLs (`(de: "de/contact/index.html")`).
   /// -> dictionary | array | none
   alternates: none,
-  /// Author override (inherits from `site` when `none`).
-  /// -> content | str | none
+  /// Author, or several (`("Ada", "Grace")`); inherits from `site` when `none`.
+  /// -> content | str | array | none
   author: none,
   /// Tag strings for filtering and syndication categories.
   /// -> array
@@ -583,12 +587,12 @@
   /// Append `§` hover permalinks on section headings (`h2`–`h6`).
   /// -> auto | bool
   heading-permalinks: auto,
-  /// Render compile-time backlinks footer at the bottom of the page (`auto` inherits from `site`).
+  /// The pages that link here, at the end of the page (`auto` inherits from `site`).
   /// -> auto | bool
-  show-backlinks: auto,
+  backlinks: auto,
   /// Links to the older and the newer entry of the page's collection (`auto` inherits from `site`).
   /// -> auto | bool
-  show-post-nav: auto,
+  post-nav: auto,
   /// Structured data: `auto` inherits from `site`, `true`, `false` or a function
   /// `(page, default) => dictionary`.
   /// -> auto | bool | function
@@ -665,14 +669,14 @@
     } else {
       false
     }
-    let eff-backlinks = if show-backlinks != auto {
-      show-backlinks == true
+    let eff-backlinks = if backlinks != auto {
+      backlinks == true
     } else if site-config != none {
       site-config.at("backlinks", default: false)
     } else {
       false
     }
-    let eff-nav = if show-post-nav != auto { show-post-nav } else { config("post-nav", default: false) }
+    let eff-nav = if post-nav != auto { post-nav } else { config("post-nav", default: false) }
     let eff-og = if open-graph != auto {
       open-graph == true
     } else if site-config != none {
@@ -742,9 +746,9 @@
           body
           [#metadata(none)<thyme-body-end>]
           if eff-backlinks {
-            backlinks()
+            _backlinks()
           }
-          if eff-nav { post-nav() }
+          if eff-nav { _post-nav() }
         },
       )
     } else {
@@ -754,7 +758,7 @@
       body
       [#metadata(none)<thyme-body-end>]
       if eff-backlinks {
-        backlinks()
+        _backlinks()
       }
     }
   }

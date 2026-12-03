@@ -56,8 +56,8 @@
   /// Canonical site origin URL (without trailing slash) for canonical links, `sitemap.xml`, and feeds.
   /// -> str
   url: "https://example.com",
-  /// Default site author.
-  /// -> content | str | none
+  /// Author of the site, or several: `("Ada Lovelace", "Charles Babbage")`. Pages inherit it.
+  /// -> content | str | array | none
   author: none,
   /// Default site language (`"en"` or `("en", "de")`).
   /// -> str | array

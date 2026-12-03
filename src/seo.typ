@@ -6,7 +6,7 @@
 #import "i18n.typ": normalize-alternates
 #import "labels.typ": resolve-labels
 #import "paths.typ": canonical-page-url, date-sort-key, format-date, url-authority
-#import "text.typ": to-plain-text
+#import "text.typ": author-names, to-plain-text
 
 #let _default-epoch = datetime(
   year: 2026,
@@ -205,6 +205,8 @@
             let kind = n.value.at("kind", default: "")
             if kind == "sidenote" {
               " <small>(" + go-inline(n.value.body) + ")</small>"
+            } else if kind == "inline" {
+              go-inline(n.value.body)
             } else {
               recurse(n.value.body)
             }
@@ -429,7 +431,7 @@
       fn == metadata and type(ch.value) == dictionary and ch.value.at("thyme-feed-node", default: false)
     ) {
       let k = ch.value.at("kind", default: "")
-      if k == "sidenote" {
+      if k in ("sidenote", "inline") {
         para-buf.push(go-inline(ch))
       } else {
         if list-tag != none and list-items.len() > 0 {
@@ -556,7 +558,13 @@
     ("dateModified", format-date(page.modified)),
     ("image", page.image),
     ("keywords", if page.tags.len() > 0 { page.tags }),
-    ("author", if page.author != none { ("@type": "Person", name: page.author) }),
+    (
+      "author",
+      {
+        let people = page.authors.map(name => ("@type": "Person", name: name))
+        if people.len() == 1 { people.first() } else if people.len() > 1 { people }
+      },
+    ),
     (
       "isPartOf",
       if page.kind != "home" and page.site-title != none and page.site-url != none {
@@ -594,7 +602,7 @@
   let title-str = _plain-or-none(title, lang: lang)
   let site-str = _plain-or-none(site-title, lang: lang)
   let desc-str = _plain-or-none(description, lang: lang)
-  let author-str = _plain-or-none(author, lang: lang)
+  let authors = author-names(author, lang: lang)
   let created-iso = format-date(created)
   let modified-iso = format-date(modified)
 
@@ -634,11 +642,8 @@
           content: modified-iso,
         ))
       }
-      if author-str != none {
-        html.elem("meta", attrs: (
-          property: "article:author",
-          content: author-str,
-        ))
+      for name in authors {
+        html.elem("meta", attrs: (property: "article:author", content: name))
       }
       for t in tags {
         html.elem("meta", attrs: (property: "article:tag", content: str(t)))
@@ -662,8 +667,8 @@
     if title-str != none {
       html.meta(name: "citation_title", content: title-str)
     }
-    if author-str != none {
-      html.meta(name: "citation_author", content: author-str)
+    for name in authors {
+      html.meta(name: "citation_author", content: name)
     }
     if created-iso != none {
       html.meta(name: "citation_publication_date", content: created-iso.replace(
@@ -837,11 +842,11 @@
 ) = {
   let clean-url = str(site-url).trim("/", at: end)
   let authority = url-authority(clean-url)
-  let plain-author = _plain-or-none(author)
+  let site-names = author-names(author)
   // RFC 4287 requires an author on the feed or on every entry, and `syndicate`
   // enforces that. Fall back to the site title so a site with no `author` still builds.
-  let feed-authors = if plain-author != none {
-    (atom.author(plain-author, uri: clean-url + "/"),)
+  let feed-authors = if site-names.len() > 0 {
+    site-names.map(name => atom.author(name, uri: clean-url + "/"))
   } else {
     (atom.author(to-plain-text(site-title), uri: clean-url + "/"),)
   }
@@ -865,12 +870,9 @@
     let id-dt = if pub-dt != none { pub-dt } else { mod-dt }
     let post-url = canonical-page-url(clean-url, p.html-path)
     let p-lang = p.at("primary-lang", default: none)
-    let p-author = _plain-or-none(p.at("author", default: none), lang: p-lang)
-    let entry-authors = if p-author != none and p-author != plain-author {
-      (atom.author(p-author),)
-    } else {
-      ()
-    }
+    // One `<author>` per person; none where they are the feed's.
+    let names = author-names(p.at("author", default: none), lang: p-lang)
+    let entry-authors = if names.len() > 0 and names != site-names { names.map(atom.author) } else { () }
     let html-body = if (
       include-full and p.at("raw-body", default: none) != none
     ) {
@@ -977,6 +979,10 @@
       description: _entry-summary(p, lang: p-lang),
       content: if html-body != none and html-body != "" { html-body } else {
         none
+      },
+      author: {
+        let names = author-names(p.at("author", default: none), lang: p-lang)
+        if names.len() > 0 { names.join(", ") }
       },
       categories: p.at("tags", default: ()),
     )

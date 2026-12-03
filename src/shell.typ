@@ -7,7 +7,7 @@
 #import "labels.typ": ui-string, ui-symbol
 #import "paths.typ": canonical-page-url, rel-root, with-smart-refs
 #import "seo.typ": render-seo-meta
-#import "text.typ": to-plain-text
+#import "text.typ": author-names, to-plain-text
 
 // Site navigation for the top bar: `nav` is an array of site-root paths
 // (`("/", "/posts/", "/tags/")`), each shown as its own label, or
@@ -390,7 +390,8 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     site-title: site-str,
     site-url: site-url,
     description: if description != none { to-plain-text(description, lang: primary-lang) },
-    author: if author != none { to-plain-text(author, lang: primary-lang) },
+    author: if author != none { author-names(author, lang: primary-lang).join(", ") },
+    authors: author-names(author, lang: primary-lang),
     path: doc-path,
     url: canon-url,
     lang: primary-lang,
@@ -420,11 +421,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
           lang: primary-lang,
         ))
       }
-      if author != none {
-        html.meta(name: "author", content: to-plain-text(
-          author,
-          lang: primary-lang,
-        ))
+      // One per person (WHATWG: "a free-form string giving the name of one of the page's authors").
+      for name in author-names(author, lang: primary-lang) {
+        html.meta(name: "author", content: name)
       }
       html.title(page-title-str)
       if canon-url != none {

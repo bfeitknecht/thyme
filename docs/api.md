@@ -25,7 +25,7 @@ doc-comment for *behaviour*.
 | `tag-cloud` | The tags with their number of entries. |
 | `post-nav` | Links to the older and newer entry of the same collection. |
 | `preset` | Describe a design for `site(preset: ...)`. |
-| `tr` | Declare a document's text once per language: `tr(en: [...], de: [...])`. |
+| `tr` | Declare a document's text once per language: `tr(en: [...], de: [...])`. `switch: false` shows every language at once. |
 | `robots-txt` | Build a `robots.txt` string, as a starting point you then own. |
 
 The options of `site`, beyond title, url, author, language and feeds:
@@ -43,6 +43,7 @@ The options of `site`, beyond title, url, author, language and feeds:
 | `head` | Content for every page's `<head>`, or a function of the page. |
 | `scripts` | `path("x.js")`, a URL, or `(path:, data:, type:, defer:, async:)`. |
 | `class` | Class of `<body>`, or a function of the page. `<body data-page>` is always the kind of the page: `home`, `post`, `page`, `collection`, `tags`, `tag`, `not-found`. |
+| `author` | One author, or several: `("Ada Lovelace", "Grace Hopper")`. Pages inherit it. |
 | `labels`, `symbols`, `date-format`, `wpm` | Every word, sign, date and reading time thyme writes (English, German and French are built in: `src/labels.typ`). |
 | `image`, `open-graph`, `twitter`, `json-ld`, `scholar-meta` | Metadata. A page has its own `image` and `json-ld`; a `json-ld` function gets `(page, default)`. |
 | `theme-color` | A colour or `(light:, dark:)`. The core has none of its own. |
@@ -105,7 +106,7 @@ A preset is a dictionary of defaults and a few functions; `preset(...)` builds i
 `blog` is one (`blog.blog-preset`). See `tests/preset/site.typ` for a whole one.
 
 ```typst
-#import "@preview/thyme:0.4.2": kit, preset
+#import "@preview/thyme:0.5.0": kit, preset
 
 #let plain = preset(
   shell: (..args, body) => kit.shell(..args, html.div(class: "frame", body)),
@@ -189,7 +190,6 @@ A preset is a dictionary of defaults and a few functions; `preset(...)` builds i
 - `posts-dir` — the `dir` of the collection `posts`.
 - `props` — the rows of a post's head, in order: `("created", (key: "tags", label: [topics]), (label: "DOI", value: [...]))`. A post can set its own.
 - `copy-button` — `auto`, `true`, `false`, or a script of yours in its place.
-- `show-reading` — short for `entries: (reading: true)`.
 - Tag archives, `rss.xml` and `atom.xml` are on.
 
 **Applied for you, so not exported:**
