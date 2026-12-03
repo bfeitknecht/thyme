@@ -63,7 +63,7 @@
     font-preloads: if with-fonts { theme-font-preloads(t, sheet: stylesheet-path) } else { () },
     theme-color: theme-color-of(t),
     config: (theme: t, copy-button: script),
-    paged-style: (mono: paged-fonts(t.monospace), muted: t.muted-light, rule: t.border-light),
+    paged-style: (mono: paged-fonts(t.mono), muted: t.muted.light, rule: t.border.light),
     paged: _paged,
   )
 }

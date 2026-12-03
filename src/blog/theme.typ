@@ -27,7 +27,7 @@
 )
 
 /// The web fonts of the preset: upstream _STIX Two_ (`v2.13b171`) and _Commit Mono_
-/// (`v1.143`). The default of `theme.fonts`; a face is emitted when its family is in a stack.
+/// (`v1.143`). The default of `theme.fonts.faces`; a face is emitted when its family is in a stack.
 /// -> array
 #let default-fonts = (
   _stix-text("Regular", 400, "normal"),
@@ -48,7 +48,7 @@
   _commit-mono("Italic", 700, "italic"),
 )
 
-/// Canonical `.woff2` filenames expected under `theme.font-base` when self-hosting.
+/// Canonical `.woff2` filenames expected under `theme.fonts.base` when self-hosting.
 /// -> array
 #let default-woff2-files = default-fonts.map(f => f.file)
 
@@ -94,7 +94,7 @@
   )
 }
 
-/// Metric-matched local fallbacks for the preset's fonts. The default of `theme.font-fallbacks`.
+/// Metric-matched local fallbacks for the preset's fonts. The default of `theme.fonts.fallbacks`.
 /// -> array
 #let default-font-fallbacks = (
   _times(400, "normal", 105.37%, 72.32%, 22.59%, 23.73%),
@@ -113,45 +113,40 @@
 /// _Helvetica Neue_ + _Commit Mono_ font stacks, and paged preview geometry.
 /// -> dictionary
 #let theme-default = (
-  paper-light: oklch(96%, 0, 0deg),
-  text-light: oklch(21%, 0, 0deg),
-  muted-light: oklch(47%, 0, 0deg),
-  border-light: oklch(47%, 0, 0deg),
-  frame-light: oklch(21%, 0, 0deg),
-  surface-1-light: oklch(96%, 0, 0deg),
-  surface-2-light: oklch(92%, 0, 0deg),
-  paper-dark: oklch(17%, 0, 0deg),
-  text-dark: oklch(95%, 0, 0deg),
-  muted-dark: oklch(70%, 0, 0deg),
-  border-dark: oklch(70%, 0, 0deg),
-  frame-dark: oklch(95%, 0, 0deg),
-  surface-1-dark: oklch(17%, 0, 0deg),
-  surface-2-dark: oklch(27%, 0, 0deg),
+  // Each colour for light and for dark mode.
+  paper: (light: oklch(96%, 0, 0deg), dark: oklch(17%, 0, 0deg)),
+  text: (light: oklch(21%, 0, 0deg), dark: oklch(95%, 0, 0deg)),
+  muted: (light: oklch(47%, 0, 0deg), dark: oklch(70%, 0, 0deg)),
+  border: (light: oklch(47%, 0, 0deg), dark: oklch(70%, 0, 0deg)),
+  frame: (light: oklch(21%, 0, 0deg), dark: oklch(95%, 0, 0deg)),
+  surface-1: (light: oklch(96%, 0, 0deg), dark: oklch(17%, 0, 0deg)),
+  surface-2: (light: oklch(92%, 0, 0deg), dark: oklch(27%, 0, 0deg)),
   // The four font stacks, for HTML and for paged output. In HTML each ends with its generic
   // family (`serif`, `sans-serif`, `ui-monospace, monospace`, `math`), and a web font is
   // followed by its metric-matched fallback.
   serif: ("STIX Two Text", "Libertinus Serif"),
   sans: ("Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"),
-  monospace: ("CommitMono", "DejaVu Sans Mono"),
+  mono: ("CommitMono", "DejaVu Sans Mono"),
   math: ("STIX Two Math", "New Computer Modern Math"),
-  // Web fonts as data (`src/fonts.typ`), and local stand-ins with the same metrics.
-  fonts: default-fonts,
-  font-fallbacks: default-font-fallbacks,
-  // One `font-display` value, or `("STIX Two Text": "optional", default: "swap")`.
-  font-display: "swap",
-  // File names to preload on every page (or `preload: true` in a face).
-  font-preload: (),
-  // Where the files of the preset's fonts are: your server (`font-base: "/fonts/"`), or
-  // jsDelivr (`font-cdn: true`).
-  // Or the files themselves: `font-files: (path("fonts/STIXTwoText-Regular.woff2"), ...)`.
-  // A file goes to `fonts/` in the bundle, with a `?v=` hash, and serves every face (the
-  // preset's or yours) whose `file` has its name.
-  font-base: none,
-  font-version: none,
-  font-cdn: false,
-  font-files: (),
-  // `auto`: rules from `fonts`. A `str` replaces them all, `none` emits none.
-  font-faces: auto,
+  // Web fonts (`src/fonts.typ`).
+  fonts: (
+    // The faces, as data; a face of the preset's is emitted when a stack names its family.
+    faces: default-fonts,
+    // Local fonts scaled to the metrics of a web font, so that text does not move.
+    fallbacks: default-font-fallbacks,
+    // One `font-display` value, or `("STIX Two Text": "optional", default: "swap")`.
+    display: "swap",
+    // File names to preload on every page (or `preload: true` in a face).
+    preload: (),
+    // Where the files of the preset's fonts are: your server (`base: "/fonts/"`, with a
+    // `version` for their `?v=`), jsDelivr (`cdn: true`), or the files themselves
+    // (`files: (path("fonts/STIXTwoText-Regular.woff2"), ...)`), which go to `fonts/` in the
+    // bundle and serve every face whose `file` has their name.
+    base: none,
+    version: none,
+    cdn: false,
+    files: (),
+  ),
   // `auto` follows the system; `"light"` and `"dark"` are fixed. `<html data-theme="dark">`
   // (or `"light"`) wins over all three, for a switch of your own.
   mode: auto,
@@ -159,7 +154,7 @@
   // variable, so this is a theme key. A `str` is CSS as it is (`"60rem"`).
   breakpoint: "1100px",
   // Numbers of top-level sections: `"01"`, `"1"`, `"I"`, `"i"`, `"A"` or `"a"`.
-  section-numbering: "01",
+  numbering: "01",
   // Arguments for `@preview/merman`.
   mermaid: (
     theme-name: "neutral",
@@ -168,17 +163,18 @@
     background: "transparent",
   ),
   // Page margin on paper (CSS `@page`).
-  print-margin: "1.6cm 1.4cm",
+  print: "1.6cm 1.4cm",
   // Any CSS custom property: `vars: (measure: "70%", accent: (light: red, dark: blue))`.
   vars: (:),
-  page-width: 22cm,
+  // Paged output (PDF): page width, margins, text size.
+  width: 22cm,
   margin: (
     left: 2.2cm,
     right: 7.4cm,
     top: 2.0cm,
     bottom: 2.2cm,
   ),
-  font-size: 10.8pt,
+  size: 10.8pt,
 )
 
 /// Merge a user `theme` override dictionary onto `theme-default`.
@@ -187,18 +183,20 @@
   /// Partial theme dictionary overriding any subset of `theme-default` keys.
   /// -> dictionary | none
   overrides,
+  /// The theme they apply to.
+  /// -> dictionary
+  base: theme-default,
 ) = {
-  if overrides == none or overrides == (:) {
-    theme-default
-  } else {
-    let merged = theme-default + overrides
-    for k in merged.keys() {
-      if k not in theme-default {
-        panic("unknown theme key `" + k + "`; the keys are " + theme-default.keys().join(", "))
-      }
+  let merged = base
+  for (k, v) in if overrides == none { (:) } else { overrides } {
+    if k not in theme-default {
+      panic("unknown theme key `" + k + "`; the keys are " + theme-default.keys().join(", "))
     }
-    merged
+    // A dictionary merges into the default's: `paper: (light: red)` keeps the dark paper.
+    let old = merged.at(k)
+    merged.insert(k, if type(old) == dictionary and type(v) == dictionary and k != "vars" { old + v } else { v })
   }
+  merged
 }
 
 /// The theme here: the site's, with the overrides of the post. Needs `context`.
@@ -216,64 +214,47 @@
 }
 
 // Options for `src/fonts.typ` from a resolved theme.
-#let _font-opts(t, sheet: stylesheet-asset-path) = (
-  base: t.font-base,
-  files: t.font-files,
-  version: t.font-version,
-  cdn: t.font-cdn,
-  display: t.font-display,
-  preload: t.font-preload,
-  sheet: sheet,
-)
+#let _font-opts(t, sheet: stylesheet-asset-path) = t.fonts + (sheet: sheet)
 
 // The faces a theme really uses: the preset's own (they carry a `cdn` URL) and the fallbacks
 // only when a stack names them, every face the site adds itself.
 #let _used-faces(t) = {
   let names(x) = if type(x) == array { x } else { (x,) }
-  let used = ("serif", "sans", "monospace", "math").map(k => names(t.at(k))).flatten()
-  let faces = t.fonts.filter(f => "cdn" not in f or f.family in used)
-  (faces: faces, fallbacks: t.font-fallbacks.filter(f => f.at("fallback-for", default: none) in used))
+  let used = ("serif", "sans", "mono", "math").map(k => names(t.at(k))).flatten()
+  (
+    faces: t.fonts.faces.filter(f => "cdn" not in f or f.family in used),
+    fallbacks: t.fonts.fallbacks.filter(f => f.at("fallback-for", default: none) in used),
+  )
 }
 
 #let _resolve-font-faces(t, sheet: stylesheet-asset-path) = {
-  let ff = t.font-faces
-  if ff == none or ff == false {
-    ""
-  } else if ff != auto and ff != "cdn" {
-    str(ff)
-  } else {
-    let used = _used-faces(t)
-    font-face-css(used.faces + used.fallbacks, opts: _font-opts(t, sheet: sheet))
-  }
+  let used = _used-faces(t)
+  font-face-css(used.faces + used.fallbacks, opts: _font-opts(t, sheet: sheet))
 }
 
 /// Fonts the pages of a theme preload, as `(href:, type:)` records.
 /// -> array
-#let theme-font-preloads(theme, sheet: stylesheet-asset-path) = {
-  let t = theme
-  if t.font-faces != auto { return () }
-  font-preloads(_used-faces(t).faces, opts: _font-opts(t, sheet: sheet))
-}
+#let theme-font-preloads(theme, sheet: stylesheet-asset-path) = font-preloads(
+  _used-faces(theme).faces,
+  opts: _font-opts(theme, sheet: sheet),
+)
 
 /// Font files a theme adds to the bundle (faces given as `path(...)`).
 /// -> array
-#let theme-font-assets(theme, sheet: stylesheet-asset-path) = {
-  if theme.font-faces != auto { return () }
-  font-assets(_used-faces(theme).faces, opts: _font-opts(theme, sheet: sheet))
-}
+#let theme-font-assets(theme, sheet: stylesheet-asset-path) = font-assets(
+  _used-faces(theme).faces,
+  opts: _font-opts(theme, sheet: sheet),
+)
 
-#let _generic = (serif: ("serif",), sans: ("sans-serif",), monospace: ("ui-monospace", "monospace"), math: ("math",))
-
-// The CSS token of each stack.
-#let _token = (serif: "--serif", sans: "--sans", monospace: "--mono", math: "--math")
+#let _generic = (serif: ("serif",), sans: ("sans-serif",), mono: ("ui-monospace", "monospace"), math: ("math",))
 
 #let _stack(t, kind) = css-font-stack(
   t.at(kind),
   tail: _generic.at(kind),
-  fallbacks: if t.font-faces == auto { t.font-fallbacks } else { () },
+  fallbacks: t.fonts.fallbacks,
 )
 
-// Palette: `theme` key (with `-light` / `-dark`) -> CSS custom property.
+// Palette: `theme` key -> CSS custom property.
 #let _palette = (
   paper: "--bg",
   text: "--fg",
@@ -286,11 +267,7 @@
 
 /// `theme-color` of a theme, as `site(theme-color: ...)` takes it.
 /// -> color | dictionary
-#let theme-color-of(theme) = if theme.mode == auto {
-  (light: theme.paper-light, dark: theme.paper-dark)
-} else {
-  theme.at("paper-" + theme.mode)
-}
+#let theme-color-of(theme) = if theme.mode == auto { theme.paper } else { theme.paper.at(theme.mode) }
 
 // Colours of one theme as declarations: `(light, dark, both)`, for all keys or `only` some.
 #let _palette-decls(t, only: auto) = {
@@ -298,9 +275,9 @@
   let dark = ()
   let both = ()
   for (key, prop) in _palette {
-    if only == auto or key + "-light" in only or key + "-dark" in only {
-      let l = css-value(t.at(key + "-light"))
-      let d = css-value(t.at(key + "-dark"))
+    if only == auto or key in only {
+      let l = css-value(t.at(key).light)
+      let d = css-value(t.at(key).dark)
       light.push("  " + prop + ": " + l + ";")
       dark.push("  " + prop + ": " + d + ";")
       both.push("  " + prop + ": light-dark(" + l + ", " + d + ");")
@@ -424,14 +401,14 @@
 ) = {
   let t = resolve-theme(theme)
   let which = _modules(modules)
-  let counter = _counter-styles.at(t.section-numbering, default: none)
+  let counter = _counter-styles.at(t.numbering, default: none)
   if counter == none {
-    panic("`theme.section-numbering` is one of " + _counter-styles.keys().join(", "))
+    panic("`theme.numbering` is one of " + _counter-styles.keys().join(", "))
   }
   // The parts of the tokens that depend on the theme. The static ones are in `css/tokens.css`.
   let tokens = (
     ":root {\n"
-      + _token.pairs().map(((k, token)) => "  " + token + ": " + _stack(t, k) + ";").join("\n")
+      + _generic.keys().map(k => "  --" + k + ": " + _stack(t, k) + ";").join("\n")
       + "\n  --section-counter: "
       + counter
       + ";\n}",
@@ -457,7 +434,7 @@
           + "}",
       )
     }
-    if m == "print" { css.push("@page {\n  margin: " + css-value(t.print-margin) + ";\n}") }
+    if m == "print" { css.push("@page {\n  margin: " + css-value(t.print) + ";\n}") }
     css.map(str.trim).join("\n\n")
   }
   let parts = ()
@@ -484,26 +461,24 @@
 // thyme's layer, so the site's own stylesheet keeps the last word.
 #let theme-override-css(overrides, base: theme-default) = {
   let o = if overrides == none { (:) } else { overrides }
-  let t = base + o
+  let t = resolve-theme(o, base: base)
   let css = ()
 
   let root = ()
-  for (kind, token) in _token {
-    if (kind, "font-fallbacks").any(k => k in o) {
-      root.push(token + ": " + _stack(t, kind) + ";")
+  for kind in _generic.keys() {
+    if kind in o or "fonts" in o {
+      root.push("--" + kind + ": " + _stack(t, kind) + ";")
     }
   }
-  if "section-numbering" in o {
-    root.push("--section-counter: " + _counter-styles.at(t.section-numbering) + ";")
+  if "numbering" in o {
+    root.push("--section-counter: " + _counter-styles.at(t.numbering) + ";")
   }
   if root.len() > 0 { css.push(":root { " + root.join(" ") + " }") }
   let scheme = if "mode" in o { _scheme(t) } else { _scheme-css(_mode(t), _palette-decls(t, only: o)) }
   if scheme != "" { css.push(scheme) }
   let vars = _vars-css(o.at("vars", default: (:)))
   if vars != "" { css.push(vars) }
-  let faces = if ("fonts", "font-fallbacks", "font-faces", "font-files").any(k => k in o) {
-    _resolve-font-faces(t)
-  } else { "" }
+  let faces = if "fonts" in o { _resolve-font-faces(t) } else { "" }
   let layered = if css.len() > 0 { "@layer thyme.tokens {\n" + css.join("\n") + "\n}" } else { "" }
   let out = (faces, layered).filter(s => s != "")
   if out.len() == 0 { none } else { out.join("\n") }

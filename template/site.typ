@@ -6,8 +6,8 @@
   url: "https://blog.example.org",
   authors: "Ada Lovelace",
   src: path("site.typ"),
-  // Load STIX Two and Commit Mono from jsDelivr. Serve them yourself with `font-base: "/fonts/"`.
-  theme: (font-cdn: true),
+  // Load STIX Two and Commit Mono from jsDelivr. Serve them yourself with `fonts: (base: "/fonts/")`.
+  theme: (fonts: (cdn: true)),
 )
 
 = `folio`

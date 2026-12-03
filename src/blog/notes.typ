@@ -40,7 +40,7 @@
   set text(
     font: paged-fonts(theme-config.serif),
     size: 0.85em,
-    fill: theme-config.muted-light,
+    fill: theme-config.muted.light,
   )
   set par(leading: 0.48em, justify: false)
   if num-content != none {
@@ -53,7 +53,7 @@
           source-loc,
           [#metadata("thyme-sn-link")]
             + text(
-              fill: theme-config.text-light,
+              fill: theme-config.text.light,
               weight: "regular",
               num-content,
             ),
@@ -143,13 +143,13 @@
                 size: 0.7em,
                 baseline: -0.42em,
                 underline(
-                  stroke: 0.5pt + t.text-light,
+                  stroke: 0.5pt + t.text.light,
                   offset: 1.15pt,
                   link(
                     it.dest,
                     [#metadata("thyme-sn-link")]
                       + text(
-                        fill: t.text-light,
+                        fill: t.text.light,
                         weight: "regular",
                         it.body.body,
                       ),

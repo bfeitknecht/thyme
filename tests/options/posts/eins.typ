@@ -6,7 +6,7 @@
   lang: "de",
   created: datetime(year: 2026, month: 3, day: 1),
   tags: ("typst",),
-  theme: (paper-light: oklch(90%, 0, 0deg), vars: (measure: 70%)),
+  theme: (paper: (light: oklch(90%, 0, 0deg)), vars: (measure: 70%)),
 )
 
 Ein Satz#sidenote[Eine Randnotiz.].

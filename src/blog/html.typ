@@ -88,8 +88,8 @@
       show: checklist
       show raw.where(block: false): long-code
       show: with-smart-refs.with(
-        ink: theme-config.text-light,
-        muted: theme-config.muted-light,
+        ink: theme-config.text.light,
+        muted: theme-config.muted.light,
       )
       inner
     },

@@ -59,8 +59,8 @@ Or wire `site.typ` by hand:
   url: "https://blog.example.org",
   authors: "Ada Lovelace",
   src: path("site.typ"),
-  // Web fonts from jsDelivr; serve them yourself with `font-base: "/fonts/"`.
-  theme: (font-cdn: true),
+  // Web fonts from jsDelivr; serve them yourself with `fonts: (base: "/fonts/")`.
+  theme: (fonts: (cdn: true)),
 )
 
 = `folio`

@@ -33,20 +33,22 @@
   base-stylesheet: ("fonts", "tokens", "base", "components"),
   theme: (
     serif: ("Probe Serif", "Libertinus Serif", "ui-serif"),
-    font-files: (path("CommitMono-700-Italic.woff2"),),
     mode: "light",
     breakpoint: "60rem",
-    section-numbering: "I",
-    print-margin: "1in",
-    font-base: "/f/",
-    font-display: ("Probe Serif": "optional", default: "fallback"),
-    font-preload: ("CommitMono-400-Regular.woff2",),
-    fonts: theme-default.fonts
-      + (
-        (family: "Probe Serif", files: (path("probe.woff2"),), preload: true, unicode-range: "U+0000-00FF"),
-        (family: "Probe Serif", file: "probe-bold.woff2", weight: "600 900"),
-      ),
-    font-fallbacks: ((family: "Probe Fallback", fallback-for: "Probe Serif", local: "Georgia", size-adjust: 101.5%),),
+    numbering: "I",
+    print: "1in",
+    fonts: (
+      files: (path("CommitMono-700-Italic.woff2"),),
+      base: "/f/",
+      display: ("Probe Serif": "optional", default: "fallback"),
+      preload: ("CommitMono-400-Regular.woff2",),
+      faces: theme-default.fonts.faces
+        + (
+          (family: "Probe Serif", files: (path("probe.woff2"),), preload: true, unicode-range: "U+0000-00FF"),
+          (family: "Probe Serif", file: "probe-bold.woff2", weight: "600 900"),
+        ),
+      fallbacks: ((family: "Probe Fallback", fallback-for: "Probe Serif", local: "Georgia", size-adjust: 101.5%),),
+    ),
     vars: (radius: 5pt, "--accent": (light: oklch(50%, 0.1, 20deg), dark: "gold")),
   ),
 )
