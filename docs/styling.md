@@ -129,7 +129,7 @@ Set any of these on `:root` in your stylesheet. The defaults are thyme's look.
 
 | Token | Default | Controls |
 | --- | --- | --- |
-| `--serif`, `--sans`, `--monospace`, `--math` | from `theme:` | font stacks |
+| `--serif`, `--sans`, `--mono`, `--math` | from `theme:` | font stacks |
 | `--body-font`, `--body-size`, `--body-leading` | `--serif`, `--step-0`, `1.66` | running text |
 | `--step--2` … `--step-3` | fluid `clamp()` scale | the type scale every size uses |
 | `--heading-font`, `--heading-weight` | `--serif`, `600` | `h1` to `h6` and entry titles |

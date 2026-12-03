@@ -15,9 +15,9 @@ The names a site writes are meant to stay from here to 1.0.
 
 ### Changed (breaking)
 
-- **Font stacks are `serif`, `sans`, `monospace` and `math`** in `theme`, and `--serif`,
-  `--sans`, `--monospace`, `--math` in CSS. They were `serif-fonts`, `sans-fonts`,
-  `mono-fonts`, `math-fonts` and `--mono`. The `*-tail` keys are gone: each stack ends with its
+- **Font stacks are `serif`, `sans`, `monospace` and `math`** in `theme`. They were
+  `serif-fonts`, `sans-fonts`, `mono-fonts` and `math-fonts`; the CSS tokens stay `--serif`,
+  `--sans`, `--mono` and `--math`. The `*-tail` keys are gone: each stack ends with its
   generic family by itself (`serif`, `sans-serif`, `ui-monospace, monospace`, `math`).
 - The monospace stack lost `"Commit Mono"`, which came after DejaVu Sans Mono and was never
   reached.

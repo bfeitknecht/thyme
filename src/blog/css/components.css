@@ -7,7 +7,7 @@ nav.back-home {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space);
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
 }
@@ -79,7 +79,7 @@ main > h1 > .code-scroll > code {
 /* Optional hover-revealed section heading permalinks */
 a.heading-anchor {
   margin-left: 0.38em;
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: 0.72em;
   font-weight: 400;
   color: var(--muted);
@@ -128,7 +128,7 @@ dl.post-props {
   grid-template-columns: var(--props-label-width) 1fr;
   row-gap: calc(var(--space) * 0.28);
   column-gap: var(--space);
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   line-height: 1.5;
 }
@@ -163,7 +163,7 @@ article.numbered-sections h2::before {
   counter-increment: sec-counter;
   content: counter(sec-counter, var(--section-counter));
   margin-right: calc(var(--space) * 0.65);
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--1);
   font-weight: 400;
   letter-spacing: 0.04em;
@@ -210,7 +210,7 @@ ul.links {
   display: flex;
   flex-wrap: wrap;
   row-gap: calc(var(--space) * 0.3);
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--1);
   color: var(--muted);
 }
@@ -269,7 +269,7 @@ nav.blog-toc li[data-level="3"] {
 }
 
 nav.blog-toc .toc-num {
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
   margin-right: calc(var(--space) * 0.5);
@@ -346,7 +346,7 @@ label.sidenote-number {
 
 label.margin-toggle:not(.sidenote-number) {
   display: none;
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: 0.8em;
   color: var(--muted);
 }
@@ -443,7 +443,7 @@ pre code span[style*="color"] {
   position: absolute;
   top: 0.35rem;
   right: 4.3rem;
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--code-badge-size);
   text-transform: lowercase;
   letter-spacing: 0.04em;
@@ -460,7 +460,7 @@ pre code span[style*="color"] {
   color: var(--muted);
   border-radius: var(--radius);
   padding: calc(var(--space) * 0.12) calc(var(--space) * 0.45);
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--code-badge-size);
   cursor: pointer;
 }
@@ -673,7 +673,7 @@ pre code span[style*="color"] {
 
 .blog-epigraph-source {
   text-align: right;
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
 }
@@ -768,7 +768,7 @@ pre code span[style*="color"] {
 }
 
 .blog-diagram figcaption {
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
   margin-top: calc(var(--space) * 0.45);
@@ -822,7 +822,7 @@ div.entry {
 
 /* The reading time sits right after the title on an entry card. */
 .reading {
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
   white-space: nowrap;
@@ -830,7 +830,7 @@ div.entry {
 
 /* The date stays alone on the right edge of an entry card. */
 .when {
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
   white-space: nowrap;
@@ -846,7 +846,7 @@ div.entry {
 /* `entries: (tags: true, image: true)` */
 .entry-tags {
   margin: 0;
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
 }
 
@@ -865,7 +865,7 @@ ul.tag-cloud {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--space) * 0.55) calc(var(--space) * 1.1);
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--1);
 }
 
@@ -888,7 +888,7 @@ footer.blog-backlinks {
 
 .blog-backlinks-title {
   margin-bottom: calc(var(--space) * 0.55);
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
   text-transform: lowercase;
@@ -932,7 +932,7 @@ nav.blog-post-nav .post-nav-next {
 }
 
 nav.blog-post-nav .post-nav-label {
-  font-family: var(--monospace);
+  font-family: var(--mono);
   font-size: var(--step--2);
   color: var(--muted);
 }
