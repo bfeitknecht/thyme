@@ -3,11 +3,6 @@
    sits in `@layer thyme`, so a plain site rule always wins. Reference: docs/styling.md. */
 
 :root {
-  --serif: __FONT_SERIF__;
-  --math: __FONT_MATH__;
-  --sans: __FONT_SANS__;
-  --monospace: __FONT_MONO__;
-
   /* Semantic colours */
   --accent: var(--fg);
   --link: inherit;
@@ -75,7 +70,6 @@
   --entry-image-ratio: 16 / 9;
   --props-label-width: 6.5rem;
   --section-rule: 1px solid var(--line);
-  --section-counter: __SECTION_COUNTER__;
 
   /* Page. The column is a share of the page; sidenotes and wide blocks follow it. */
   --page-max: 76rem;
@@ -163,13 +157,9 @@
   --print-wide-width: 156%;
 }
 
-__SCHEME__
-
 @media (prefers-reduced-motion: reduce) {
   :root {
     --transition-duration: 0s;
     --scroll-behavior: auto;
   }
 }
-
-__VARS__

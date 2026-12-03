@@ -264,6 +264,9 @@
 
 #let _generic = (serif: ("serif",), sans: ("sans-serif",), monospace: ("ui-monospace", "monospace"), math: ("math",))
 
+// The CSS token of each stack.
+#let _token = (serif: "--serif", sans: "--sans", monospace: "--mono", math: "--math")
+
 #let _stack(t, kind) = css-font-stack(
   t.at(kind),
   tail: _generic.at(kind),
@@ -425,17 +428,17 @@
   if counter == none {
     panic("`theme.section-numbering` is one of " + _counter-styles.keys().join(", "))
   }
-  let token-map = (
-    "__FONT_SERIF__": _stack(t, "serif"),
-    "__FONT_MATH__": _stack(t, "math"),
-    "__FONT_SANS__": _stack(t, "sans"),
-    "__FONT_MONO__": _stack(t, "monospace"),
-    "__SECTION_COUNTER__": counter,
-    "__SCHEME__": _scheme(t),
-    "__VARS__": _vars-css(t.vars),
-    "__BREAKPOINT__": css-value(t.breakpoint),
-    "__PRINT_MARGIN__": css-value(t.print-margin),
+  // The parts of the tokens that depend on the theme. The static ones are in `css/tokens.css`.
+  let tokens = (
+    ":root {\n"
+      + _token.pairs().map(((k, token)) => "  " + token + ": " + _stack(t, k) + ";").join("\n")
+      + "\n  --section-counter: "
+      + counter
+      + ";\n}",
+    _scheme(t),
   )
+  // A media query and `@page` cannot read a custom property, so these two are written in.
+  let fill(css) = css.replace("__BREAKPOINT__", css-value(t.breakpoint)).replace("__PRINT_MARGIN__", css-value(t.print-margin))
   let parts = ()
   if "fonts" in which {
     let faces = _resolve-font-faces(t, sheet: sheet)
@@ -447,8 +450,10 @@
   }
   for m in stylesheet-modules.slice(1) {
     if m in which {
-      let css = token-map.pairs().fold(read("css/" + m + ".css"), (css, pair) => css.replace(pair.at(0), pair.at(1)))
-      parts.push("@layer thyme." + m + " {\n" + css.trim() + "\n}")
+      let css = fill(read("css/" + m + ".css")).trim()
+      // The theme's tokens before the static ones, `vars` after them so that they win.
+      if m == "tokens" { css = (..tokens, css, _vars-css(t.vars)).filter(s => s != "").join("\n\n") }
+      parts.push("@layer thyme." + m + " {\n" + css + "\n}")
     }
   }
   parts.join("\n\n", default: "") + "\n"
@@ -462,9 +467,9 @@
   let css = ()
 
   let root = ()
-  for kind in ("serif", "math", "sans", "monospace") {
+  for (kind, token) in _token {
     if (kind, "font-fallbacks").any(k => k in o) {
-      root.push("--" + kind + ": " + _stack(t, kind) + ";")
+      root.push(token + ": " + _stack(t, kind) + ";")
     }
   }
   if "section-numbering" in o {
