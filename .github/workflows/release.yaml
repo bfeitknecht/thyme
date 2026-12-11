@@ -176,7 +176,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/typst-package-check
-          key: typst-package-check-${{ runner.os }}-v0.7.0
+          key: typst-package-check-${{ runner.os }}-v0.8.0
 
       - name: Install Typst & typst-package-check
         run: |
@@ -190,7 +190,7 @@ jobs:
           # that do not exist in this repository's history.
           if [ ! -x "$HOME/.cargo/bin/typst-package-check" ]; then
             cargo install --locked --git https://github.com/typst/package-check.git \
-              --tag v0.7.0 typst-package-check
+              --tag v0.8.0 typst-package-check
           fi
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
