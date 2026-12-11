@@ -18,7 +18,9 @@
 
 // Whether `node` is the number of a sidenote (it carries a marker), so that a show rule for
 // links can leave it without a second underline.
-#let is-sidenote-link(node) = any-content(node, n => n.func() == metadata and n.value == "thyme-sn-link")
+#let is-sidenote-link(node) = any-content(node, n => (
+  n.func() == metadata and n.value == "thyme-sn-link"
+))
 
 #let format-paged-note(num-content, source-loc, theme-config, body) = {
   set text(
@@ -97,7 +99,9 @@
         type: "checkbox",
         id: id,
         class: "margin-toggle",
-        "aria-label": ui-string(if numbered { "aria-sidenote" } else { "aria-marginnote" }) + " " + n,
+        "aria-label": ui-string(if numbered { "aria-sidenote" } else { "aria-marginnote" })
+          + " "
+          + n,
       ))
       html.span(
         class: if numbered { "sidenote" } else { "marginnote" },

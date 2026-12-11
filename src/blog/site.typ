@@ -8,7 +8,8 @@
 #import "html.typ": render-html-shell
 #import "../fonts.typ": paged-fonts
 #import "theme.typ": (
-  resolve-theme, stylesheet-asset-path, stylesheet-css, theme-color-of, theme-font-assets, theme-font-preloads,
+  resolve-theme, stylesheet-asset-path, stylesheet-css, theme-color-of, theme-font-assets,
+  theme-font-preloads,
 )
 
 // `pdf`, `png` and `svg`: the first mounted post, or the homepage when there is none.

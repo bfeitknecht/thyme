@@ -10,8 +10,8 @@
 #import "../i18n.typ": assert-complete-translations, resolve-page-langs
 #import "../labels.typ": ui-label, ui-symbol
 #import "../pages.typ": (
-  backlinks as render-backlinks, extract-page-meta, lookup-source-href, mount, page-asset, page-meta-record,
-  pager as render-pager, query-doc-tr-codes,
+  backlinks as render-backlinks, extract-page-meta, lookup-source-href, mount, page-asset,
+  page-meta-record, pager as render-pager, query-doc-tr-codes,
 )
 #import "../paths.typ": find-doc-containing, with-html-headings, with-smart-refs
 #import "../shell.typ": render-top-bar
@@ -73,25 +73,36 @@
   show heading: set text(font: paged-fonts(t.serif), fill: ink)
   show heading.where(level: 1): it => {
     if numbered { _paged-sec-counter.step() }
-    block(width: 100%, above: 1.85em, below: 0.78em, inset: (bottom: 0.38em), stroke: (bottom: 0.55pt + rule), context {
-      if numbered {
-        text(font: mono, size: 0.78em, weight: "regular", fill: muted, numbering(
-          t.numbering,
-          _paged-sec-counter.get().first(),
-        ))
-        h(0.55em)
-      }
-      text(size: 1.38em, weight: "semibold", it.body)
-    })
+    block(
+      width: 100%,
+      above: 1.85em,
+      below: 0.78em,
+      inset: (bottom: 0.38em),
+      stroke: (bottom: 0.55pt + rule),
+      context {
+        if numbered {
+          text(font: mono, size: 0.78em, weight: "regular", fill: muted, numbering(
+            t.numbering,
+            _paged-sec-counter.get().first(),
+          ))
+          h(0.55em)
+        }
+        text(size: 1.38em, weight: "semibold", it.body)
+      },
+    )
   }
   show heading.where(level: 2): it => block(above: 1.35em, below: 0.55em, text(
     size: 1.14em,
     weight: "semibold",
     it.body,
   ))
-  show heading.where(level: 3): it => block(above: 1.1em, below: 0.45em, text(size: 1.02em, weight: "semibold", emph(
-    it.body,
-  )))
+  show heading.where(level: 3): it => block(above: 1.1em, below: 0.45em, text(
+    size: 1.02em,
+    weight: "semibold",
+    emph(
+      it.body,
+    ),
+  ))
 
   show quote.where(block: true): it => block(
     width: 100%,
@@ -103,7 +114,12 @@
       emph(text(fill: muted, it.body))
       if it.attribution != none {
         v(0.3em)
-        align(right, text(font: mono, size: 0.78em, fill: muted, ui-symbol("attribution") + it.attribution))
+        align(right, text(
+          font: mono,
+          size: 0.78em,
+          fill: muted,
+          ui-symbol("attribution") + it.attribution,
+        ))
       }
     },
   )
@@ -378,7 +394,9 @@
     let scholar = inherit(scholar, "scholar", default: false)
     let rows = {
       let site-props = cfg.at("props", default: auto)
-      let names = if props != auto { props } else if site-props != auto { site-props } else { default-props }
+      let names = if props != auto { props } else if site-props != auto { site-props } else {
+        default-props
+      }
       article-props(
         (
           meta: meta-payload,
@@ -395,7 +413,9 @@
     if target() == "html" {
       let home-docs = query(<site>)
       let home = ui-label("home", lang: primary-lang)
-      let back-node = if home-docs.len() > 0 { link(home-docs.first().location(), home) } else { home }
+      let back-node = if home-docs.len() > 0 { link(home-docs.first().location(), home) } else {
+        home
+      }
       let src-label = cfg.at("source-label", default: none)
       let src-href = if src-label != none {
         lookup-source-href(doc-path)

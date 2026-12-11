@@ -6,8 +6,8 @@
 #import "labels.typ": ui-date, ui-label, ui-symbol, ui-wpm
 #import "pages.typ": backlinks, page-meta-record, query-pages, resolve-core-mount
 #import "paths.typ": (
-  emit-doc-marker, find-doc-containing, join-path, parent-dir, rel-href, resolve-bundle-label, tag-slug,
-  with-html-headings,
+  emit-doc-marker, find-doc-containing, join-path, parent-dir, rel-href, resolve-bundle-label,
+  tag-slug, with-html-headings,
 )
 #import "text.typ": estimate-reading-minutes, to-plain-text
 
@@ -119,7 +119,9 @@
         .at("tags", default: ())
         .map(t => (
           label: ui-symbol("tag") + str(t),
-          href: if from != none and tags-linked(p.at("collection", default: none)) { _tag-href(from, str(t)) },
+          href: if from != none and tags-linked(p.at("collection", default: none)) {
+            _tag-href(from, str(t))
+          },
         ))
     } else { () },
     image: if o.image and image != none and path != none {
@@ -129,7 +131,9 @@
     tag: tag,
     meta: p,
   )
-  if target() == "html" { use-slot("entry-card", data, _entry-card-html) } else { _entry-card-paged(data) }
+  if target() == "html" { use-slot("entry-card", data, _entry-card-html) } else {
+    _entry-card-paged(data)
+  }
 }
 
 /// Render a newest-first list (`<ul class="entries">`) of the public entries of a collection.
@@ -152,7 +156,9 @@
   limit: none,
 ) = context {
   let entries = query-pages(collection: collection, tag: tag, lang: lang)
-  let entries = if limit != none { entries.slice(0, calc.min(limit, entries.len())) } else { entries }
+  let entries = if limit != none { entries.slice(0, calc.min(limit, entries.len())) } else {
+    entries
+  }
   let options = if summary == auto { (:) } else { (summary: summary) }
   let cards = entries.map(p => entry-card(
     p,
@@ -205,7 +211,9 @@
   let pm = m.meta
   let name = pm.at("collection", default: none)
   let c = if name == none { none } else { collections.at(name, default: none) }
-  if c == none or not c.list or pm.at("draft", default: false) or pm.at("unlisted", default: false) {
+  if (
+    c == none or not c.list or pm.at("draft", default: false) or pm.at("unlisted", default: false)
+  ) {
     return []
   }
   context {
@@ -231,7 +239,17 @@
 }
 
 // A page thyme builds itself. `shell` and `args` are the site's.
-#let _built-page(path, lbl, title, kind, shell, args, body, head-title: auto, back: none) = [#document(
+#let _built-page(
+  path,
+  lbl,
+  title,
+  kind,
+  shell,
+  args,
+  body,
+  head-title: auto,
+  back: none,
+) = [#document(
     path,
     title: title,
     {
@@ -241,7 +259,9 @@
         title: if head-title == auto { title } else { head-title },
         doc-path: path,
         kind: kind,
-        back-content: if back == none { _back(<site>, ui-label("home", lang: args.langs.first())) } else { back() },
+        back-content: if back == none {
+          _back(<site>, ui-label("home", lang: args.langs.first()))
+        } else { back() },
         body,
       )
     },

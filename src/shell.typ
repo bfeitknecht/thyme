@@ -198,7 +198,11 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   if node.has("base") {
     let base = node.base
     if (
-      in-display and base.func() == math.op and base.has("limits") and base.limits and (node.has("b") or node.has("t"))
+      in-display
+        and base.func() == math.op
+        and base.has("limits")
+        and base.limits
+        and (node.has("b") or node.has("t"))
     ) {
       return true
     }
@@ -234,7 +238,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     return false
   }
   if (
-    (cp >= 0x0370 and cp <= 0x03FF) or (cp >= 0x2100 and cp <= 0x214F) or (cp >= 0x1D400 and cp <= 0x1D7FF)
+    (cp >= 0x0370 and cp <= 0x03FF)
+      or (cp >= 0x2100 and cp <= 0x214F)
+      or (cp >= 0x1D400 and cp <= 0x1D7FF)
   ) {
     return false
   }
@@ -258,7 +264,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
     let is-disp = eq.block
     show math.lr: it => {
       if (
-        it.size != 100% + 0pt or it.body.func() == math.lr or _math-needs-stretch(it.body, in-display: is-disp)
+        it.size != 100% + 0pt
+          or it.body.func() == math.lr
+          or _math-needs-stretch(it.body, in-display: is-disp)
       ) {
         it
       } else {
@@ -454,7 +462,10 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
       }
       if ld != none {
         // `</` would end the script element early.
-        html.script(type: "application/ld+json", json.encode(ld, pretty: false).replace("</", "<\\/"))
+        html.script(
+          type: "application/ld+json",
+          json.encode(ld, pretty: false).replace("</", "<\\/"),
+        )
       }
       if favicon-href != none {
         html.link(
@@ -467,7 +478,11 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
       let tc = if tint == auto { cfg.at("tint", default: none) } else { tint }
       if type(tc) == dictionary {
         for (scheme, c) in tc {
-          html.meta(name: "theme-color", content: hex(c), media: "(prefers-color-scheme: " + scheme + ")")
+          html.meta(
+            name: "theme-color",
+            content: hex(c),
+            media: "(prefers-color-scheme: " + scheme + ")",
+          )
         }
       } else if tc != none {
         html.meta(name: "theme-color", content: hex(tc))

@@ -5,15 +5,17 @@
 #import "config.typ": site-config, use-slot
 
 // The HTML document and its parts.
-#import "shell.typ": render-core-shell as shell, render-site-nav as site-nav, render-top-bar as top-bar
+#import "shell.typ": (
+  render-core-shell as shell, render-site-nav as site-nav, render-top-bar as top-bar,
+)
 
 // Pages of the bundle, and the cards and heads they are shown with.
 #import "article.typ": article-header, article-props
 #import "listing.typ": entry-card, image-href
 #import "pages.typ": page-meta, query-pages
 #import "paths.typ": (
-  canonical-page-url, find-doc-containing as current-document, join-path, rel-href, rel-root, slugify,
-  with-html-headings, with-smart-refs,
+  canonical-page-url, find-doc-containing as current-document, join-path, rel-href, rel-root,
+  slugify, with-html-headings, with-smart-refs,
 )
 
 // Words, dates and symbols in the language of the page.

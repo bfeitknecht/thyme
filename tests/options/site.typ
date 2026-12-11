@@ -43,10 +43,22 @@
       preload: ("CommitMono-400-Regular.woff2",),
       faces: theme-default.fonts.faces
         + (
-          (family: "Probe Serif", files: (path("probe.woff2"),), preload: true, unicode-range: "U+0000-00FF"),
+          (
+            family: "Probe Serif",
+            files: (path("probe.woff2"),),
+            preload: true,
+            unicode-range: "U+0000-00FF",
+          ),
           (family: "Probe Serif", file: "probe-bold.woff2", weight: "600 900"),
         ),
-      fallbacks: ((family: "Probe Fallback", fallback-for: "Probe Serif", local: "Georgia", size-adjust: 101.5%),),
+      fallbacks: (
+        (
+          family: "Probe Fallback",
+          fallback-for: "Probe Serif",
+          local: "Georgia",
+          size-adjust: 101.5%,
+        ),
+      ),
     ),
     vars: (radius: 5pt, "--accent": (light: oklch(50%, 0.1, 20deg), dark: "gold")),
   ),

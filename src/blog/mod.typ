@@ -14,8 +14,9 @@
 #import "notes.typ": mcite, mn, sidenote, sn
 
 #import "components.typ": (
-  booktab, callout, codeblock, corollary, crosstab, definition, diagram, epigraph, example, hr, important, kbd, lemma,
-  links, note, proof, proposition, recipe, remark, sbox, tablem, theorem, tip, toc, warning, wide, zebraw,
+  booktab, callout, codeblock, corollary, crosstab, definition, diagram, epigraph, example, hr,
+  important, kbd, lemma, links, note, proof, proposition, recipe, remark, sbox, tablem, theorem,
+  tip, toc, warning, wide, zebraw,
 )
 
 #import "../listing.typ": posts, tag-cloud

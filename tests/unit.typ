@@ -6,14 +6,17 @@
 // them from their modules. That also means a test cannot pass just because a name
 // happens to be re-exported.
 #import "../src/paths.typ": (
-  canonical-page-url, heading-anchor-id, route-html-path, slug-from-typ-path, slugify, source-path-for,
+  canonical-page-url, heading-anchor-id, route-html-path, slug-from-typ-path, slugify,
+  source-path-for,
 )
 #import "../src/i18n.typ": assert-complete-translations, missing-translations, normalize-alternates
 #import "../src/seo.typ": content-to-feed-html
 #import "../src/text.typ": count-words, query-body-words, short-hash, to-plain-text, word-hint
 #import "../src/tree.typ": any-content, map-containers
 #import "../src/shell.typ": with-html-math
-#import "../src/blog/theme.typ": css-hex, default-woff2-files, stylesheet-css, stylesheet-href, theme-override-css
+#import "../src/blog/theme.typ": (
+  css-hex, default-woff2-files, stylesheet-css, stylesheet-href, theme-override-css,
+)
 #import "../src/css.typ": css-value, css-vars
 #import "../src/fonts.typ": css-font-stack, font-face-css, font-preloads
 #import "../src/labels.typ": default-labels, resolve-labels
@@ -420,17 +423,29 @@
 // 15. Fonts as data.
 #assert.eq(css-font-stack("A", tail: ("serif",)), "\"A\", serif")
 #assert.eq(
-  css-font-stack(("A", "B"), tail: ("B", "ui-serif"), fallbacks: ((family: "A2", fallback-for: "A"),)),
+  css-font-stack(
+    ("A", "B"),
+    tail: ("B", "ui-serif"),
+    fallbacks: ((family: "A2", fallback-for: "A"),),
+  ),
   "\"A\", \"A2\", \"B\", ui-serif",
 )
 #let _face = (family: "A", files: ("a.woff2", "https://x.org/a.ttf"), preload: true)
 #let _face-css = font-face-css((_face,), opts: (base: "f", display: "optional"))
-#assert(_face-css.contains("url(\"/f/a.woff2\") format(\"woff2\"), url(\"https://x.org/a.ttf\") format(\"truetype\")"))
+#assert(
+  _face-css.contains(
+    "url(\"/f/a.woff2\") format(\"woff2\"), url(\"https://x.org/a.ttf\") format(\"truetype\")",
+  ),
+)
 #assert(_face-css.contains("font-display: optional"))
 #assert.eq(font-preloads((_face,), opts: (base: "f")), ((href: "/f/a.woff2", type: "font/woff2"),))
 // A preset face has no source without a base or the CDN.
 #assert.eq(font-face-css((_face + (cdn: "https://cdn/a.woff2"),)), "")
-#assert(font-face-css((_face + (cdn: "https://cdn/a.woff2"),), opts: (cdn: true)).contains("https://cdn/a.woff2"))
+#assert(
+  font-face-css((_face + (cdn: "https://cdn/a.woff2"),), opts: (cdn: true)).contains(
+    "https://cdn/a.woff2",
+  ),
+)
 
 // 16. Labels: every language names only keys that exist, German falls back per key, and an
 // override reaches one language or all.

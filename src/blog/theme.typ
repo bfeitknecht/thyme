@@ -68,10 +68,20 @@
   line-gap-override: gap,
 )
 #let _times(weight, style, ..nums) = {
-  let face = if weight >= 600 { " Bold" } else { "" } + if style == "italic" { " Italic" } else { "" }
-  let ps = if face == "" { "TimesNewRomanPSMT" } else { "TimesNewRomanPS-" + face.replace(" ", "") + "MT" }
+  let face = (
+    if weight >= 600 { " Bold" } else { "" } + if style == "italic" { " Italic" } else { "" }
+  )
+  let ps = if face == "" { "TimesNewRomanPSMT" } else {
+    "TimesNewRomanPS-" + face.replace(" ", "") + "MT"
+  }
   // Liberation Serif has the metrics of Times New Roman.
-  _fallback("STIX Two Text", ("Times New Roman" + face, ps, "Liberation Serif" + face), weight, style, ..nums)
+  _fallback(
+    "STIX Two Text",
+    ("Times New Roman" + face, ps, "Liberation Serif" + face),
+    weight,
+    style,
+    ..nums,
+  )
 }
 #let _menlo(weight, style) = {
   let face = if weight >= 700 { "Bold" } else { "" } + if style == "italic" { "Italic" } else { "" }
@@ -83,7 +93,8 @@
     (
       "Menlo " + menlo.replace("BoldItalic", "Bold Italic"),
       "Menlo-" + menlo,
-      "DejaVu Sans Mono" + if dejavu != "" { " " + dejavu.replace("BoldOblique", "Bold Oblique") } else { "" },
+      "DejaVu Sans Mono"
+        + if dejavu != "" { " " + dejavu.replace("BoldOblique", "Bold Oblique") } else { "" },
     ),
     weight,
     style,
@@ -194,7 +205,9 @@
     }
     // A dictionary merges into the default's: `paper: (light: red)` keeps the dark paper.
     let old = merged.at(k)
-    merged.insert(k, if type(old) == dictionary and type(v) == dictionary and k != "vars" { old + v } else { v })
+    merged.insert(k, if type(old) == dictionary and type(v) == dictionary and k != "vars" {
+      old + v
+    } else { v })
   }
   merged
 }
@@ -246,7 +259,12 @@
   opts: _font-opts(theme, sheet: sheet),
 )
 
-#let _generic = (serif: ("serif",), sans: ("sans-serif",), mono: ("ui-monospace", "monospace"), math: ("math",))
+#let _generic = (
+  serif: ("serif",),
+  sans: ("sans-serif",),
+  mono: ("ui-monospace", "monospace"),
+  math: ("math",),
+)
 
 #let _stack(t, kind) = css-font-stack(
   t.at(kind),
@@ -267,7 +285,9 @@
 
 /// `theme-color` of a theme, as `site(theme-color: ...)` takes it.
 /// -> color | dictionary
-#let theme-color-of(theme) = if theme.mode == auto { theme.paper } else { theme.paper.at(theme.mode) }
+#let theme-color-of(theme) = if theme.mode == auto { theme.paper } else {
+  theme.paper.at(theme.mode)
+}
 
 // Colours of one theme as declarations: `(light, dark, both)`, for all keys or `only` some.
 #let _palette-decls(t, only: auto) = {
@@ -345,7 +365,9 @@
   let extra = (:)
   for k in ("measure", "--measure") {
     let v = vars.at(k, default: none)
-    let ratio = if type(v) == std.ratio { v / 100% } else if type(v) == str and v.match(regex("^[0-9.]+%$")) != none {
+    let ratio = if type(v) == std.ratio { v / 100% } else if (
+      type(v) == str and v.match(regex("^[0-9.]+%$")) != none
+    ) {
       float(v.trim("%")) / 100
     }
     if ratio != none and "measure-ratio" not in vars and "--measure-ratio" not in vars {
@@ -377,7 +399,9 @@
     let which = if type(which) == str { (which,) } else { which }
     for m in which {
       if m not in stylesheet-modules {
-        panic("unknown stylesheet module `" + m + "`; the modules are " + stylesheet-modules.join(", "))
+        panic(
+          "unknown stylesheet module `" + m + "`; the modules are " + stylesheet-modules.join(", "),
+        )
       }
     }
     which
@@ -450,7 +474,9 @@
     if m in which {
       let css = module(m)
       // The theme's tokens before the static ones, `vars` after them so that they win.
-      if m == "tokens" { css = (..tokens, css, _vars-css(t.vars)).filter(s => s != "").join("\n\n") }
+      if m == "tokens" {
+        css = (..tokens, css, _vars-css(t.vars)).filter(s => s != "").join("\n\n")
+      }
       parts.push("@layer thyme." + m + " {\n" + css + "\n}")
     }
   }
@@ -474,7 +500,9 @@
     root.push("--section-counter: " + _counter-styles.at(t.numbering) + ";")
   }
   if root.len() > 0 { css.push(":root { " + root.join(" ") + " }") }
-  let scheme = if "mode" in o { _scheme(t) } else { _scheme-css(_mode(t), _palette-decls(t, only: o)) }
+  let scheme = if "mode" in o { _scheme(t) } else {
+    _scheme-css(_mode(t), _palette-decls(t, only: o))
+  }
   if scheme != "" { css.push(scheme) }
   let vars = _vars-css(o.at("vars", default: (:)))
   if vars != "" { css.push(vars) }

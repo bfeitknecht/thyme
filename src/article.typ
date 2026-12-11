@@ -77,7 +77,8 @@
       rows.push((
         key: key,
         // One person is "author", several are "authors".
-        label: if "label" in spec { spec.label } else if key == "authors" and people(a.authors).len() == 1 {
+        label: if "label" in spec { spec.label } else if key == "authors"
+          and people(a.authors).len() == 1 {
           ui-label-all("author", a.langs)
         } else { ui-label-all(key, a.langs) },
         value: value,

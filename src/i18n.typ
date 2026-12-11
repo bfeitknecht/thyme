@@ -109,7 +109,9 @@
   }
 
   let collect-tr-codes(c) = collect-content(c, n => (
-    if n.func() == metadata and type(n.value) == dictionary and n.value.at("thyme-tr", default: false) {
+    if n.func() == metadata
+      and type(n.value) == dictionary
+      and n.value.at("thyme-tr", default: false) {
       n.value.entries.keys()
     } else {
       ()
@@ -214,7 +216,9 @@
         root,
         n => {
           if not (
-            n.func() == metadata and type(n.value) == dictionary and n.value.at("thyme-tr", default: false)
+            n.func() == metadata
+              and type(n.value) == dictionary
+              and n.value.at("thyme-tr", default: false)
           ) {
             return ()
           }
@@ -403,7 +407,11 @@
   let active-rules = (
     langs
       .map(l => (
-        ":root:has(#thyme-lang-" + l + ":checked) .thyme-lang-switch label[for=\"thyme-lang-" + l + "\"]"
+        ":root:has(#thyme-lang-"
+          + l
+          + ":checked) .thyme-lang-switch label[for=\"thyme-lang-"
+          + l
+          + "\"]"
       ))
       .join(",\n")
       + " { color: var(--fg, inherit); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }"
@@ -411,7 +419,11 @@
   let focus-rules = (
     langs
       .map(l => (
-        ":root:has(#thyme-lang-" + l + ":focus-visible) .thyme-lang-switch label[for=\"thyme-lang-" + l + "\"]"
+        ":root:has(#thyme-lang-"
+          + l
+          + ":focus-visible) .thyme-lang-switch label[for=\"thyme-lang-"
+          + l
+          + "\"]"
       ))
       .join(",\n")
       + " { outline: var(--focus-ring, 1.5px solid currentColor); outline-offset: var(--focus-offset, 3px); border-radius: var(--radius-small, 2px); }"

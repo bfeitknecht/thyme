@@ -195,7 +195,9 @@
 
 /// The `authors` of a page as an array: `("Ada", "Grace")`, one person as it is, or none.
 /// -> array
-#let people(authors) = if authors == none { () } else if type(authors) == array { authors } else { (authors,) }
+#let people(authors) = if authors == none { () } else if type(authors) == array { authors } else {
+  (authors,)
+}
 
 /// Estimate reading time in minutes from a prose word count.
 /// -> int

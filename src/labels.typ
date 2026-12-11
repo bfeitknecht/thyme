@@ -186,7 +186,9 @@
 ) = {
   let lang = lower(str(lang))
   (
-    default-labels.en + default-labels.at(lang.split("-").first(), default: (:)) + _for-lang(overrides, lang)
+    default-labels.en
+      + default-labels.at(lang.split("-").first(), default: (:))
+      + _for-lang(overrides, lang)
   )
 }
 

@@ -18,7 +18,9 @@
 
 /// A page's own value, or the site's when it is `auto`. Needs `context`.
 /// -> any
-#let inherit(value, key, default: none) = if value != auto { value } else { config(key, default: default) }
+#let inherit(value, key, default: none) = if value != auto { value } else {
+  config(key, default: default)
+}
 
 /// Fail on a key that does not exist, naming the ones that do.
 #let check-keys(what, given, known) = {

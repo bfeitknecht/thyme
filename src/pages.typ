@@ -5,9 +5,9 @@
 #import "i18n.typ": assert-complete-translations, resolve-page-langs
 #import "labels.typ": ui-date, ui-label, ui-label-all, ui-string, ui-wpm
 #import "paths.typ": (
-  date-sort-key, doc-page-meta, emit-doc-marker, find-doc-containing, format-date, join-path, parent-dir, rel-href,
-  relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path, slugify, unwrap-typ-path, with-html-headings,
-  with-smart-refs,
+  date-sort-key, doc-page-meta, emit-doc-marker, find-doc-containing, format-date, join-path,
+  parent-dir, rel-href, relative-typ-path, route-html-path, slug-from-path, slug-from-typ-path,
+  slugify, unwrap-typ-path, with-html-headings, with-smart-refs,
 )
 #import "shell.typ": render-core-shell
 #import "text.typ": count-words, estimate-reading-minutes
@@ -66,7 +66,9 @@
       width: spec.at("width", default: none),
       height: spec.at("height", default: none),
     ),
-    assets: if is-path { ((path: src, data: read(spec.src, encoding: none), label: none),) } else { () },
+    assets: if is-path { ((path: src, data: read(spec.src, encoding: none), label: none),) } else {
+      ()
+    },
   )
 }
 
@@ -125,7 +127,9 @@
 ))
 
 #let extract-page-assets(c) = collect-content(c, n => (
-  if n.func() == metadata and type(n.value) == dictionary and n.value.at("thyme-page-asset", default: false) {
+  if n.func() == metadata
+    and type(n.value) == dictionary
+    and n.value.at("thyme-page-asset", default: false) {
     (
       (
         path: n.value.path,
@@ -148,7 +152,9 @@
 
 #let extract-mounts(c) = collect-content(
   c,
-  n => if n.func() == metadata and type(n.value) == dictionary and n.value.at("thyme-mounted", default: false) {
+  n => if n.func() == metadata
+    and type(n.value) == dictionary
+    and n.value.at("thyme-mounted", default: false) {
     ((el: n, val: n.value, lbl: n.at("label", default: none)),)
   } else {
     ()
@@ -158,7 +164,9 @@
 
 #let extract-raw-files(c) = collect-content(
   c,
-  n => if n.func() == metadata and type(n.value) == dictionary and n.value.at("thyme-raw-file", default: false) {
+  n => if n.func() == metadata
+    and type(n.value) == dictionary
+    and n.value.at("thyme-raw-file", default: false) {
     ((val: n.value, lbl: n.at("label", default: none)),)
   } else {
     ()
@@ -285,7 +293,12 @@
   let meta = if detected != none {
     detected
   } else {
-    let record = page-meta-record(title: fallback-title, body: evaluated, wrapped: false, collection: none)
+    let record = page-meta-record(
+      title: fallback-title,
+      body: evaluated,
+      wrapped: false,
+      collection: none,
+    )
     // A bare file declares no language of its own.
     let _ = record.remove("langs")
     let _ = record.remove("primary-lang")
@@ -296,7 +309,9 @@
     ..meta,
     collection: {
       let own = meta.at("collection", default: none)
-      if collection == none { own } else if type(collection) == function { collection(own) } else { collection }
+      if collection == none { own } else if type(collection) == function { collection(own) } else {
+        collection
+      }
     },
     assets: meta.at("assets", default: ()) + extra-assets,
   )
@@ -379,7 +394,9 @@
 /// -> array
 #let query-backlinks(slug, exclude: none) = query-pages().filter(p => (
   p.html-path != exclude
-    and query(selector(<thyme-outbound-ref>).within(p.doc-loc)).any(r => r.value.target == str(slug))
+    and query(selector(<thyme-outbound-ref>).within(p.doc-loc)).any(r => (
+      r.value.target == str(slug)
+    ))
 ))
 
 /// Render a compile-time "Referenced by" list for the enclosing page or post.
@@ -420,7 +437,9 @@
     return []
   }
   let title = if title == auto {
-    ui-label-all("backlinks", if doc-metas.len() > 0 { doc-metas.first().value.at("langs", default: ()) } else { () })
+    ui-label-all("backlinks", if doc-metas.len() > 0 {
+      doc-metas.first().value.at("langs", default: ())
+    } else { () })
   } else { title }
   if std.target() == "html" {
     html.footer(class: "blog-backlinks", {

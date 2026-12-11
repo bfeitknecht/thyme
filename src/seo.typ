@@ -62,7 +62,10 @@
 #let _resolve-feed-url(dest-str, site-url, doc-path) = {
   let s = str(dest-str).trim()
   if (
-    s.starts-with("http://") or s.starts-with("https://") or s.starts-with("mailto:") or s.starts-with("#")
+    s.starts-with("http://")
+      or s.starts-with("https://")
+      or s.starts-with("mailto:")
+      or s.starts-with("#")
   ) {
     s
   } else if site-url == none {
@@ -317,7 +320,9 @@
     } else if fn == table or (fn in (raw, math.equation) and is-block) {
       ("block", go-inline(ch))
     } else if fn == quote and is-block {
-      let by = if ch.attribution != none { "<p><small>— " + go-inline(ch.attribution) + "</small></p>" } else { "" }
+      let by = if ch.attribution != none {
+        "<p><small>— " + go-inline(ch.attribution) + "</small></p>"
+      } else { "" }
       ("block", "<blockquote>" + recurse(ch.body) + by + "</blockquote>")
     } else if meta.at("thyme-feed-node", default: false) {
       let kind = meta.at("kind", default: "")
@@ -333,7 +338,9 @@
       } else if kind in ("sbox", "proof", "callout") {
         let key = meta.at("key", default: none)
         let name = if key != none {
-          to-plain-text(resolve-labels(if lang != none { lang } else { "en" }, overrides: labels).at(key))
+          to-plain-text(
+            resolve-labels(if lang != none { lang } else { "en" }, overrides: labels).at(key),
+          )
         } else { meta.at("label", default: none) }
         let title = meta.at("title", default: none)
         let head = (
@@ -369,7 +376,9 @@
   let open = none
   for (kind, html) in flatten(node).map(part) + (("break", ""),) {
     // The spaces between the items of a list do not end it.
-    if kind == "skip" or (kind == "inline" and open in ("ul", "ol") and html.trim() == "") { continue }
+    if kind == "skip" or (kind == "inline" and open in ("ul", "ol") and html.trim() == "") {
+      continue
+    }
     if kind != open and run.len() > 0 {
       out.push(close(open, run))
       run = ()
@@ -397,7 +406,9 @@
   } else if src.starts-with("/") {
     str(site-url).trim("/", at: end) + src
   } else {
-    let dir = if doc-path == none { "" } else { str(doc-path).trim("/").split("/").slice(0, -1).join("/", default: "") }
+    let dir = if doc-path == none { "" } else {
+      str(doc-path).trim("/").split("/").slice(0, -1).join("/", default: "")
+    }
     str(site-url).trim("/", at: end) + "/" + if dir != "" { dir + "/" } + src
   }
 }
@@ -409,7 +420,9 @@
   if setting == false or setting == none { return none }
   let base = (
     "@context": "https://schema.org",
-    "@type": if page.kind == "home" { "WebSite" } else if page.kind == "post" { "BlogPosting" } else { "WebPage" },
+    "@type": if page.kind == "home" { "WebSite" } else if page.kind == "post" {
+      "BlogPosting"
+    } else { "WebPage" },
   )
   let fields = (
     (if page.kind == "post" { "headline" } else { "name" }, page.title),
@@ -430,7 +443,11 @@
     (
       "isPartOf",
       if page.kind != "home" and page.site-title != none and page.site-url != none {
-        ("@type": "WebSite", name: page.site-title, url: canonical-page-url(page.site-url, "index.html"))
+        (
+          "@type": "WebSite",
+          name: page.site-title,
+          url: canonical-page-url(page.site-url, "index.html"),
+        )
       },
     ),
   )
@@ -500,7 +517,10 @@
 
   if twitter != none {
     meta("name", (
-      ("twitter:card", twitter.at("card", default: if image != none { "summary_large_image" } else { "summary" })),
+      (
+        "twitter:card",
+        twitter.at("card", default: if image != none { "summary_large_image" } else { "summary" }),
+      ),
       ("twitter:site", twitter.at("site", default: none)),
       ("twitter:creator", twitter.at("creator", default: none)),
       ("twitter:title", title),
@@ -516,7 +536,10 @@
       ("citation_author", authors),
       ("citation_publication_date", slashes(created)),
       ("citation_online_date", slashes(modified)),
-      ("citation_technical_report_number", if monograph != none { to-plain-text(monograph, lang: lang) }),
+      (
+        "citation_technical_report_number",
+        if monograph != none { to-plain-text(monograph, lang: lang) },
+      ),
       ("citation_keywords", if tags.len() > 0 { tags.join("; ") }),
       ("citation_public_url", canonical-url),
     ))
@@ -592,7 +615,8 @@
     return explicit-epoch
   }
   let dated = posts.filter(p => (
-    type(p.at("created", default: none)) == datetime or type(p.at("modified", default: none)) == datetime
+    type(p.at("created", default: none)) == datetime
+      or type(p.at("modified", default: none)) == datetime
   ))
   if dated.len() > 0 {
     let sorted = dated.sorted(key: p => date-sort-key(if p.at(
@@ -694,7 +718,9 @@
     let p-lang = p.at("primary-lang", default: none)
     // One `<author>` per person; none where they are the feed's.
     let names = people(p.at("authors", default: none)).map(a => to-plain-text(a, lang: p-lang))
-    let entry-authors = if names.len() > 0 and names != site-names { names.map(atom.author) } else { () }
+    let entry-authors = if names.len() > 0 and names != site-names { names.map(atom.author) } else {
+      ()
+    }
     let html-body = if (
       include-full and p.at("raw-body", default: none) != none
     ) {

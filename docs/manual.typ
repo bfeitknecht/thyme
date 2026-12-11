@@ -488,7 +488,8 @@
 
         text(fill: t.muted.light)[scaffold], [`typst init @preview/thyme:0.6.0 my-site`],
 
-        text(fill: t.muted.light)[dev / build], [`typst watch --features html,bundle -f bundle site.typ dist`],
+        text(fill: t.muted.light)[dev / build],
+        [`typst watch --features html,bundle -f bundle site.typ dist`],
 
         text(fill: t.muted.light)[license], [`MIT` (`src/`) · `MIT-0` (`template/`, `examples/`)],
       )

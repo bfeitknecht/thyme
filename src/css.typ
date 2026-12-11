@@ -34,7 +34,15 @@
   let l-str = str(calc.round(l / 1%, digits: 2)) + "%"
   if a < 100% {
     (
-      "oklch(" + l-str + " " + str(c-clean) + " " + h-clean + " / " + str(calc.round(a / 1%, digits: 2)) + "%)"
+      "oklch("
+        + l-str
+        + " "
+        + str(c-clean)
+        + " "
+        + h-clean
+        + " / "
+        + str(calc.round(a / 1%, digits: 2))
+        + "%)"
     )
   } else {
     "oklch(" + l-str + " " + str(c-clean) + " " + h-clean + ")"

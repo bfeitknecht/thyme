@@ -20,7 +20,9 @@
   let doc = if target() == "html" { find-doc-containing(here()) }
   let meta = if doc != none { doc-page-meta(doc) }
   let langs = if meta == none { () } else { meta.at("langs", default: ()) }
-  if langs.len() > 1 and text.lang == langs.first() { ui-label-all(key, langs) } else { ui-label(key) }
+  if langs.len() > 1 and text.lang == langs.first() { ui-label-all(key, langs) } else {
+    ui-label(key)
+  }
 }
 
 // The name of an environment in paged output: bold, spaced, upper case, in the sans.

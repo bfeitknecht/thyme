@@ -26,7 +26,10 @@
 )
 
 #let _is-absolute(url) = (
-  url.starts-with("http://") or url.starts-with("https://") or url.starts-with("/") or url.starts-with("data:")
+  url.starts-with("http://")
+    or url.starts-with("https://")
+    or url.starts-with("/")
+    or url.starts-with("data:")
 )
 
 #let _basename(p) = str(p).split("/").last()
@@ -131,12 +134,21 @@
       let out = opts.at("dir", default: "fonts") + "/" + _basename(unwrap-typ-path(f))
       let v = q(short-hash(data))
       let sheet = opts.at("sheet", default: "css/style.css")
-      (url: rel-href(sheet, out) + v, href: out + v, format: _format(out), asset: (path: out, data: data))
+      (
+        url: rel-href(sheet, out) + v,
+        href: out + v,
+        format: _format(out),
+        asset: (path: out, data: data),
+      )
     } else {
       let url = if _is-absolute(str(f)) {
         str(f)
       } else {
-        (if base != none { base } else { "/fonts/" }) + str(f) + q(opts.at("version", default: none))
+        (
+          (if base != none { base } else { "/fonts/" })
+            + str(f)
+            + q(opts.at("version", default: none))
+        )
       }
       (url: url, href: url, format: _format(url), asset: none)
     }
@@ -169,7 +181,10 @@
     ("font-style", face.style),
     ("font-stretch", face.stretch),
     // A `local()` face never loads, so it has nothing to display late.
-    ("font-display", if face.files.len() > 0 { _display-of(face, opts.at("display", default: "swap")) }),
+    (
+      "font-display",
+      if face.files.len() > 0 { _display-of(face, opts.at("display", default: "swap")) },
+    ),
     (
       "unicode-range",
       if type(face.unicode-range) == array { face.unicode-range.join(", ") } else {
@@ -183,7 +198,10 @@
   )
   (
     "@font-face {\n"
-      + decls.filter(((_, v)) => v != none).map(((k, v)) => "  " + k + ": " + css-value(v) + ";").join("\n")
+      + decls
+        .filter(((_, v)) => v != none)
+        .map(((k, v)) => "  " + k + ": " + css-value(v) + ";")
+        .join("\n")
       + "\n}"
   )
 }
@@ -199,7 +217,12 @@
   /// `base`, `version`, `cdn`, `display`, `dir`, `sheet`.
   /// -> dictionary
   opts: (:),
-) = normalize-faces(faces).map(f => _face-rule(f, opts)).filter(r => r != none).join("\n\n", default: "")
+) = (
+  normalize-faces(faces)
+    .map(f => _face-rule(f, opts))
+    .filter(r => r != none)
+    .join("\n\n", default: "")
+)
 
 /// The fonts to preload, as `(href:, type:)` records.
 /// -> array
@@ -276,5 +299,7 @@
     }
   }
   for f in as-list(tail) { out = push(out, f) }
-  out.map(f => if f in _generic-families { f } else { "\"" + f.replace("\"", "") + "\"" }).join(", ")
+  out
+    .map(f => if f in _generic-families { f } else { "\"" + f.replace("\"", "") + "\"" })
+    .join(", ")
 }

@@ -215,7 +215,9 @@
   let to-parts = str(to-path).trim("/").split("/").filter(s => s.len() > 0)
   let common = 0
   while (
-    common < from-parts.len() and common < to-parts.len() - 1 and from-parts.at(common) == to-parts.at(common)
+    common < from-parts.len()
+      and common < to-parts.len() - 1
+      and from-parts.at(common) == to-parts.at(common)
   ) {
     common += 1
   }
@@ -333,7 +335,8 @@
     el.func() == metadata
       and type(el.value) == dictionary
       and (
-        el.value.at("thyme-mounted", default: false) or el.value.at("thyme-paged-ref", default: false)
+        el.value.at("thyme-mounted", default: false)
+          or el.value.at("thyme-paged-ref", default: false)
       )
   ))
   if mount-meta.len() > 0 {
@@ -511,26 +514,37 @@
     if el == none {
       // A citation, when this document has a bibliography; otherwise a label that is nowhere.
       let doc = find-doc-containing(here())
-      let bib = if doc != none { selector(bibliography).within(doc.location()) } else { bibliography }
+      let bib = if doc != none { selector(bibliography).within(doc.location()) } else {
+        bibliography
+      }
       if query(bib).len() > 0 { return it }
       let shown = if given != none { given } else { name }
       return if target() == "html" {
         html.span(class: "thyme-unresolved-ref", title: "@" + str(it.target), shown)
       } else {
-        underline(stroke: (paint: muted, thickness: 0.6pt, dash: "dashed"), offset: 2pt, text(fill: ink, shown))
+        underline(stroke: (paint: muted, thickness: 0.6pt, dash: "dashed"), offset: 2pt, text(
+          fill: ink,
+          shown,
+        ))
       }
     }
 
     let kind = repr(el.func())
     if kind == "heading" {
-      return if el.numbering == none { link(el.location(), if given != none { given } else { el.body }) } else { it }
+      return if el.numbering == none {
+        link(el.location(), if given != none { given } else { el.body })
+      } else { it }
     }
     // A page, a file, or the marker of a mounted page: link it, with the title of the page.
-    let meta = if kind == "document" { doc-page-meta(el) } else if kind == "metadata" and type(el.value) == dictionary {
+    let meta = if kind == "document" { doc-page-meta(el) } else if (
+      kind == "metadata" and type(el.value) == dictionary
+    ) {
       el.value.at("meta", default: none)
     }
     if kind not in ("document", "asset") and meta == none { return it }
-    let title = if meta != none { meta.at("title", default: none) } else if kind == "document" { el.title }
+    let title = if meta != none { meta.at("title", default: none) } else if kind == "document" {
+      el.title
+    }
     [#metadata((target: str(it.target)))<thyme-outbound-ref>]
     link(el.location(), if given != none { given } else if title != none { title } else { name })
   }

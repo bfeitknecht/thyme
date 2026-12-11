@@ -2,18 +2,20 @@
 // It brings no design; a preset (`preset.typ`) does.
 
 #import "config.typ": (
-  check-keys, collections-with, entry-defaults, normalize-collections, site-config, slot-names, use-slot,
+  check-keys, collections-with, entry-defaults, normalize-collections, site-config, slot-names,
+  use-slot,
 )
 #import "i18n.typ": assert-complete-translations, resolve-page-langs
 #import "labels.typ": check-labels, check-symbols, ui-label
 #import "listing.typ": emit-collection-indexes, emit-pages, emit-tag-archives, mounted-card
 #import "pages.typ": (
-  backlinks, emit-bundle-asset, extract-first-h1, extract-mounts, extract-raw-files, file, mount, normalize-image,
-  page-asset, query-doc-tr-codes, query-pages, resolve-core-mount, transform-mounts, webpage,
+  backlinks, emit-bundle-asset, extract-first-h1, extract-mounts, extract-raw-files, file, mount,
+  normalize-image, page-asset, query-doc-tr-codes, query-pages, resolve-core-mount,
+  transform-mounts, webpage,
 )
 #import "paths.typ": (
-  canonical-page-url, emit-doc-marker, join-path, rel-href, rel-root, relative-typ-path, route-html-path,
-  source-path-for, unwrap-typ-path, with-html-headings, with-smart-refs,
+  canonical-page-url, emit-doc-marker, join-path, rel-href, rel-root, relative-typ-path,
+  route-html-path, source-path-for, unwrap-typ-path, with-html-headings, with-smart-refs,
 )
 #import "preset.typ": preset as make-preset
 #import "seo.typ": atom-xml, rss-xml, sitemap-xml
@@ -396,7 +398,11 @@
     for m in all-mounts {
       let name = m.meta.at("collection", default: none)
       // Without this, a misspelled name drops the post from every list and feed.
-      if m.meta.at("kind", default: "page") == "post" and collections.len() > 0 and name not in collections {
+      if (
+        m.meta.at("kind", default: "page") == "post"
+          and collections.len() > 0
+          and name not in collections
+      ) {
         panic(
           "the post `"
             + m.slug
@@ -408,7 +414,9 @@
       }
       if str(m.label) in collections and collections.at(str(m.label)).index {
         panic(
-          "the label <" + str(m.label) + "> is that of the index of the collection; give the page another one",
+          "the label <"
+            + str(m.label)
+            + "> is that of the index of the collection; give the page another one",
         )
       }
     }
