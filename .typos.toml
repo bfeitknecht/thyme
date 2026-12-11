@@ -1,0 +1,15 @@
+[files]
+# A placeholder PGP key: base64, not words.
+extend-exclude = ["examples/portfolio/pgp.txt"]
+
+[default.extend-words]
+# German and French words in the labels, the examples and the tests. `titel` and
+# `autor` are also the misspelled options of the error tests in the justfile.
+alle = "alle"
+autor = "autor"
+ein = "ein"
+exemple = "exemple"
+ist = "ist"
+klick = "klick"
+oder = "oder"
+titel = "titel"

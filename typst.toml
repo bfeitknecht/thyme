@@ -20,15 +20,7 @@ keywords = [
 ]
 categories = ["layout", "components", "model"]
 disciplines = ["computer-science", "mathematics"]
-exclude = [
-  "/.github/",
-  "/assets/",
-  "/docs/",
-  "/examples/",
-  "/tests/",
-  "CHANGELOG.md",
-  "justfile",
-]
+exclude = ["/assets/", "/docs/", "/examples/"]
 
 [template]
 path = "template"
