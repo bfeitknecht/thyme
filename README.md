@@ -200,12 +200,15 @@ commit and the tag together. The commit is `Release X.Y.Z` and the tag `thyme X.
 release never stops to ask for a message; the changelog section is only used for the release
 notes. The tag starts
 `.github/workflows/release.yaml`, which publishes a GitHub Release with `docs/manual.pdf`
-attached and pushes the submission branch to your fork. It then tries to open the Typst
-Universe PR. The `typst` org does not let a fine-grained token do that, so when it is refused the
-job writes the compare link to its summary and one click finishes the submission.
+attached and pushes the submission branch `thyme-X.Y.Z` to your fork. The workflow does not
+open the Typst Universe PR, because the `typst` org refuses pull requests from a token. Open it
+by hand. The job summary gives the command, with the package description from `typst.toml` as
+the body. Edit the body for an update release:
 
-The workflow opens the submission PR as a draft with the package description from
-`typst.toml` as its body; edit the body by hand — for an update release especially.
+```sh
+gh pr create --repo typst/packages --base main --head bfeitknecht:thyme-X.Y.Z \
+  --title 'thyme:X.Y.Z' --body-file body.md
+```
 
 Releasing is one command, with a read-only mode so you can validate before you tag:
 
