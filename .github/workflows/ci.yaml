@@ -65,23 +65,6 @@ jobs:
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml","rb"))["package"]["version"])')"
           echo "PKG_VER=${version}" >> "$GITHUB_ENV"
 
-      - name: Cache typst-package-check
-        uses: actions/cache@v6
-        with:
-          path: ~/.cargo/bin/typst-package-check
-          key: typst-package-check-${{ runner.os }}-v0.7.0
-
-      - name: Install typst-package-check
-        run: |
-          set -eu
-          # Pinned to a tag: `--git` without a rev installs whatever master happens to be,
-          # so this job could start failing for reasons absent from this repository.
-          if [ ! -x "$HOME/.cargo/bin/typst-package-check" ]; then
-            cargo install --locked --git https://github.com/typst/package-check.git \
-              --tag v0.7.0 typst-package-check
-          fi
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-
       - name: Stage the payload
         run: just stage universe-stage "$PKG_NAME" "$PKG_VER"
 
@@ -98,10 +81,14 @@ jobs:
 
       # Job logs redirect to storage that some environments cannot fetch, so the findings
       # are repeated as annotations, which the API always returns.
-      - name: Run typst-package-check
+      - name: Check the package as typst/packages does
         run: |
           set -o pipefail
-          typst-package-check check "universe-stage/packages/preview/${PKG_NAME}/${PKG_VER}" 2>&1 | tee package-check.log
+          # The image of the typst/packages bot. It reads the Typst cache of the compile above.
+          mkdir -p "$HOME/.cache"
+          docker run --rm -v "$PWD/universe-stage:/data" -v "$HOME/.cache:/cache" -e XDG_CACHE_HOME=/cache \
+            ghcr.io/typst/package-check:0.8.0 \
+            check "packages/preview/${PKG_NAME}/${PKG_VER}" 2>&1 | tee package-check.log
 
       - name: Annotate findings
         if: failure()

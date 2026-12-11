@@ -172,28 +172,14 @@ jobs:
       - name: Stage Universe payload
         run: just stage universe-stage "$PKG_NAME" "$PKG_VER"
 
-      - name: Cache typst-package-check
-        uses: actions/cache@v6
-        with:
-          path: ~/.cargo/bin/typst-package-check
-          key: typst-package-check-${{ runner.os }}-v0.8.0
-
-      - name: Install Typst & typst-package-check
+      - name: Install Typst
         run: |
           set -eu
           mkdir -p "$HOME/.local/bin"
           typst_version="$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml","rb"))["package"]["compiler"])')"
           curl -fsSL "https://github.com/typst/typst/releases/download/v${typst_version}/typst-x86_64-unknown-linux-musl.tar.xz" \
             | tar -xJ -C "$HOME/.local/bin" --strip-components=1 "typst-x86_64-unknown-linux-musl/typst"
-          # Pin the validator to a tag: `--git` without a rev installs whatever master
-          # happens to be at release time, so a release can fail (or pass) for reasons
-          # that do not exist in this repository's history.
-          if [ ! -x "$HOME/.cargo/bin/typst-package-check" ]; then
-            cargo install --locked --git https://github.com/typst/package-check.git \
-              --tag v0.8.0 typst-package-check
-          fi
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: Compile the staged payload as Universe would
         run: |
@@ -206,8 +192,14 @@ jobs:
           typst compile --features html,bundle --format bundle \
             "${cache}/preview/${PKG_NAME}/${PKG_VER}/template/site.typ" bundle-check
 
-      - name: Run typst-package-check
-        run: typst-package-check check "universe-stage/packages/preview/${PKG_NAME}/${PKG_VER}"
+      # The image of the typst/packages bot: the same check, with nothing to build. The
+      # checker does not download packages: it reads the Typst cache of the compile above.
+      - name: Check the package as typst/packages does
+        run: |
+          mkdir -p "$HOME/.cache"
+          docker run --rm -v "$PWD/universe-stage:/data" -v "$HOME/.cache:/cache" -e XDG_CACHE_HOME=/cache \
+            ghcr.io/typst/package-check:0.8.0 \
+            check "packages/preview/${PKG_NAME}/${PKG_VER}"
 
       - name: Push the submission branch to the fork
         env:
