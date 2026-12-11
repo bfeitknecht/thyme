@@ -126,7 +126,7 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
 
-      # `_stage` is a justfile recipe, so `just` has to be on PATH before the staging
+      # `stage` is a justfile recipe, so `just` has to be on PATH before the staging
       # step runs. The full setup action would also install the compiler and the fonts,
       # which nothing here compiles with; the installer writes to `$HOME/.local/bin` and
       # appends it to `GITHUB_PATH`, which is all this job needs.
@@ -170,7 +170,7 @@ jobs:
           echo "UNIVERSE_SLUG=$slug" >> "$GITHUB_ENV"
 
       - name: Stage Universe payload
-        run: just _stage universe-stage "$PKG_NAME" "$PKG_VER"
+        run: just stage universe-stage "$PKG_NAME" "$PKG_VER"
 
       - name: Cache typst-package-check
         uses: actions/cache@v6

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [master]
   pull_request:
 
 # A newer push to the same branch supersedes an in-flight run.
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # treefmt from the flake: the same formatters as `just fmt` and Zed
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
       - run: nix fmt -- --ci
 
@@ -27,7 +27,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
       # ruff is not preinstalled on the runner, and `just lint` only runs it when
@@ -55,7 +55,7 @@ jobs:
       PKG_NAME: thyme
       PKG_VER: 0.1.0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
       - name: Read package metadata
@@ -83,7 +83,7 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: Stage the payload
-        run: just _stage universe-stage "$PKG_NAME" "$PKG_VER"
+        run: just stage universe-stage "$PKG_NAME" "$PKG_VER"
 
       - name: Compile the staged payload as Universe would
         run: |
@@ -115,7 +115,7 @@ jobs:
     name: Build & verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
 
       - name: Run full check suite

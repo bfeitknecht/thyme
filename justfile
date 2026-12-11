@@ -1,9 +1,12 @@
+# The commands for this repository.
+
+# List the recipes
 default:
     @just --list
 
 # Populate a throwaway @preview package directory from typst.toml
 [private]
-_link-pkg dir=".tmp-pkg":
+link-pkg dir=".tmp-pkg":
     #!/usr/bin/env sh
     set -eu
     # Throwaway package path for `typst compile --package-path`: map this checkout to
@@ -37,7 +40,7 @@ lint:
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
     trap 'exit 130' INT TERM
-    just _link-pkg "$tmp/pkg"
+    just link-pkg "$tmp/pkg"
     typst compile --package-path "$tmp/pkg" --features html,bundle --format bundle template/site.typ "$tmp/out"
 
     # Python linting (if ruff is available)
@@ -57,7 +60,7 @@ check:
     trap 'rm -rf "$tmp_pkg" "$tmp_check" "$tmp_check.options" "$tmp_check.preset" "$tmp_check.bad" "$tmp_check.log"' EXIT
     trap 'exit 130' INT TERM
 
-    just _link-pkg "$tmp_pkg"
+    just link-pkg "$tmp_pkg"
     mkdir -p "$tmp_check"
 
     # 1. Compile template & all examples as HTML bundles
@@ -247,7 +250,7 @@ preview:
     out="preview"
     trap 'rm -rf "$tmp_pkg"' EXIT
     trap 'exit 130' INT TERM
-    just _link-pkg "$tmp_pkg"
+    just link-pkg "$tmp_pkg"
 
     rm -rf "$out"
     mkdir -p "$out"
@@ -380,7 +383,7 @@ preview:
 
 # Build the exact directory submitted to typst/packages. Called by `release` and by CI.
 [private]
-_stage out name version:
+stage out name version:
     #!/usr/bin/env python3
     import pathlib, shutil, subprocess, sys
 
@@ -556,7 +559,7 @@ release *args:
         subprocess.run(["just", *gate], check=True)
 
     subprocess.run(
-        ["just", "_link-pkg", ".tmp-pkg"],
+        ["just", "link-pkg", ".tmp-pkg"],
         check=True,
     )
     # SOURCE_DATE_EPOCH pins the PDF creation date so the committed manual is reproducible.
@@ -575,7 +578,7 @@ release *args:
          "--ppi", "250", "assets/thumbnail.typ", "thumbnail.png"],
         check=True,
     )
-    subprocess.run(["just", "_stage", "dist/universe", package["name"], version], check=True)
+    subprocess.run(["just", "stage", "dist/universe", package["name"], version], check=True)
 
     subprocess.run(["git", "add", "-A"], check=True)
     if subprocess.run(["git", "diff", "--cached", "--quiet"], capture_output=True).returncode:
