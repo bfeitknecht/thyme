@@ -50,7 +50,7 @@ typst compile --features html,bundle --format bundle site.typ public
 
 Or wire `site.typ` by hand:
 
-```typst
+```typst no-run
 #import "@preview/thyme:0.6.0": *
 #import "@preview/thyme:0.6.0": blog
 
@@ -84,7 +84,7 @@ Notes on programming languages, formal methods, mathematics, and systems.
 
 Bring your own `styles.css` with zero preset styles injected (see [`examples/portfolio/`](examples/portfolio)):
 
-```typst
+```typst no-run
 #import "@preview/thyme:0.6.0": *
 
 #show: site.with(
@@ -111,7 +111,7 @@ Bring your own `styles.css` with zero preset styles injected (see [`examples/por
 
 You write these files. thyme copies them into the bundle root without changes.
 
-```typ
+```typ no-run
 #show: site.with(
   url: "https://example.org",
   robots: path("robots.txt"),
