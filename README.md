@@ -164,13 +164,13 @@ A rename removes the old name in the same release. `CHANGELOG.md` records it. Th
 - **[`examples/portfolio/`](examples/portfolio)**: zero-CSS core `thyme` site using a custom `styles.css`, plus native `html.elem`, `#tr(en: ..., de: ...)`, `file` and `webpage`.
 - **[`examples/blog/`](examples/blog)**: a `blog.site` showcase with bilingual `en`/`de` switching (`#tr(...)` and `lang.toml`), co-located folder assets (`posts/state-machine/{site.typ,dfa.svg}`), mounted `webpage` subpages (`about.typ`), full-HTML Atom and RSS feeds, static `/tags/` archives, `#toc()`, `#mcite(...)` margin citations, compile-time backlinks, post navigation, and OpenGraph and Google Scholar `<meta>` tags.
 
+## Development
+
+See `CONTRIBUTING.md` in the [repository](https://github.com/bfeitknecht/thyme) for the development tools and the release procedure.
+
 ## License
 
 Dual-licensed under **`MIT AND MIT-0`** ([`LICENSE`](LICENSE)):
 
 - Library source (`src/`): **MIT**
 - Starter template & examples (`template/`, `examples/`): **MIT-0** (No Attribution)
-
-## Development
-
-See [CONTRIBUTING.md](https://github.com/bfeitknecht/thyme/blob/master/CONTRIBUTING.md) for the development tools and the release procedure.
