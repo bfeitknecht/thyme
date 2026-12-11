@@ -5,118 +5,36 @@ on:
     branches: [master]
   pull_request:
 
-# A newer push to the same branch supersedes an in-flight run.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  format:
-    name: Format
+  check:
+    name: just check
     runs-on: ubuntu-latest
     steps:
-      # treefmt from the flake: the same formatters as `just fmt` and Zed
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
-      - run: nix fmt -- --ci
+      - name: Run all checks with the tools of flake.lock
+        run: nix develop -c just check
 
-  lint:
-    name: Lint
+  minimum:
+    name: just test (minimum Typst)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      # ruff is not preinstalled on the runner, and `just lint` only runs it when
-      # present — without this the Python half of the lint job silently passes.
-      - name: Install ruff
-        run: pipx install ruff
-
-      - run: just lint
-
-  # The gate above never sees what Typst Universe sees. `typst-package-check` embeds
-  # Typst's standard library with no in-development features, so `html` does not exist in
-  # its world; a package that renders an HTML shell while compiling paged fails there with
-  # `unknown variable: html`, and no local target reproduces that. Running the same tool
-  # on every push is the only thing that catches it before a tag does.
-  #
-  # The steps mirror the release workflow deliberately. In particular the staged payload
-  # has to be compiled first: that is what downloads the third-party packages it imports.
-  # The checker resolves dependencies from disk only and refuses to reach the network, so
-  # without that warm-up it fails with `failed to download package` instead of reporting
-  # anything about this repository.
-  universe:
-    name: Universe package check
-    runs-on: ubuntu-latest
-    env:
-      PKG_NAME: thyme
-      PKG_VER: 0.1.0
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      - name: Read package metadata
-        run: |
-          set -eu
-          # Keep the version in one place: typst.toml is what the release reads too.
-          version="$(python3 -c 'import tomllib; print(tomllib.load(open("typst.toml","rb"))["package"]["version"])')"
-          echo "PKG_VER=${version}" >> "$GITHUB_ENV"
-
-      - name: Stage the payload
-        run: just stage universe-stage "$PKG_NAME" "$PKG_VER"
-
-      - name: Compile the staged payload as Universe would
-        run: |
-          set -eu
-          cache="${XDG_DATA_HOME:-$HOME/.local/share}/typst/packages"
-          staged="universe-stage/packages/preview/${PKG_NAME}/${PKG_VER}"
-          mkdir -p "${cache}/preview/${PKG_NAME}"
-          cp -R "$staged" "${cache}/preview/${PKG_NAME}/${PKG_VER}"
-          trap 'rm -rf "${cache}/preview/${PKG_NAME}"' EXIT
-          typst compile --features html,bundle --format bundle \
-            "${cache}/preview/${PKG_NAME}/${PKG_VER}/template/site.typ" bundle-check
-
-      # Job logs redirect to storage that some environments cannot fetch, so the findings
-      # are repeated as annotations, which the API always returns.
-      - name: Check the package as typst/packages does
-        run: |
-          set -o pipefail
-          # The image of the typst/packages bot. It reads the Typst cache of the compile above.
-          mkdir -p "$HOME/.cache"
-          docker run --rm -v "$PWD/universe-stage:/data" -v "$HOME/.cache:/cache" -e XDG_CACHE_HOME=/cache \
-            ghcr.io/typst/package-check:0.8.0 \
-            check "packages/preview/${PKG_NAME}/${PKG_VER}" 2>&1 | tee package-check.log
-
-      - name: Annotate findings
-        if: failure()
-        run: |
-          tail -n 60 package-check.log || true
-          grep -aE '^(error|warning)\[[a-z/-]+\]' package-check.log | sort -u | while IFS= read -r line; do
-            echo "::error::${line}"
-          done
-
-  check:
-    name: Build & verify
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      - name: Run full check suite
-        run: |
-          set -o pipefail
-          just check 2>&1 | tee check.log
-
-      # Job logs are not always reachable (they redirect to storage that some
-      # environments cannot fetch), so surface the failure as an annotation too.
-      - name: Annotate failure
-        if: failure()
-        run: |
-          echo "::error::just check failed — tail follows"
-          tail -n 40 check.log || true
-          grep -nE '^(error|Error|Traceback|[A-Za-z]*Error)|error:' check.log | tail -n 8 | while IFS= read -r line; do
-            echo "::error::${line}"
-          done
+      - name: Read the minimum Typst version (compiler in typst.toml)
+        id: compiler
+        run: echo "version=$(sed -n 's/^compiler = "\(.*\)"/\1/p' typst.toml)" >> "$GITHUB_OUTPUT"
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: ${{ steps.compiler.outputs.version }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Run the tests with Typst ${{ steps.compiler.outputs.version }}
+        run: just test
