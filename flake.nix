@@ -1,6 +1,6 @@
 {
   # The tools for this repository: `nix develop`, or direnv (`.envrc`).
-  description = "thyme: Typst package and template";
+  description = "thyme: Typst package (static sites and blogs)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -35,8 +35,8 @@
             pkgs.nixfmt
             pkgs.prettier
             pkgs.taplo
-            pkgs.ruff
             pkgs.just
+            pkgs.ruff
           ];
           text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
         };
@@ -47,11 +47,17 @@
           packages = [
             (treefmt pkgs)
             pkgs.typst
-            pkgs.typstyle
-            pkgs.ruff
-            pkgs.python3
             pkgs.just
+            pkgs.typos
+            # `just submit`
+            pkgs.gh
+            # `just lint`
+            pkgs.ruff
+            # `just test`: the Python checks of the HTML output
+            pkgs.python3
           ];
+          # The fonts of the default theme: STIX Two and Commit Mono.
+          TYPST_FONT_PATHS = "${pkgs.stix-two}/share/fonts:${pkgs.commit-mono}/share/fonts";
         };
       });
       formatter = forAllSystems treefmt;
