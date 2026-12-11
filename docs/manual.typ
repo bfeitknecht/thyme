@@ -1,4 +1,4 @@
-// thyme v0.6.0 — Package Reference Manual (generated from source doc-comments via @preview/tidy)
+// thyme — Package Reference Manual (generated from source doc-comments via @preview/tidy)
 #import "@preview/tidy:0.4.3"
 #import "@preview/thyme:0.6.0" as thyme
 #import "@preview/thyme:0.6.0": *
@@ -10,6 +10,8 @@
 #import "../src/blog/notes.typ": is-sidenote-link
 #import "../src/fonts.typ": paged-fonts
 
+// The version and the minimum compiler come from typst.toml: `just bump` needs no edit here.
+#let package = toml("/typst.toml").package
 #let t = theme-default
 #let combined-scope = dictionary(thyme) + dictionary(thyme.blog)
 
@@ -25,7 +27,7 @@
   header: context {
     if here().page() > 1 {
       set text(font: paged-fonts(t.mono), size: 7.5pt, fill: t.muted.light)
-      [thyme v0.6.0 #h(1fr) Package Reference Manual]
+      [thyme v#package.version #h(1fr) Package Reference Manual]
       v(-0.45em)
       line(length: 100%, stroke: 0.45pt + t.border.light)
     }
@@ -466,7 +468,7 @@
     font: paged-fonts(t.mono),
     size: 0.9em,
     fill: t.muted.light,
-  )[v0.6.0 · Typst >= 0.15.0]
+  )[v#package.version · Typst >= #package.compiler]
   v(0.35em)
   text(size: 1.14em, fill: t.muted.light, emph[
     Build static sites and blogs from Typst documents, with typed HTML, Tadi Web .typ source transparency, zero-JS CSS i18n, XML sitemaps & feeds, and a monochrome blog preset.
