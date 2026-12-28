@@ -358,6 +358,7 @@ submit fork="bfeitknecht/packages":
 # ---- thyme only
 
 # Serve a site with live reload on http://127.0.0.1:8080: template, examples/blog or examples/portfolio
+[arg("port", long)]
 serve site="template" port="8080":
     #!/usr/bin/env sh
     set -eu
