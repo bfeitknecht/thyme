@@ -10,22 +10,22 @@ use them.
 
 Run `just` to see the list of recipes.
 
-| Recipe                   | Description                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| `just fmt`               | Format all files. `just fmt --check` only shows the bad files.                    |
-| `just lint`              | Find spelling errors and Python lint errors (ruff).                               |
-| `just test`              | Compile the tests, the examples and the README examples.                          |
-| `just check`             | Do all the checks that CI does.                                                   |
-| `just doc`               | Build the files that the repository keeps: `docs/manual.pdf`, `thumbnail.png`.    |
-| `just package [out]`     | Copy the package files into `<out>/preview/thyme/<version>`.                      |
-| `just install`           | Install the package as `@local/thyme`.                                            |
-| `just uninstall`         | Remove the package from `@local`.                                                 |
-| `just clean`             | Remove the files that the recipes make.                                           |
-| `just bump X.Y.Z`        | Write a new version into all files.                                               |
-| `just notes [X.Y.Z]`     | Show the release notes of a version from `CHANGELOG.md`.                          |
-| `just release [--check]` | Tag `v<version>` and push the tag. `--check` validates only.                      |
-| `just submit`            | Push the released package to the fork of `typst/packages`.                        |
-| `just preview`           | Compile the template and the examples into `preview/`. Open `preview/index.html`. |
+| Recipe                   | Description                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| `just fmt`               | Format all files. `just fmt --check` only shows the bad files.                                  |
+| `just lint`              | Find spelling errors and Python lint errors (ruff).                                             |
+| `just test`              | Compile the tests, the examples and the README examples.                                        |
+| `just check`             | Do all the checks that CI does.                                                                 |
+| `just doc`               | Build the files that the repository keeps: `docs/manual.pdf`, `thumbnail.png`.                  |
+| `just package [out]`     | Copy the package files into `<out>/preview/thyme/<version>`.                                    |
+| `just install`           | Install the package as `@local/thyme`.                                                          |
+| `just uninstall`         | Remove the package from `@local`.                                                               |
+| `just clean`             | Remove the files that the recipes make.                                                         |
+| `just bump X.Y.Z`        | Write a new version into all files.                                                             |
+| `just notes [X.Y.Z]`     | Show the release notes of a version from `CHANGELOG.md`.                                        |
+| `just release [--check]` | Tag `v<version>` and push the tag. `--check` validates only.                                    |
+| `just submit`            | Push the released package to the fork of `typst/packages`.                                      |
+| `just serve [site]`      | Serve `template`, `examples/blog` or `examples/portfolio` on `127.0.0.1:8080` with live reload. |
 
 ## CI
 

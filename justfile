@@ -268,7 +268,7 @@ uninstall:
 
 # Remove the files that the recipes make
 clean:
-    rm -rf dist preview
+    rm -rf dist
 
 # Write a new version into typst.toml, the imports, the links and CHANGELOG.md
 bump new:
@@ -357,141 +357,14 @@ submit fork="bfeitknecht/packages":
 
 # ---- thyme only
 
-# Compile template + examples into a browsable preview/ site (open preview/index.html)
-preview:
+# Serve a site with live reload on http://127.0.0.1:8080: template, examples/blog or examples/portfolio
+serve site="template" port="8080":
     #!/usr/bin/env sh
     set -eu
-    tmp_pkg="$(mktemp -d)"
-    out="preview"
-    trap 'rm -rf "$tmp_pkg"' EXIT
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
     trap 'exit 130' INT TERM
-    just package "$tmp_pkg" >/dev/null
-
-    rm -rf "$out"
-    mkdir -p "$out"
-    typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle template/site.typ "$out/template"
-    typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle examples/blog/site.typ "$out/blog"
-    typst compile --package-path "$tmp_pkg" --features html,bundle --format bundle examples/portfolio/site.typ "$out/portfolio"
-
-    # The landing page reuses the `theme-color` tags thyme itself emitted for the
-    # template build, so the palette has exactly one source of truth (src/blog/theme.typ).
-    #
-    # The heredocs are written at the top level and concatenated afterwards. A `{ ... }`
-    # group would end wherever `just` happens to re-indent the script, which is a syntax
-    # error waiting for the next reindent.
-    cat > "$out/head.html" <<'HTML'
-    <!DOCTYPE html>
-    <html lang="en">
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>thyme &mdash; preview</title>
-    HTML
-    grep -o '<meta name="theme-color"[^>]*>' "$out/template/index.html" > "$out/theme.html"
-    cat > "$out/tail.html" <<'HTML'
-        <style>
-          :root {
-            color-scheme: light dark;
-            --paper: light-dark(oklch(96% 0 0), oklch(17% 0 0));
-            --surface: light-dark(oklch(92% 0 0), oklch(27% 0 0));
-            --text: light-dark(oklch(21% 0 0), oklch(95% 0 0));
-            --muted: light-dark(oklch(47% 0 0), oklch(70% 0 0));
-            --rule: color-mix(in oklab, var(--muted) 30%, var(--paper));
-          }
-          * { box-sizing: border-box; }
-          body {
-            max-width: 46rem;
-            margin: 0 auto;
-            padding: clamp(3rem, 8vw, 7rem) clamp(1.25rem, 4vw, 2rem);
-            background: var(--paper);
-            color: var(--text);
-            font: 1.0625rem/1.65 "STIX Two Text", Georgia, serif;
-            -webkit-font-smoothing: antialiased;
-          }
-          header { margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
-          h1 {
-            margin: 0 0 0.75rem;
-            font-family: ui-monospace, Menlo, monospace;
-            font-size: clamp(1.75rem, 4vw, 2.25rem);
-            font-weight: 500;
-            letter-spacing: -0.03em;
-          }
-          .tagline { margin: 0; max-width: 34ch; color: var(--muted); }
-          ul { margin: 0; padding: 0; list-style: none; }
-          li + li { border-top: 1px solid var(--rule); }
-          li:first-child { border-top: 1px solid var(--rule); }
-          li:last-child { border-bottom: 1px solid var(--rule); }
-          a {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 1.5rem;
-            padding: 1.15rem 0.25rem;
-            color: inherit;
-            text-decoration: none;
-          }
-          a:hover .name { text-decoration: underline; text-underline-offset: 0.25em; }
-          .name { font-weight: 500; }
-          .kind {
-            flex: none;
-            padding: 0.2rem 0.55rem;
-            border-radius: 999px;
-            background: var(--surface);
-            color: var(--muted);
-            font: 0.7rem/1 ui-monospace, Menlo, monospace;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-          }
-          .path {
-            display: block;
-            margin-top: 0.3rem;
-            color: var(--muted);
-            font: 0.75rem/1.4 ui-monospace, Menlo, monospace;
-          }
-          footer {
-            margin-top: clamp(3rem, 7vw, 5rem);
-            padding-top: 1.25rem;
-            border-top: 1px solid var(--rule);
-            color: var(--muted);
-            font: 0.8rem/1.6 ui-monospace, Menlo, monospace;
-          }
-          footer a { display: inline; padding: 0; }
-          @media (max-width: 30rem) {
-            a { flex-direction: column-reverse; align-items: flex-start; gap: 0.5rem; }
-          }
-        </style>
-      </head>
-      <body>
-        <header>
-          <h1>thyme preview</h1>
-          <p class="tagline">A monochrome Typst &rarr; HTML static-site engine. Three builds, compiled locally.</p>
-        </header>
-        <ul>
-          <li>
-            <a href="template/index.html">
-              <span><span class="name">Template</span> &mdash; folio<span class="path">template/site.typ</span></span>
-              <span class="kind">core</span>
-            </a>
-          </li>
-          <li>
-            <a href="blog/index.html">
-              <span><span class="name">Blog preset</span> &mdash; noether<span class="path">examples/blog/site.typ</span></span>
-              <span class="kind">blog</span>
-            </a>
-          </li>
-          <li>
-            <a href="portfolio/index.html">
-              <span><span class="name">Portfolio</span> &mdash; zero built-in CSS<span class="path">examples/portfolio/site.typ</span></span>
-              <span class="kind">core</span>
-            </a>
-          </li>
-        </ul>
-        <footer>Live reload: <code>typst watch --features html,bundle -f bundle template/site.typ preview/template --serve</code></footer>
-      </body>
-    </html>
-
-    HTML
-    cat "$out/head.html" "$out/theme.html" "$out/tail.html" > "$out/index.html"
-    rm -f "$out/head.html" "$out/theme.html" "$out/tail.html"
-    echo "preview written to $out/index.html"
-    echo "live reload: typst watch --features html,bundle -f bundle template/site.typ preview/template --serve"
+    # A link to the repository: a change in src/ shows too.
+    mkdir -p "$tmp/pkg/preview/{{ name }}"
+    ln -s "$PWD" "$tmp/pkg/preview/{{ name }}/{{ version }}"
+    typst watch --package-path "$tmp/pkg" --features html,bundle --format bundle --port {{ quote(port) }} {{ quote(site / "site.typ") }} "$tmp/site"
