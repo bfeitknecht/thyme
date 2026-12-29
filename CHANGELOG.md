@@ -12,10 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Tools come from `flake.nix` only, with the fonts STIX Two and Commit Mono. CI uses the flake.
-- The justfile has the recipes of the other packages: `test`, `doc`, `package`, `install`,
-  `notes` and `submit`. `stage` and `link-pkg` are gone.
-- `just release` only tags and pushes. `just doc` builds the manual and the thumbnail.
-  `just submit` pushes the package to the fork of `typst/packages`.
+- The justfile has the recipes of the other packages: `build`, `generate`, `test`, `bump`,
+  `install` and `publish`. `stage` and `link-pkg` are gone.
+- `just release` only tags and pushes. `just generate` builds the manual and the thumbnail.
+  `just publish` pushes the package to the fork of `typst/packages`.
 - CI checks the package for Typst Universe only on a tag. It tests the minimum Typst version.
 - `typos` checks the spelling. typstyle uses a line width of 100.
 - The manual reads the version from `typst.toml`.

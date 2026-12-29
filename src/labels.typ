@@ -248,7 +248,9 @@
   let code = if lang == auto { text.lang } else { lang }
   let fmt = if type(fmt) == dictionary {
     fmt.at(code, default: fmt.at(code.split("-").first(), default: auto))
-  } else { fmt }
+  } else {
+    fmt
+  }
   if type(fmt) == function {
     fmt(d, code)
   } else if fmt == auto or type(d) != datetime {

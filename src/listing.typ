@@ -22,7 +22,9 @@
 /// -> str
 #let image-href(image, page-path, from: none) = {
   let src = image.src
-  if src.contains("://") or src.starts-with("/") { src } else {
+  if src.contains("://") or src.starts-with("/") {
+    src
+  } else {
     rel-href(from, join-path(parent-dir(page-path), src))
   }
 }
@@ -54,7 +56,9 @@
       class: "entry-tags",
       data
         .tags
-        .map(t => if t.href != none { html.a(class: "prop-tag", href: t.href, t.label) } else {
+        .map(t => if t.href != none {
+          html.a(class: "prop-tag", href: t.href, t.label)
+        } else {
           html.span(class: "prop-tag", t.label)
         })
         .join(" "),
@@ -123,7 +127,9 @@
             _tag-href(from, str(t))
           },
         ))
-    } else { () },
+    } else {
+      ()
+    },
     image: if o.image and image != none and path != none {
       (src: image-href(image, path, from: from), alt: image.alt)
     },
@@ -131,7 +137,9 @@
     tag: tag,
     meta: p,
   )
-  if target() == "html" { use-slot("entry-card", data, _entry-card-html) } else {
+  if target() == "html" {
+    use-slot("entry-card", data, _entry-card-html)
+  } else {
     _entry-card-paged(data)
   }
 }
@@ -156,7 +164,9 @@
   limit: none,
 ) = context {
   let entries = query-pages(collection: collection, tag: tag, lang: lang)
-  let entries = if limit != none { entries.slice(0, calc.min(limit, entries.len())) } else {
+  let entries = if limit != none {
+    entries.slice(0, calc.min(limit, entries.len()))
+  } else {
     entries
   }
   let options = if summary == auto { (:) } else { (summary: summary) }
@@ -223,7 +233,9 @@
     // so the card matches the `words` / `reading` rows on its page.
     let hints = if el != none {
       query(selector(<thyme-word-hint>).within(el.location())).fold(0, (acc, h) => acc + h.value)
-    } else { 0 }
+    } else {
+      0
+    }
     entry-card(
       pm,
       dest: if el != none { el.location() },
@@ -261,7 +273,9 @@
         kind: kind,
         back-content: if back == none {
           _back(<site>, ui-label("home", lang: args.langs.first()))
-        } else { back() },
+        } else {
+          back()
+        },
         body,
       )
     },
@@ -333,7 +347,9 @@
               atom: feeds.at("atom", default: none),
               feed-title: c.title,
             )
-          } else { (:) },
+          } else {
+            (:)
+          },
         {
           html.h1(c.title)
           posts(collection: name)

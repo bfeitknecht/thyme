@@ -28,7 +28,9 @@
 ) = {
   let (l, c, h, a) = oklch(col).components()
   let c-clean = if calc.abs(c) < 0.0005 { 0 } else { calc.round(c, digits: 4) }
-  let h-clean = if c-clean == 0 { "0" } else {
+  let h-clean = if c-clean == 0 {
+    "0"
+  } else {
     str(calc.round(h.deg(), digits: 2)) + "deg"
   }
   let l-str = str(calc.round(l / 1%, digits: 2)) + "%"
@@ -53,7 +55,11 @@
 
 #let _css-length(l) = {
   let abs = l.abs.pt()
-  if l.em == 0 { _num(abs) + "pt" } else if abs == 0 { _num(l.em) + "em" } else {
+  if l.em == 0 {
+    _num(abs) + "pt"
+  } else if abs == 0 {
+    _num(l.em) + "em"
+  } else {
     "calc(" + _num(l.em) + "em + " + _num(abs) + "pt)"
   }
 }

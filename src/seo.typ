@@ -17,7 +17,9 @@
   second: 0,
 )
 
-#let _plain-or-none(v, lang: none) = if v == none { none } else {
+#let _plain-or-none(v, lang: none) = if v == none {
+  none
+} else {
   to-plain-text(v, lang: lang)
 }
 
@@ -29,9 +31,17 @@
   let s = p.at("summary", default: none)
   let sub = p.at("subtitle", default: none)
   let desc = p.at("description", default: none)
-  let raw-val = if s != none { s } else if desc != none { desc } else if (
+  let raw-val = if s != none {
+    s
+  } else if desc != none {
+    desc
+  } else if (
     sub != none
-  ) { sub } else { none }
+  ) {
+    sub
+  } else {
+    none
+  }
   _plain-or-none(raw-val, lang: lang)
 }
 
@@ -229,7 +239,9 @@
         if n.at("block", default: false) {
           let cls = if n.has("lang") and n.lang != none {
             " class=\"language-" + _escape-html(n.lang) + "\""
-          } else { "" }
+          } else {
+            ""
+          }
           "<pre><code" + cls + ">" + _escape-html(n.text) + "</code></pre>"
         } else {
           "<code>" + _escape-html(n.text) + "</code>"
@@ -302,7 +314,9 @@
 
   let flatten(el) = if el.func() == [].func() and el.has("children") {
     el.children.map(flatten).flatten()
-  } else { (el,) }
+  } else {
+    (el,)
+  }
 
   // One child as `(kind, html)`: `inline` goes into a paragraph, `ul` and `ol` into a list,
   // `block` stands alone, `break` ends a paragraph, `skip` is nothing.
@@ -322,7 +336,9 @@
     } else if fn == quote and is-block {
       let by = if ch.attribution != none {
         "<p><small>— " + go-inline(ch.attribution) + "</small></p>"
-      } else { "" }
+      } else {
+        ""
+      }
       ("block", "<blockquote>" + recurse(ch.body) + by + "</blockquote>")
     } else if meta.at("thyme-feed-node", default: false) {
       let kind = meta.at("kind", default: "")
@@ -333,7 +349,9 @@
       } else if kind == "epigraph" {
         let by = if meta.at("title", default: none) != none {
           "<p><small>— " + go-inline(meta.title) + "</small></p>"
-        } else { "" }
+        } else {
+          ""
+        }
         ("block", "<blockquote>" + recurse(meta.body) + by + "</blockquote>")
       } else if kind in ("sbox", "proof", "callout") {
         let key = meta.at("key", default: none)
@@ -341,7 +359,9 @@
           to-plain-text(
             resolve-labels(if lang != none { lang } else { "en" }, overrides: labels).at(key),
           )
-        } else { meta.at("label", default: none) }
+        } else {
+          meta.at("label", default: none)
+        }
         let title = meta.at("title", default: none)
         let head = (
           if name != none { "<strong>" + _escape-html(str(name)) + ".</strong>" },
@@ -406,7 +426,9 @@
   } else if src.starts-with("/") {
     str(site-url).trim("/", at: end) + src
   } else {
-    let dir = if doc-path == none { "" } else {
+    let dir = if doc-path == none {
+      ""
+    } else {
       str(doc-path).trim("/").split("/").slice(0, -1).join("/", default: "")
     }
     str(site-url).trim("/", at: end) + "/" + if dir != "" { dir + "/" } + src
@@ -420,9 +442,13 @@
   if setting == false or setting == none { return none }
   let base = (
     "@context": "https://schema.org",
-    "@type": if page.kind == "home" { "WebSite" } else if page.kind == "post" {
+    "@type": if page.kind == "home" {
+      "WebSite"
+    } else if page.kind == "post" {
       "BlogPosting"
-    } else { "WebPage" },
+    } else {
+      "WebPage"
+    },
   )
   let fields = (
     (if page.kind == "post" { "headline" } else { "name" }, page.title),
@@ -623,7 +649,11 @@
       "created",
       default: none,
     )
-      != none { p.created } else { p.modified }))
+      != none {
+      p.created
+    } else {
+      p.modified
+    }))
     let earliest = sorted.first()
     if type(earliest.at("created", default: none)) == datetime {
       earliest.created
@@ -718,7 +748,9 @@
     let p-lang = p.at("primary-lang", default: none)
     // One `<author>` per person; none where they are the feed's.
     let names = people(p.at("authors", default: none)).map(a => to-plain-text(a, lang: p-lang))
-    let entry-authors = if names.len() > 0 and names != site-names { names.map(atom.author) } else {
+    let entry-authors = if names.len() > 0 and names != site-names {
+      names.map(atom.author)
+    } else {
       ()
     }
     let html-body = if (
@@ -742,7 +774,9 @@
       updated: mod-dt,
       published: pub-dt,
       summary: _entry-summary(p, lang: p-lang),
-      content: if html-body != none and html-body != "" { html-body } else {
+      content: if html-body != none and html-body != "" {
+        html-body
+      } else {
         none
       },
       authors: entry-authors,
@@ -825,7 +859,9 @@
       link: canonical-page-url(clean-url, p.html-path),
       published: p.at("created", default: none),
       description: _entry-summary(p, lang: p-lang),
-      content: if html-body != none and html-body != "" { html-body } else {
+      content: if html-body != none and html-body != "" {
+        html-body
+      } else {
         none
       },
       author: {

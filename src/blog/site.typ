@@ -51,7 +51,9 @@
     title: [Blog],
     shell: (..args, body) => render-html-shell(theme-config: t, copy: script, ..args, body),
     collections: (posts: (:)),
-    stylesheets: if stylesheet in (false, none, ()) { () } else {
+    stylesheets: if stylesheet in (false, none, ()) {
+      ()
+    } else {
       let path = stylesheet-asset-path
       ((path: path, href: path + "?v=" + short-hash(css), data: css, label: <stylesheet>),)
     },

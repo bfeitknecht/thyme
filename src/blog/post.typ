@@ -68,7 +68,9 @@
 
   show link: it => if type(it.dest) in (str, location, label) and not is-sidenote-link(it.body) {
     underline(stroke: 0.5pt + muted, offset: 2pt, text(fill: ink, it))
-  } else { it }
+  } else {
+    it
+  }
 
   show heading: set text(font: paged-fonts(t.serif), fill: ink)
   show heading.where(level: 1): it => {
@@ -289,7 +291,9 @@
   body,
 ) = {
   // A mounted file keeps the collection it names itself; a plain page or file is a post.
-  let mount-collection = if collection != auto { collection } else {
+  let mount-collection = if collection != auto {
+    collection
+  } else {
     own => if own in (none, "pages") { "posts" } else { own }
   }
   if title == auto and type(body) == std.path {
@@ -349,11 +353,15 @@
   reset-sidenotes()
   _paged-sec-counter.update(0)
 
-  set footnote.entry(separator: if footnotes { none } else {
+  set footnote.entry(separator: if footnotes {
+    none
+  } else {
     line(length: 30%, stroke: 0.5pt)
   })
   show footnote.entry: it => if footnotes { none } else { it }
-  show footnote: fn => if footnotes { sidenote(fn.body) } else {
+  show footnote: fn => if footnotes {
+    sidenote(fn.body)
+  } else {
     fn
   }
   show cite.where(form: "normal"): it => if citations {
@@ -394,7 +402,11 @@
     let scholar = inherit(scholar, "scholar", default: false)
     let rows = {
       let site-props = cfg.at("props", default: auto)
-      let names = if props != auto { props } else if site-props != auto { site-props } else {
+      let names = if props != auto {
+        props
+      } else if site-props != auto {
+        site-props
+      } else {
         default-props
       }
       article-props(
@@ -413,13 +425,17 @@
     if target() == "html" {
       let home-docs = query(<site>)
       let home = ui-label("home", lang: primary-lang)
-      let back-node = if home-docs.len() > 0 { link(home-docs.first().location(), home) } else {
+      let back-node = if home-docs.len() > 0 {
+        link(home-docs.first().location(), home)
+      } else {
         home
       }
       let src-label = cfg.at("source-label", default: none)
       let src-href = if src-label != none {
         lookup-source-href(doc-path)
-      } else { none }
+      } else {
+        none
+      }
       let sheet-paths = cfg.at("stylesheet-paths", default: auto)
       let theme-override-css = if doc-path != none and has-post-theme {
         theme-override-css(theme, base: base-theme)
@@ -461,7 +477,9 @@
         extra-head: head,
         {
           html.article(
-            ..if numbered { (class: "numbered-sections") } else {
+            ..if numbered {
+              (class: "numbered-sections")
+            } else {
               (:)
             },
             {

@@ -231,7 +231,9 @@
 /// -> str
 #let canonical-page-url(site-url, doc-path) = {
   let base = str(site-url).trim("/", at: end)
-  let raw-str = if doc-path == none { "index.html" } else {
+  let raw-str = if doc-path == none {
+    "index.html"
+  } else {
     str(doc-path).trim()
   }
   let had-trailing = raw-str.ends-with("/")
@@ -514,7 +516,9 @@
     if el == none {
       // A citation, when this document has a bibliography; otherwise a label that is nowhere.
       let doc = find-doc-containing(here())
-      let bib = if doc != none { selector(bibliography).within(doc.location()) } else {
+      let bib = if doc != none {
+        selector(bibliography).within(doc.location())
+      } else {
         bibliography
       }
       if query(bib).len() > 0 { return it }
@@ -533,16 +537,22 @@
     if kind == "heading" {
       return if el.numbering == none {
         link(el.location(), if given != none { given } else { el.body })
-      } else { it }
+      } else {
+        it
+      }
     }
     // A page, a file, or the marker of a mounted page: link it, with the title of the page.
-    let meta = if kind == "document" { doc-page-meta(el) } else if (
+    let meta = if kind == "document" {
+      doc-page-meta(el)
+    } else if (
       kind == "metadata" and type(el.value) == dictionary
     ) {
       el.value.at("meta", default: none)
     }
     if kind not in ("document", "asset") and meta == none { return it }
-    let title = if meta != none { meta.at("title", default: none) } else if kind == "document" {
+    let title = if meta != none {
+      meta.at("title", default: none)
+    } else if kind == "document" {
       el.title
     }
     [#metadata((target: str(it.target)))<thyme-outbound-ref>]

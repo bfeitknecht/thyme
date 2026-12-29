@@ -97,7 +97,9 @@
   } else if it.has("num") and it.has("denom") {
     go(it.num) + "/" + go(it.denom)
   } else if it.has("radicand") {
-    let idx = if it.has("index") and it.index != none { go(it.index) } else {
+    let idx = if it.has("index") and it.index != none {
+      go(it.index)
+    } else {
       ""
     }
     idx + "√(" + go(it.radicand) + ")"
@@ -143,13 +145,17 @@
     } else if fn == table or fn == grid {
       " " + it.children.map(ch => " " + _to-word-text(ch) + " ").join(" ") + " "
     } else if it.has("children") {
-      if it.children.len() > 0 { it.children.map(_to-word-text).join() } else {
+      if it.children.len() > 0 {
+        it.children.map(_to-word-text).join()
+      } else {
         " "
       }
     } else if it.has("body") {
       let sep = if fn in (heading, list.item, enum.item, par, block) {
         " "
-      } else { "" }
+      } else {
+        ""
+      }
       sep + _to-word-text(it.body) + sep
     } else if it.has("child") {
       _to-word-text(it.child)
@@ -195,7 +201,11 @@
 
 /// The `authors` of a page as an array: `("Ada", "Grace")`, one person as it is, or none.
 /// -> array
-#let people(authors) = if authors == none { () } else if type(authors) == array { authors } else {
+#let people(authors) = if authors == none {
+  ()
+} else if type(authors) == array {
+  authors
+} else {
   (authors,)
 }
 

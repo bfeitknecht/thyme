@@ -67,7 +67,9 @@
     return []
   }
 
-  let nav-cls = if back-content == none { "back-home only-end" } else {
+  let nav-cls = if back-content == none {
+    "back-home only-end"
+  } else {
     "back-home"
   }
   html.elem(
@@ -368,7 +370,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
   let title-str = to-plain-text(title, lang: primary-lang)
   let site-str = if site-title != none {
     to-plain-text(site-title, lang: primary-lang)
-  } else { none }
+  } else {
+    none
+  }
   let page-title-str = if site-str != none and title-str != site-str {
     title-str + to-plain-text(ui-symbol("separator")) + site-str
   } else {
@@ -389,9 +393,13 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
 
   // The page's own image sits next to it, the site's at the root.
   let site-image = cfg.at("image", default: none)
-  let page-image = if image != none { resolve-image-url(image, site-url, doc-path) } else if (
+  let page-image = if image != none {
+    resolve-image-url(image, site-url, doc-path)
+  } else if (
     site-image != none
-  ) { resolve-image-url(site-image, site-url, "index.html") }
+  ) {
+    resolve-image-url(site-image, site-url, "index.html")
+  }
   let page = (
     kind: kind,
     title: title-str,
@@ -457,7 +465,9 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
         image-alt: page.image-alt,
         twitter: if noindex { none } else { cfg.at("twitter", default: none) },
       )
-      let ld = if noindex { none } else {
+      let ld = if noindex {
+        none
+      } else {
         json-ld-data(page, if schema == auto { cfg.at("schema", default: false) } else { schema })
       }
       if ld != none {
@@ -522,7 +532,11 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
       if in-bundle and include-feeds {
         let label-base = if feed-title != auto {
           to-plain-text(feed-title, lang: primary-lang)
-        } else if site-str != none { site-str } else { title-str }
+        } else if site-str != none {
+          site-str
+        } else {
+          title-str
+        }
         if rss != none {
           html.link(
             rel: "alternate",
@@ -606,9 +620,13 @@ a.heading-anchor { margin-left: 0.35em; opacity: 0; text-decoration: none; font-
           }
           if wrap {
             // The homepage gets `main.home`, so a stylesheet can size its title.
-            let cls = if main-class != auto { main-class } else if (
+            let cls = if main-class != auto {
+              main-class
+            } else if (
               doc-path != none and str(doc-path).trim("/") == "index.html"
-            ) { "home" }
+            ) {
+              "home"
+            }
             html.main(
               ..if cls != none { (class: cls) } else { (:) },
               {

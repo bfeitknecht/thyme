@@ -22,12 +22,12 @@
         pkgs.writeShellApplication {
           name = "treefmt";
           runtimeInputs = [
-            pkgs.typstyle
             pkgs.nixfmt
             pkgs.prettier
             pkgs.taplo
             pkgs.just
             pkgs.ruff
+            pkgs.typstyle
           ];
           text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
         };
@@ -37,13 +37,12 @@
         default = pkgs.mkShellNoCC {
           packages = [
             (treefmt pkgs)
-            pkgs.typst
             pkgs.just
-            pkgs.typos
-            # `just submit`
-            pkgs.gh
-            # `just lint`
             pkgs.ruff
+            pkgs.typos
+            pkgs.typst
+            # `just publish`
+            pkgs.gh
             # `just test`: the Python checks of the HTML output
             pkgs.python3
           ];

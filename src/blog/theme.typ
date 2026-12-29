@@ -71,7 +71,9 @@
   let face = (
     if weight >= 600 { " Bold" } else { "" } + if style == "italic" { " Italic" } else { "" }
   )
-  let ps = if face == "" { "TimesNewRomanPSMT" } else {
+  let ps = if face == "" {
+    "TimesNewRomanPSMT"
+  } else {
     "TimesNewRomanPS-" + face.replace(" ", "") + "MT"
   }
   // Liberation Serif has the metrics of Times New Roman.
@@ -207,7 +209,9 @@
     let old = merged.at(k)
     merged.insert(k, if type(old) == dictionary and type(v) == dictionary and k != "vars" {
       old + v
-    } else { v })
+    } else {
+      v
+    })
   }
   merged
 }
@@ -285,7 +289,9 @@
 
 /// `theme-color` of a theme, as `site(theme-color: ...)` takes it.
 /// -> color | dictionary
-#let theme-color-of(theme) = if theme.mode == auto { theme.paper } else {
+#let theme-color-of(theme) = if theme.mode == auto {
+  theme.paper
+} else {
   theme.paper.at(theme.mode)
 }
 
@@ -321,7 +327,9 @@
       if mode == auto {
         let r = rule(off("dark"), decls.light)
         if r != "" { "@media (prefers-color-scheme: light) {\n" + r + "\n}" } else { "" }
-      } else { "" },
+      } else {
+        ""
+      },
       rule(on("light"), decls.light),
     )
   }
@@ -365,7 +373,9 @@
   let extra = (:)
   for k in ("measure", "--measure") {
     let v = vars.at(k, default: none)
-    let ratio = if type(v) == std.ratio { v / 100% } else if (
+    let ratio = if type(v) == std.ratio {
+      v / 100%
+    } else if (
       type(v) == str and v.match(regex("^[0-9.]+%$")) != none
     ) {
       float(v.trim("%")) / 100
@@ -500,7 +510,9 @@
     root.push("--section-counter: " + _counter-styles.at(t.numbering) + ";")
   }
   if root.len() > 0 { css.push(":root { " + root.join(" ") + " }") }
-  let scheme = if "mode" in o { _scheme(t) } else {
+  let scheme = if "mode" in o {
+    _scheme(t)
+  } else {
     _scheme-css(_mode(t), _palette-decls(t, only: o))
   }
   if scheme != "" { css.push(scheme) }

@@ -66,7 +66,9 @@
       width: spec.at("width", default: none),
       height: spec.at("height", default: none),
     ),
-    assets: if is-path { ((path: src, data: read(spec.src, encoding: none), label: none),) } else {
+    assets: if is-path {
+      ((path: src, data: read(spec.src, encoding: none), label: none),)
+    } else {
       ()
     },
   )
@@ -146,7 +148,9 @@
   c,
   n => if n.func() == heading and n.at("depth", default: 1) == 1 {
     n.body
-  } else { none },
+  } else {
+    none
+  },
   descend: n => not _is-mount-or-raw(n) and n.func() != heading,
 )
 
@@ -309,7 +313,11 @@
     ..meta,
     collection: {
       let own = meta.at("collection", default: none)
-      if collection == none { own } else if type(collection) == function { collection(own) } else {
+      if collection == none {
+        own
+      } else if type(collection) == function {
+        collection(own)
+      } else {
         collection
       }
     },
@@ -318,9 +326,13 @@
 
   metadata((
     thyme-mounted: true,
-    slug: if slug != auto { slug } else if merged-meta.slug != none {
+    slug: if slug != auto {
+      slug
+    } else if merged-meta.slug != none {
       merged-meta.slug
-    } else { slug-from-typ-path(typ-path) },
+    } else {
+      slug-from-typ-path(typ-path)
+    },
     path: route,
     typ-path: typ-path,
     raw-source: raw-source,
@@ -366,7 +378,9 @@
             and (lang == none or m.at("primary-lang", default: "en") == lang)
         )
         if allow {
-          let derived-slug = if m.slug != none { m.slug } else {
+          let derived-slug = if m.slug != none {
+            m.slug
+          } else {
             slug-from-path(d.path)
           }
           let hint-words = query(
@@ -439,8 +453,12 @@
   let title = if title == auto {
     ui-label-all("backlinks", if doc-metas.len() > 0 {
       doc-metas.first().value.at("langs", default: ())
-    } else { () })
-  } else { title }
+    } else {
+      ()
+    })
+  } else {
+    title
+  }
   if std.target() == "html" {
     html.footer(class: "blog-backlinks", {
       html.div(class: "blog-backlinks-title", title)
@@ -687,13 +705,17 @@
     if target() == "html" {
       let home-docs = query(<site>)
       let home = ui-label("home", lang: langs.first())
-      let back-node = if home-docs.len() > 0 { link(home-docs.first().location(), home) } else {
+      let back-node = if home-docs.len() > 0 {
+        link(home-docs.first().location(), home)
+      } else {
         html.a(href: "/", home)
       }
       let src-label = cfg.at("source-label", default: none)
       let src-href = if src-label != none {
         lookup-source-href(doc-path)
-      } else { none }
+      } else {
+        none
+      }
       let sheet-paths = cfg.at("stylesheet-paths", default: ())
       let shell = cfg.at("shell", default: auto)
       let shell = if shell == auto { render-core-shell } else { shell }

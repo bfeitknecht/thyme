@@ -35,7 +35,9 @@
 // Inline code too long for a phone, in a box that scrolls there. CSS cannot ask whether a chip
 // is too wide, and every chip in a box of its own would change how lines break around it.
 // 28 characters fit the column of a 320px screen.
-#let long-code(it) = if it.text.clusters().len() > 28 { html.span(class: "code-scroll", it) } else {
+#let long-code(it) = if it.text.clusters().len() > 28 {
+  html.span(class: "code-scroll", it)
+} else {
   it
 }
 

@@ -2,7 +2,9 @@
 // over Typst `content` trees.
 
 #let _seq-func = [].func()
-#let _html-elem-func = if "html" in dictionary(std) { std.html.elem } else {
+#let _html-elem-func = if "html" in dictionary(std) {
+  std.html.elem
+} else {
   none
 }
 

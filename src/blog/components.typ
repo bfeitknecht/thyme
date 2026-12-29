@@ -20,7 +20,9 @@
   let doc = if target() == "html" { find-doc-containing(here()) }
   let meta = if doc != none { doc-page-meta(doc) }
   let langs = if meta == none { () } else { meta.at("langs", default: ()) }
-  if langs.len() > 1 and text.lang == langs.first() { ui-label-all(key, langs) } else {
+  if langs.len() > 1 and text.lang == langs.first() {
+    ui-label-all(key, langs)
+  } else {
     ui-label(key)
   }
 }
@@ -668,7 +670,9 @@
       radius: 2pt,
       text(size: 0.82em, font: paged-fonts(t.mono), raw(if type(key) == str {
         key
-      } else { to-plain-text(key) })),
+      } else {
+        to-plain-text(key)
+      })),
     )
   }
 }
@@ -779,7 +783,9 @@
         html.ol({
           for h in entries {
             let h-pos = all-headings.position(x => x.location() == h.location())
-            let prior = if h-pos != none { all-headings.slice(0, h-pos) } else {
+            let prior = if h-pos != none {
+              all-headings.slice(0, h-pos)
+            } else {
               ()
             }
             let aid = heading-anchor-id(h, prior-headings: prior)

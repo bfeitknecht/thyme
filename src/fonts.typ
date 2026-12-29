@@ -36,9 +36,19 @@
 
 #let _format(url) = {
   let clean = url.split("?").first()
-  if clean.ends-with(".woff2") { "woff2" } else if clean.ends-with(".woff") { "woff" } else if (
+  if clean.ends-with(".woff2") {
+    "woff2"
+  } else if clean.ends-with(".woff") {
+    "woff"
+  } else if (
     clean.ends-with(".otf")
-  ) { "opentype" } else if clean.ends-with(".ttf") { "truetype" } else { none }
+  ) {
+    "opentype"
+  } else if clean.ends-with(".ttf") {
+    "truetype"
+  } else {
+    none
+  }
 }
 
 /// The directory prefix self-hosted font files are served from, with one `/` at the end.
@@ -116,7 +126,9 @@
     return if opts.at("cdn", default: false) {
       let url = face.cdn + q(opts.at("version", default: none))
       ((url: url, href: url, format: _format(face.cdn), asset: none),)
-    } else { () }
+    } else {
+      ()
+    }
   }
   // `font-files`: a `path(...)` whose name is that of a file of the face takes its place.
   let given = (:)
@@ -187,7 +199,9 @@
     ),
     (
       "unicode-range",
-      if type(face.unicode-range) == array { face.unicode-range.join(", ") } else {
+      if type(face.unicode-range) == array {
+        face.unicode-range.join(", ")
+      } else {
         face.unicode-range
       },
     ),

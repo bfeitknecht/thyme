@@ -429,7 +429,9 @@
   table(
     columns: (auto, 1fr, auto),
     stroke: (x, y) => (
-      top: if y == 0 { 0.65pt + t.frame.light } else {
+      top: if y == 0 {
+        0.65pt + t.frame.light
+      } else {
         0.45pt + t.border.light
       },
       bottom: 0.5pt + t.border.light,
@@ -510,7 +512,9 @@
   #table(
     columns: (auto, auto, 1fr),
     stroke: (x, y) => (
-      top: if y == 0 { 0.65pt + t.frame.light } else {
+      top: if y == 0 {
+        0.65pt + t.frame.light
+      } else {
         0.45pt + t.border.light
       },
       bottom: 0.5pt + t.border.light,

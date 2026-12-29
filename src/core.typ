@@ -263,7 +263,9 @@
   } else {
     str(source)
   }
-  let site-typ-path = if type(src) == path { unwrap-typ-path(src) } else {
+  let site-typ-path = if type(src) == path {
+    unwrap-typ-path(src)
+  } else {
     none
   }
   let root-raw-source = if source-label != none and src != none {
@@ -315,7 +317,9 @@
   }
 
   // The favicon as `(path, data, mime)`, or `(:)`.
-  let norm-fav = if favicon == none { (:) } else {
+  let norm-fav = if favicon == none {
+    (:)
+  } else {
     let f = _file-of(favicon, "favicon.svg", site-typ-path)
     let svg = if f.path.ends-with(".svg") { "image/svg+xml" }
     f + (mime: if type(favicon) == dictionary { favicon.at("type", default: svg) } else { svg })
@@ -465,7 +469,9 @@
       emit-doc-marker("index.html", <site>)
       context {
         let site-docs = query(<site>)
-        let home-doc = if site-docs.len() > 0 { site-docs.first() } else {
+        let home-doc = if site-docs.len() > 0 {
+          site-docs.first()
+        } else {
           none
         }
         let eff-home-langs = resolve-page-langs(

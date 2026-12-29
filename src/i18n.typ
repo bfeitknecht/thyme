@@ -375,7 +375,9 @@
         }
       }
     } else {
-      let chosen-code = if text.lang in entries { text.lang } else {
+      let chosen-code = if text.lang in entries {
+        text.lang
+      } else {
         first-pair.at(0)
       }
       set text(lang: chosen-code)
